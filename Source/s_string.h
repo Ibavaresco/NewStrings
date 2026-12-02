@@ -2419,7 +2419,10 @@ s_string_t  *s_strndup_c	( const char	   * restrict src, ssize_t len );
 
 \param	dst		Pointer to the s_string that will receive the result.
 
-\param	dststart Index in \a 'dst' where the beginning of the result will be stored.
+\param	dststart is the index in \a 'dst' at which the result will begin to be
+				stored. If \a 'dststart' is negative, it is counted backwards
+				from one character after the current end of \a 'dst'. -1 will
+				make the result be appended to the original contents of \a 'dst'.
 
 \param	filler	Character to be used to fill the gap between the current end of
 				\a 'dst' and \a 'dststart', in case \a 'dststart' is beyond the
@@ -2445,7 +2448,10 @@ int			 s_sprintf		(		s_string_t * restrict dst, ssize_t dststart, int filler, co
 
 \param	dst		Pointer to the s_string that will receive the result.
 
-\param	dststart Index in \a 'dst' where the beginning of the result will be stored.
+\param	dststart is the index in \a 'dst' at which the result will begin to be
+				stored. If \a 'dststart' is negative, it is counted backwards
+				from one character after the current end of \a 'dst'. -1 will
+				make the result be appended to the original contents of \a 'dst'.
 
 \param	filler	Character to be used to fill the gap between the current end of
 				\a 'dst' and \a 'dststart', in case \a 'dststart' is beyond the

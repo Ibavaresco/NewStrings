@@ -1903,7 +1903,7 @@ ssize_t s_strchr( const s_string_t * restrict str, ssize_t start, int c )
 	ssize_t		Index;
 
 	/* str is a null pointer... */
-	if( str == NULL )
+	if( str == NULL || str->MustBeZero != 0 )
 		/* ...nothing can be found there, let's return a 'not found' result. */
 		return -1;
 

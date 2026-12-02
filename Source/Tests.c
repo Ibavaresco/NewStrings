@@ -30,8 +30,8 @@
 typedef struct
     {
     int     Field1;
-    /* We need this macro to create a field of type s_string in a structure. */
-    field_s_string( Name, 120 );    /* Creates a field named "Name" capable of storing up to 120 characters. */
+    /* We need this macro to declare a field of type s_string in a structure. */
+    field_s_string( Name, 120 );    /* Declares a field named "Name" capable of storing up to 120 characters. */
     int     Field2;
     } my_struct_t;
 /*============================================================================*/
