@@ -1,5 +1,6 @@
 # NewStrings
-ATTENTION: It is in a very alpha stage. Things kinda work, but anything can change, such as function argument definitions, etc.
+NOTE: This is the last commit of the first version. I did a complete rewrite of the core to improve speed and allow for some advanced features.
+I'm trying to implement dynamic strings, that can grow as needed.
 
 A library with a new implementation of strings in C. Introduces a new type 's_string' to be used instead of the traditional 'array of char'.
 's_string_t' is an opaque data type (that is, its definition is hidden from the programmer) and all the accesses must be done through the library's functions.
@@ -27,7 +28,7 @@ Example:
 auto_s_string_c( path, 255, "C:\\Program Files\\Notepad++\\notepad++.exe" );
 
 // Find the last backslash in 'path' (strrchr searchs backwards). If not found, returns -1.
-ssize_t slash = s_strrchr( path, '\\', -1 ); // The -1 here means we are starting the search from the last character.
+ssize_t slash = s_strrchr( path, -1, '\\' ); // The -1 here means we are starting the search from the last character.
 if( slash >= 0 ) { // Found...
     s_truncate( path, slash ); // Remove the filename and the backslash from the full path.
     // Obtain a C string representation of the s_string so we can print it with 'printf'.
