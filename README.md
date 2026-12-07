@@ -1,6 +1,7 @@
 # NewStrings
-NOTE: This is the last commit of the first version. I did a complete rewrite of the core to improve speed and allow for some advanced features.
-I'm trying to implement dynamic strings, that can grow as needed.
+I did a complete rewrite of the core to improve speed and allow for some advanced features.
+
+I'm implementing dynamic strings, that can grow as needed.
 
 A library with a new implementation of strings in C. Introduces a new type 's_string' to be used instead of the traditional 'array of char'.
 's_string_t' is an opaque data type (that is, its definition is hidden from the programmer) and all the accesses must be done through the library's functions.
