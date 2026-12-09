@@ -1,7 +1,14 @@
 # NewStrings
 I did a complete rewrite of the core to improve speed and allow for some advanced features.
 
+Implemented the functions 's_ss*scanf*', based on vfscanf. To start I used Newlibs' 'vfscanf.c' that is "Copyright (c) 1990 The Regents of the University of California".
+These functions read the data from an s_string and can output data to s_string variables. It uses the 'S' conversion specifier. No support for wide-characters, numbered arguments and 'm' conversion
+
+
 I'm implementing dynamic strings, that can grow as needed.
+
+Dynamic s_strings already working in functions 's_sppendchar', 's_str*cat*', 's_str*cpy*', 's_replace*', 's_s*printf*', 's_fgets' and 's_s*scanf*'.
+
 
 A library with a new implementation of strings in C. Introduces a new type 's_string' to be used instead of the traditional 'array of char'.
 's_string_t' is an opaque data type (that is, its definition is hidden from the programmer) and all the accesses must be done through the library's functions.
