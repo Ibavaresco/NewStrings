@@ -29,6 +29,7 @@
 #include <sys/types.h>
 #include <stdint.h>
 #include <string.h>
+#include <stdio.h>
 /*=========================================================================*//**
 \brief			The maximum length a tiny s_string can have.
 *//*==========================================================================*/
@@ -1156,7 +1157,8 @@ void		 _s_string_array_init	(		s_string_t * const str[], uint8_t *buffer, ssize_
 				cannot be changed and a negative value if there is an error (it
 				is a NULL pointer, for instance).
 *//*==========================================================================*/
-int			 s_isreadonly	( const s_string_t * restrict str );
+int			 s_isvalid		( const s_string_t *str );
+int			 s_isreadonly	( const s_string_t *str );
 int			 s_isdynamic	( const s_string_t *str );
 /*=========================================================================*//**
 \brief			Returns the maximum number of characters that the s_string \a
@@ -1166,8 +1168,8 @@ int			 s_isdynamic	( const s_string_t *str );
 
 \returns		The maximum length of s_string \a <b>'str'</b>.
 *//*==========================================================================*/
-ssize_t		 s_strmaxlen	( const s_string_t * restrict str );
-ssize_t		s_stralloclen	( const s_string_t *str );
+ssize_t		 s_strmaxlen	( const s_string_t *str );
+ssize_t		 s_stralloclen	( const s_string_t *str );
 /*=========================================================================*//**
 \brief			Returns the number of characters that the s_string \a <b>'str'</b> is
 				holding.
@@ -1176,7 +1178,7 @@ ssize_t		s_stralloclen	( const s_string_t *str );
 
 \returns		The length of the s_string \a <b>'str'</b>.
 *//*==========================================================================*/
-ssize_t		 s_strlen		( const s_string_t * restrict str );
+ssize_t		 s_strlen		( const s_string_t *str );
 /*=========================================================================*//**
 \brief			Returns the lesser between \a <b>'max'</b> and the number of characters
 				that the s_string \a <b>'str'</b> is holding.
@@ -3099,7 +3101,7 @@ s_string_t  *s_strndup_c	( const char	   * restrict str, ssize_t len );
 				in case of error. \a <b>'s_sprintf_c'</b> will not store in  \a <b>'dst'</b>
 				more characters than it can hold.
 *//*==========================================================================*/
-int			 s_sprintf		(		s_string_t * restrict dst, ssize_t dststart, int filler, const s_string_t * restrict fmt, ssize_t fmtstart, ... );
+int			 s_sprintf		(		s_string_t * restrict dst, ssize_t dststart, int filler,				 const s_string_t * restrict fmt, ssize_t fmtstart, ... );
 /*=========================================================================*//**
 \brief			Formats a series of characters and values and stores the result
 				in the s_string  \a <b>'dst'</b>.
@@ -3130,9 +3132,13 @@ int
 #if			!defined DOXYGEN
 __attribute__((format(printf, 4, 5)))
 #endif	/*	!defined DOXYGEN */
-			 s_sprintf_c	(		s_string_t * restrict dst, ssize_t dststart, int filler, const char		  * restrict fmt, ... );
+			 s_sprintf_c	(		s_string_t * restrict dst, ssize_t dststart, int filler,				 const char		  * restrict fmt, ... );
 /*============================================================================*/
-int			 s_fgets		(		s_string_t * restrict dst, ssize_t dststart, int filler, FILE *stream );
+int			 s_snprintf		(		s_string_t * restrict dst, ssize_t dststart, int filler, ssize_t maxlen, const s_string_t * restrict fmt, ssize_t fmtstart, ... );
+int			 s_snprintf_c	(		s_string_t * restrict dst, ssize_t dststart, int filler, ssize_t maxlen, const char		  * restrict fmt, ... );
+int			 s_fgets		(		s_string_t * restrict dst, ssize_t dststart, int filler, ssize_t maxlen, FILE *stream );
+int			 s_spsscanf_c	( const s_string_t * restrict str, ssize_t *start,	 const char *fmt, ... );
+int			 s_ssscanf_c	( const s_string_t * restrict str, ssize_t start,	 const char *fmt, ... );
 /*============================================================================*/
 #endif	/*	!defined __S_STRING_H__ */
 /*============================================================================*/

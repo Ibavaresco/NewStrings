@@ -943,6 +943,11 @@ int	s_isreadonly( const s_string_t *str )
 	return 0;
 	}
 /*============================================================================*/
+int s_isvalid( const s_string_t *str )
+	{
+	return str != NULL && S_Validate( str );
+	}
+/*============================================================================*/
 int	s_isdynamic( const s_string_t *str )
 	{
 	if( str == NULL || !S_Validate( str ))
@@ -977,8 +982,6 @@ ssize_t	s_strlen( const s_string_t *str )
 /*============================================================================*/
 const char *s_constcstr( const s_string_t *str, ssize_t start )
 	{
-	static const char	EmptyString[]	= "";
-
 	if( str == NULL || !S_Validate( str ))
 		return EmptyString;
 
@@ -4805,7 +4808,7 @@ s_replace_e tested OK!
 *//*==========================================================================*/
 ssize_t s_replace_e( s_string_t * restrict dst, ssize_t start, ssize_t end, const s_string_t * restrict src, ssize_t srcstart, int filler )
 	{
-	ssize_t		SrcLen, DstLen, DstMaxLen, Len, TransfLen;
+	ssize_t		SrcLen, DstLen, DstAllocLen, Len, TransfLen;
 	ssize_t 	LeftFill	= 0, RightFill	= 0;
 	char		*DstPtr;
 	const char	*SrcPtr;
@@ -4817,9 +4820,9 @@ ssize_t s_replace_e( s_string_t * restrict dst, ssize_t start, ssize_t end, cons
 	if( dst == src )
 		return -1;
 
-	DstMaxLen	= s_strmaxlen( dst );
+	DstAllocLen	= S_StrAllocLen( dst );
 
-	if( start >= DstMaxLen )
+	if( dst->Type != 4 && start >= DstAllocLen )
 		return 0;
 
 	DstLen		= S_StrLen( dst );
@@ -4829,8 +4832,8 @@ ssize_t s_replace_e( s_string_t * restrict dst, ssize_t start, ssize_t end, cons
 
 	if( end < 0 )
 		end	   += DstLen;
-	else if( end >= DstMaxLen )
-		end		= DstMaxLen - 1;
+	else if( dst->Type != 4 && end >= DstAllocLen )
+		end		= DstAllocLen - 1;
 
 	if( start < 0 )
 		start  += DstLen;
@@ -4842,6 +4845,22 @@ ssize_t s_replace_e( s_string_t * restrict dst, ssize_t start, ssize_t end, cons
 
 	if( srcstart < 0 )
 		srcstart   += SrcLen;
+
+	if( dst->Type == 4 && end >= DstAllocLen )
+		{
+/*
+		S_Realloc( dst, end + 1 + REALLOC_SLACK, 1 )
+*/
+		if( S_Realloc( dst, end + 1 + REALLOC_SLACK, 1 ) == NULL )
+			return -1;
+		DstAllocLen = S_StrAllocLen( dst );
+		}
+/*
+	if( end >= DstAllocLen )
+		end	= DstAllocLen - 1;
+	if( start > end )
+		return -1;
+*/
 
 	Len			= end - start + 1;
 
@@ -5010,13 +5029,13 @@ s_replace*
 /*============================================================================*/
 ssize_t s_replace_ec( s_string_t * restrict dst, ssize_t start, ssize_t end, const char * restrict src, int filler )
 	{
-	ssize_t	SrcLen, DstLen, DstMaxLen, Len, SrcStart;
+	ssize_t	SrcLen, DstLen, DstAllocLen, Len, SrcStart;
 	char	*DstPtr;
 
 	if( dst == NULL || !S_ValidateForWrite( dst ) || src == NULL )
 		return -1;
 
-	if( start >= ( DstMaxLen = s_strmaxlen( dst )))
+	if( start >= ( DstAllocLen = S_StrAllocLen( dst )))
 		return -1;
 
 	if( end < -( DstLen = S_StrLen( dst )))
@@ -5032,8 +5051,8 @@ ssize_t s_replace_ec( s_string_t * restrict dst, ssize_t start, ssize_t end, con
 	else if( start < 0 )
 		start  += DstLen;
 
-	if( end >= DstMaxLen )
-		end		= DstMaxLen - 1;
+	if( end >= DstAllocLen )
+		end		= DstAllocLen - 1;
 	else if( end < 0 )
 		end	   += DstLen;
 
@@ -5041,6 +5060,22 @@ ssize_t s_replace_ec( s_string_t * restrict dst, ssize_t start, ssize_t end, con
 
 	if( start > end || SrcStart >= SrcLen )
 		return -1;
+
+	if( dst->Type == 4 && start + end > DstAllocLen )
+		{
+/*
+		S_Realloc( dst, end + 1 + REALLOC_SLACK, 1 )
+*/
+		if( S_Realloc( dst, start + end + REALLOC_SLACK, 1 ) == NULL )
+			return -1;
+		DstAllocLen = S_StrAllocLen( dst );
+		}
+/*
+	if( end >= DstAllocLen )
+		end	= DstAllocLen - 1;
+	if( start > end )
+		return -1;
+*/
 
 	Len			= ssmin( end - start + 1, SrcLen - SrcStart );
 
@@ -5072,7 +5107,7 @@ s_replace_l
 |        +---+-------+---+        +---+-------+---+
 |src:    | A |   B   | C |        | A |   B   | C |
 |        +---+-------+---+        +---+-------+---+
-|			+--len--+                +--len--+
+|			 +--len--+                +--len--+
 |
 |                            =>
 |
@@ -5085,11 +5120,11 @@ s_replace_l
 +--------------------------------------------------------------------------------
 </pre>
 *//*==========================================================================*/
-/*============================================================================*/
 ssize_t s_replace_l( s_string_t * restrict dst, ssize_t start, ssize_t len, const s_string_t * restrict src, ssize_t srcstart, int filler )
 	{
-	ssize_t	SrcLen, DstLen, DstMaxLen, SrcStart;
-	char	*DstPtr;
+	ssize_t		SrcLen, DstLen, DstAllocLen, AuxLen;
+	char		*DstPtr;
+	const char	*SrcPtr;
 
 	if( dst == NULL || !S_ValidateForWrite( dst ) || src == NULL || !S_Validate( src ))
 		return -1;
@@ -5098,49 +5133,99 @@ ssize_t s_replace_l( s_string_t * restrict dst, ssize_t start, ssize_t len, cons
 	if( dst == src )
 		return -1;
 
-	if( len < 0 )
+	if( len <= 0 )
 		return 0;
-
-	if( start >= ( DstMaxLen = s_strmaxlen( dst )))
-		return 0;
-
-	if( start + len > DstMaxLen )
-		len		= DstMaxLen - start;
-
-	DstLen		= S_StrLen( dst );
-
-	SrcStart	= 0;
-
-	if( start < -DstLen )
-		{
-		SrcStart= -( start + DstLen );
-		start	= 0;
-		}
-	else if( start < 0 )
-		start  += DstLen;
 
 	SrcLen = S_StrLen( src );
 
-	if( SrcStart >= SrcLen )
-		return 0;
+	if( srcstart < 0 )
+		srcstart   += SrcLen;
 
-	len			= ssmin( len, SrcLen - SrcStart );
+	DstLen		= S_StrLen( dst );
+
+	if( start < 0 )
+		{
+		start   += DstLen + 1;
+		if( start < 0 )
+			{
+			srcstart   -= start;
+			len		   += start;
+			start		= 0;
+			}
+		if( len <= 0 )
+			return 0;
+		}
+
+	if( filler == '\0' )
+		{
+		if( srcstart >= SrcLen )
+			return 0;
+		if( start > DstLen )
+			return -1;
+		}
+
+	DstAllocLen = S_StrAllocLen( dst );
+
+	/* The s_string is dynamic and it must grow... */
+	if( dst->Type == 4 && ( start >= DstAllocLen || start + len > DstAllocLen ))
+		{
+		/* ...let's make it grow... */
+		if( S_Realloc( dst, start + len + REALLOC_SLACK, 1 ) == NULL )
+			/* ...but it was not possible. */
+			return -1;
+		DstAllocLen	= S_StrAllocLen( dst );
+		}
+
+	if( start >= DstAllocLen )
+		return 0;
+	if( start + len > DstAllocLen )
+		len		= DstAllocLen - start + 1;
+
 	DstPtr		= S_CStr( dst );
 
 	if( start > DstLen )
+		memset( &DstPtr[DstLen], filler, start - DstLen );
+
+	if( srcstart < 0 )
 		{
-		if( filler == 0 )
-			return -1;
-		else
-			memset( DstPtr, filler, start - DstLen );
+		AuxLen	= ssmin( -srcstart, DstAllocLen - start );
+
+		if( filler != 0 )
+			memset( &DstPtr[start], filler, AuxLen );
+
+		start	   += AuxLen;
+		len		   -= AuxLen;
+		srcstart	= 0;
+		if( start > DstLen )
+			DstPtr[start]	= '\0';
+		if( start >= DstAllocLen || len <= 0 )
+			{
+			S_SetUsedLen( dst, start );
+			return 1;
+			}
 		}
 
-	memcpy( DstPtr + start, S_ConstCStr( src, SrcStart ), len );
-
-	if( start + len > DstLen )
+	if( srcstart < SrcLen )
 		{
-		*DstPtr	= '\0';
-		S_SetUsedLen( dst, start + len );
+		AuxLen		= ssmin( len, SrcLen - srcstart );
+		SrcPtr		= S_ConstCStr( src, 0 );
+		memcpy( &DstPtr[start], &SrcPtr[srcstart], AuxLen );
+
+		start	   += AuxLen;
+		len		   -= AuxLen;
+		}
+
+	if( len > 0 )
+		{
+		if( filler != 0 )
+			memset( &DstPtr[start], filler, len );
+		start	   += len;
+		}
+
+	if( start > DstLen )
+		{
+		DstPtr[start]	= '\0';
+		S_SetUsedLen( dst, start );
 		}
 
 	return len;
@@ -5175,10 +5260,10 @@ ssize_t s_replace_lc( s_string_t * restrict dst, ssize_t start, ssize_t len, con
 	if( dst == NULL || !S_ValidateForWrite( dst ) || src == NULL )
 		return -1;
 
-	if( len < 0 )
+	if( len <= 0 )
 		return 0;
 
-	if( start >= ( DstMaxLen = s_strmaxlen( dst )))
+	if( start >= ( DstMaxLen = S_StrMaxLen( dst )))
 		return 0;
 
 	if( start + len > DstMaxLen )
@@ -6185,7 +6270,7 @@ ssize_t s_insert_l( s_string_t * restrict dst, ssize_t dststart, const s_string_
 	if( len <= 0 )
 		return 0;
 
-	if( dststart >= ( DstMaxLen = s_strmaxlen( dst )))
+	if( dststart >= ( DstMaxLen = S_StrMaxLen( dst )))
 		return 0;
 
 	if( srcstart >= ( SrcLen = S_StrLen( src )))
@@ -6247,7 +6332,7 @@ int s_sprintf( s_string_t * restrict dst, ssize_t dststart, int filler, const s_
 	int			n;
 	char		*DstPtr;
 	const char	*FmtPtr;
-	ssize_t		MaxLen, UsedLen, FmtLen;
+	ssize_t		AllocLen, UsedLen, FmtLen;
 
 	if( dst == NULL || !S_ValidateForWrite( dst ) || fmt == NULL || !S_Validate( fmt ))
 		return -1;
@@ -6256,12 +6341,12 @@ int s_sprintf( s_string_t * restrict dst, ssize_t dststart, int filler, const s_
 	if( dst == fmt )
 		return -1;
 
-	if(( MaxLen = S_StrMaxLen( dst )) <= 0 )
+	if(( AllocLen = S_StrAllocLen( dst )) <= 0 )
 		return -1;
 
 	UsedLen	= S_StrLen( dst );
 
-	if( dststart < -UsedLen - 1 || dststart >= MaxLen || ( dststart > UsedLen && filler == 0 ))
+	if( dststart < -UsedLen - 1 || dststart >= AllocLen || ( dststart > UsedLen && filler == 0 ))
 		return -1;
 
 	if( dststart < 0 )
@@ -6282,7 +6367,7 @@ int s_sprintf( s_string_t * restrict dst, ssize_t dststart, int filler, const s_
 
 	va_start( v, fmtstart );
 
-	n	= vsnprintf( DstPtr, MaxLen - dststart + 1, FmtPtr, v );
+	n	= vsnprintf( DstPtr, AllocLen - dststart + 1, FmtPtr, v );
 
 	va_end( v );
 
@@ -6291,7 +6376,83 @@ int s_sprintf( s_string_t * restrict dst, ssize_t dststart, int filler, const s_
 		if( dststart > UsedLen )
 			memset( &DstPtr[UsedLen], filler, dststart - UsedLen );
 
-		UsedLen	= ssmin( dststart + n, MaxLen );
+		UsedLen	= ssmin( dststart + n, AllocLen );
+		S_SetUsedLen( dst, UsedLen );
+		}
+
+	return n;
+	}
+/*============================================================================*/
+int s_snprintf( s_string_t * restrict dst, ssize_t dststart, int filler, ssize_t maxlen, const s_string_t * restrict fmt, ssize_t fmtstart, ... )
+	{
+	va_list		v;
+	int			n;
+	char		*DstPtr;
+	const char	*FmtPtr;
+	ssize_t		AllocLen, UsedLen, FmtLen;
+
+	if( dst == NULL || !S_ValidateForWrite( dst ) || fmt == NULL || !S_Validate( fmt ))
+		return -1;
+
+	if( maxlen == 0 )
+		return 0;
+
+	/* 'restrict' is not enough, damn compiler just emits a warning... */
+	if( dst == fmt )
+		return -1;
+
+	UsedLen	= S_StrLen( dst );
+
+	if( dststart < -UsedLen - 1 || ( dststart > UsedLen && filler == 0 ))
+		return -1;
+
+	if( dststart < 0 )
+		dststart   += UsedLen + 1;
+
+	FmtLen	= S_StrLen( fmt );
+
+	if( fmtstart < -FmtLen || fmtstart >= FmtLen )
+		return -1;
+
+	if( fmtstart < 0 )
+		fmtstart   += FmtLen;
+
+	AllocLen	= S_StrAllocLen( dst );
+
+	if( maxlen < 0 )
+		{
+		if( AllocLen + maxlen < dststart )
+			return -1;
+		maxlen += AllocLen - dststart + 1;
+		}
+
+	if( dst->Type == 4 && dststart + maxlen > AllocLen )
+		{
+		if( S_Realloc( dst, dststart + maxlen, 1 ) == NULL )
+			return -1;
+		AllocLen	= S_StrAllocLen( dst );
+		}
+
+	if( dststart + maxlen > AllocLen )
+		return -1;
+
+	if(( DstPtr = S_CStr( dst )) == NULL )
+		return -1;
+
+	FmtPtr = S_ConstCStr( fmt, fmtstart );
+
+	va_start( v, fmtstart );
+
+	n	= vsnprintf( DstPtr, maxlen, FmtPtr, v );
+
+	va_end( v );
+
+	if( n >= 0 )
+		{
+		if( dststart > UsedLen )
+			memset( &DstPtr[UsedLen], filler, dststart - UsedLen );
+
+		UsedLen	= ssmin( dststart + n, AllocLen );
 		S_SetUsedLen( dst, UsedLen );
 		}
 
@@ -6307,17 +6468,17 @@ s_sprintf_c( s_string_t * restrict dst, ssize_t dststart, int filler, const char
 	va_list	v;
 	int		n;
 	char	*DstPtr;
-	ssize_t	MaxLen, UsedLen;
+	ssize_t	AllocLen, UsedLen;
 
 	if( dst == NULL || !S_ValidateForWrite( dst ) || fmt == NULL )
 		return -1;
 
-	if(( MaxLen = S_StrMaxLen( dst )) <= 0 )
+	if(( AllocLen = S_StrAllocLen( dst )) <= 0 )
 		return -1;
 
 	UsedLen	= S_StrLen( dst );
 
-	if( dststart < -UsedLen - 1 || dststart >= MaxLen || ( dststart > UsedLen && filler == '\0' ))
+	if( dststart < -UsedLen - 1 || dststart >= AllocLen || ( dststart > UsedLen && filler == '\0' ))
 		return -1;
 
 	if( dststart < 0 )
@@ -6328,7 +6489,7 @@ s_sprintf_c( s_string_t * restrict dst, ssize_t dststart, int filler, const char
 
 	va_start( v, fmt );
 
-	n	= vsnprintf( DstPtr + dststart, MaxLen - dststart + 1, fmt, v );
+	n	= vsnprintf( DstPtr + dststart, AllocLen - dststart + 1, fmt, v );
 
 	va_end( v );
 
@@ -6337,45 +6498,230 @@ s_sprintf_c( s_string_t * restrict dst, ssize_t dststart, int filler, const char
 		if( dststart > UsedLen )
 			memset( &DstPtr[UsedLen], filler, dststart - UsedLen );
 
-		UsedLen	= ssmin( dststart + n, MaxLen );
+		UsedLen	= ssmin( dststart + n, AllocLen );
 		S_SetUsedLen( dst, UsedLen );
 		}
 
 	return n;
 	}
 /*============================================================================*/
-int s_fgets( s_string_t * restrict dst, ssize_t dststart, int filler, FILE *stream )
+int
+#if			!defined DOXYGEN
+__attribute__((format(printf, 5, 6)))
+#endif	/*	!defined DOXYGEN */
+s_snprintf_c( s_string_t * restrict dst, ssize_t dststart, int filler, ssize_t maxlen, const char * restrict fmt, ... )
 	{
-	ssize_t	MaxLen, UsedLen;
+	va_list	v;
+	int		n;
 	char	*DstPtr;
+	ssize_t	AllocLen, UsedLen;
 
-	if( dst == NULL || !S_ValidateForWrite( dst ) || stream == NULL )
+	if( dst == NULL || !S_ValidateForWrite( dst ) || fmt == NULL )
 		return -1;
 
-	if(( MaxLen = S_StrMaxLen( dst )) <= 0 )
-		return -1;
+	if( maxlen == 0 )
+		return 0;
 
 	UsedLen	= S_StrLen( dst );
 
-	if( dststart < -UsedLen - 1 || dststart >= MaxLen || ( dststart > UsedLen && filler == '\0' ))
+	if( dststart < -UsedLen - 1 || ( dststart > UsedLen && filler == '\0' ))
 		return -1;
 
 	if( dststart < 0 )
 		dststart  += UsedLen + 1;
 
+	AllocLen	= S_StrAllocLen( dst );
+
+	if( maxlen < 0 )
+		{
+		if( AllocLen + maxlen < dststart )
+			return -1;
+		maxlen += AllocLen - dststart + 1;
+		}
+
+	if( dst->Type == 4 && dststart + maxlen > AllocLen )
+		{
+		if( S_Realloc( dst, dststart + maxlen, 1 ) == NULL )
+			return -1;
+		AllocLen	= S_StrAllocLen( dst );
+		}
+
+	if( dststart + maxlen > AllocLen )
+		return -1;
+
 	if(( DstPtr = S_CStr( dst )) == NULL )
 		return -1;
 
-	if( fgets( DstPtr + dststart, MaxLen - dststart + 1, stream ) == NULL )
+	va_start( v, fmt );
+
+	n	= vsnprintf( DstPtr + dststart, maxlen, fmt, v );
+
+	va_end( v );
+
+	if( n >= 0 )
+		{
+		if( dststart > UsedLen )
+			memset( &DstPtr[UsedLen], filler, dststart - UsedLen );
+
+		UsedLen	= ssmin( dststart + n, AllocLen );
+		S_SetUsedLen( dst, UsedLen );
+		}
+
+	return n;
+	}
+/*============================================================================*/
+int s_fgets( s_string_t * restrict dst, ssize_t dststart, int filler, ssize_t maxlen, FILE *stream )
+	{
+	ssize_t	AllocLen, UsedLen;
+	char	*DstPtr;
+
+	/* Some of the arguments are invalid... */
+	if( dst == NULL || !S_ValidateForWrite( dst ) || stream == NULL )
+		/* ...abort the operation. */
+		return -1;
+
+	/* You are requesting zero bytes... */
+	if( maxlen == 0 )
+		/* ...you already have it. */
 		return 0;
 
+	/* Get the current length of the string. */
+	UsedLen	= S_StrLen( dst );
+
+	/* Either we are trying to put data before the beginning of the string or
+	   leaving a gap between its current end and the beginning of the new data
+	   without a filler to bridge the gap. */
+	if( dststart < -UsedLen - 1 || ( dststart > UsedLen && filler == '\0' ))
+		return -1;
+
+	/* The start is negative... */
+	if( dststart < 0 )
+		/* ...let's normalize it counting from one beyond the current end.
+		   -1 will append the new data, -2 will start overwriting the last
+		   character. */
+		dststart  += UsedLen + 1;
+
+	/* Get the current allocated length (maximum length that the string can hold now). */
+	AllocLen	= S_StrAllocLen( dst );
+
+	/* The requested maximum length is negative, that means we want to read
+	   enough data to fill up to that many bytes minus one before the current
+	   allocated length... */
+	if( maxlen < 0 )
+		{
+		/* ...but that would make the end before the start... */
+		if( AllocLen + maxlen < dststart )
+			/* ...that is not possible. */
+			return -1;
+		/* Let's normalize 'maxlength' to reach the desired length. */
+		maxlen += AllocLen - dststart + 1;
+		}
+
+	/* The s_string is dynamic and the desired length of data will not fit in it... */
+	if( dst->Type == 4 && dststart + maxlen > AllocLen )
+		{
+		/* ...let's grow the s_string... */
+		if( S_Realloc( dst, dststart + maxlen, 1 ) == NULL )
+			/* ...but it didn't work. */
+			return -1;
+		/* Let's get the new allocated length. */
+		AllocLen	= S_StrAllocLen( dst );
+		}
+
+	/* The desired length of data will not fit in the s_string...*/
+	if( dststart + maxlen > AllocLen )
+		/* ...we cannot read the data. */
+		return -1;
+
+	/* Get the pointer to the data area of the s_string... */
+	if(( DstPtr = S_CStr( dst )) == NULL )
+		/* ...but it failed (should not happen, but...). */
+		return -1;
+
+	/* Read the data...*/
+	if( fgets( DstPtr + dststart, maxlen + 1, stream ) == NULL )
+		/* ...but no data was read. */
+		return 0;
+
+	/* There is a gap between the previous end of the string and the new data... */
 	if( dststart > UsedLen )
+		/* ...let's bridge it with the character in 'filler'. */
 		memset( &DstPtr[UsedLen], filler, dststart - UsedLen );
 
+	/* Get the length of the result... */
 	UsedLen	= strlen( DstPtr );
+
+	/* ...and update it in the s_string. */
 	S_SetUsedLen( dst, UsedLen );
 
+	/* Return the number of bytes read. */
 	return UsedLen - dststart;
+	}
+/*============================================================================*/
+int vspsscanf( const char *str, ssize_t *start, const char *fmt, va_list ap );
+/*============================================================================*/
+int s_spsscanf_c( const s_string_t *str, ssize_t *start, const char *fmt, ... )
+	{
+	ssize_t		UsedLen, Start;
+	const char	*Ptr;
+	va_list		v;
+	int			n;
+
+	if( str == NULL || !S_Validate( str ) || fmt == NULL )
+		return -1;
+
+	UsedLen	= S_StrLen( str );
+	Start	= start == NULL ? 0 : *start;
+
+	if( Start < -UsedLen || Start >= UsedLen )
+		return -1;
+
+	if( Start < 0 )
+		Start  += UsedLen;
+
+	if(( Ptr = S_ConstCStr( str, Start )) == NULL )
+		return -1;
+
+	va_start( v, fmt );
+
+	n	= vspsscanf( Ptr + Start, &Start, fmt, v );
+
+	va_end( v );
+
+	if( start != NULL )
+		*start	= Start;
+
+	return n;
+	}
+/*============================================================================*/
+int s_ssscanf_c( const s_string_t *str, ssize_t start, const char *fmt, ... )
+	{
+	ssize_t		UsedLen;
+	const char	*Ptr;
+	va_list		v;
+	int			n;
+
+	if( str == NULL || !S_Validate( str ) || fmt == NULL )
+		return -1;
+
+	UsedLen	= S_StrLen( str );
+
+	if( start < -UsedLen || start >= UsedLen )
+		return -1;
+
+	if( start < 0 )
+		start  += UsedLen;
+
+	if(( Ptr = S_ConstCStr( str, start )) == NULL )
+		return -1;
+
+	va_start( v, fmt );
+
+	n	= vspsscanf( Ptr + start, &start, fmt, v );
+
+	va_end( v );
+
+	return n;
 	}
 /*============================================================================*/
 /*============================================================================*/
