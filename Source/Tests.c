@@ -73,11 +73,19 @@ int main( int ArgC, char *ArgV[] )
 
 	s_string_t	*p, *q;
 	auto_s_string_c( r, 35, "1234, 1.234, XYZW ,s 1" );
+	auto_s_string  ( s, 35 );
 
-	N	= s_spsscanf_c( r, &Start, "%d,%lf,%2[^,],s%s", &a, &b, &c, &d );
+	N		= s_spsscanf_c( r, &Start, "%d,%lf,%[ A-Z,]%s", &a, &b, &c, &d );
 
 	printf( "\nN = %d a = %d b = %lf c = \"%s\" d = \"%s\" n = %d Start = %d", N, a, b, c, d, n, Start );
 	printf( "\nr = #%s#\n     %*.*s^", s_constcstr( r, 0 ), Start, Start, "" );
+
+	Start	= 0;
+	N		= s_spsscanf_c( r, &Start, "%d,%lf,%{^,},s%s", &a, &b, s, &d );
+
+	printf( "\nN = %d a = %d b = %lf c = \"%s\" d = \"%s\" n = %d Start = %d", N, a, b, s_constcstr( s, 0 ), d, n, Start );
+	printf( "\nr = #%s#\n     %*.*s^", s_constcstr( r, 0 ), Start, Start, "" );
+
 
 	return 0;
 

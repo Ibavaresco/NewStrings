@@ -192,6 +192,7 @@
 #define	CT_INT		3	/* integer, i.e., strtol or strtoul */
 #define	CT_FLOAT	4	/* floating, i.e., strtod */
 #define CT_S_STRING	5	/* %S conversion (s_string) */
+#define	CT_S_CCL	6	/* %{...} conversion (s_string) */
 
 #define u_char unsigned char
 #define u_long unsigned long
@@ -204,12 +205,6 @@ typedef unsigned long long u_long_long;
 	vfscanf
 */
 /*============================================================================*/
-struct __sbuf
-	{
-	unsigned char	*_base;
-	int				_size;
-	};
-/*============================================================================*/
 typedef struct
 	{
 	unsigned char	*_p;		/* current position in (some) buffer */
@@ -218,6 +213,8 @@ typedef struct
 	} fake_file_t;
 /*============================================================================*/
 #define BufferEmpty ( fp->_r <= 0 )
+/*============================================================================*/
+#if 0
 /*============================================================================*/
 /*  When dealing with the sscanf family, we don't want to use the
     regular ungetc which will drag in file I/O items we don't need.
@@ -230,7 +227,7 @@ typedef struct
     considered part of the scanset.
 */
 /*============================================================================*/
-u_char *__sccl( char *tab, u_char *fmt )
+u_char *__sccl( char *tab, u_char *fmt, char open, char close )
 	{
 	register int c, n, v;
 
@@ -283,7 +280,7 @@ doswitch:
 				    stored in the table (c).
 				*/
 				n = *fmt;
-				if( n == ']' || n < c )
+				if( n == close || n < c )
 					{
 					c = '-';
 					break;		/* resume the for(;;) */
@@ -306,23 +303,142 @@ doswitch:
 				c = *fmt++;
 				if( c == 0 )
 					return fmt - 1;
-				if( c == ']' )
+				if( c == close )
 					return fmt;
 #endif
 
 				break;
 
-
-			case ']':		/* end of scanset */
-				return fmt;
-
 			default:		/* just another character */
+				if( n == close )
+					return fmt;
 				c = n;
 				break;
 			}
 		}
 	/* NOTREACHED */
 	}
+/*============================================================================*/
+#else
+/*============================================================================*/
+/*
+
+[]...]				 	]...
+[^]...]				~	]...
+[^^]				 	^
+[^^^]				~	^
+[...^...]			 	...^...
+[...[...]			 	...[...
+[^...]				~	...
+[...]				 	...
+[...a-e...]			 	...abcde...
+[...e-a...]			 	...e-a...
+[-...]					-...
+[...-]				 	...-
+*/
+/*============================================================================*/
+const unsigned char *__sccl( char *tab, const unsigned char *fmt, char open, char close )
+	{
+	int		Negated	= 0;
+	char	Previous	= '\0';
+
+	memset( tab, 0x00, 256 );
+
+#if 0
+	if( *fmt != open )
+		return;
+	++fmt;
+#endif
+
+	/* The first character is ']'... */
+	if( *fmt == open )
+		/* ...so it belongs to the set. */
+		tab[(unsigned)close] = close, ++fmt, Previous = close;
+	/* The first character is '^'... */
+	else if( *fmt == '^' )
+		{
+		/* ...most probably the set is negated. */
+		Negated = 1;
+		++fmt;
+		/* The second character is ']'... */
+		if( *fmt == close )
+			/* ...so the set really is negated and ']' is excluded from it
+			  (sounds confusing, it is included now to be negated at the end). */
+			tab[(unsigned)close] = close, ++fmt, Previous = close;
+		/* The second character is '^'... */
+		else if( *fmt == '^' )
+			{
+			/* ...so the '^' is in the set... */
+			tab['^'] = '^';
+			/* ...and the first '^' does not mean negation, it is an escape character. */
+			Negated = 0;
+			++fmt;
+			Previous = '^';
+			/* The third character is ']'... */
+			if( *fmt == close )
+				/* ...so the set contains just the '^'. */
+				return ++fmt;
+			/* The third character is another '^'... */
+			else if( *fmt == '^' )
+				/* ...so the set is negated. */
+				Negated	= 1, fmt++;
+			}
+		}
+
+	while( *fmt != '\0' && *fmt != close )
+		{
+		/* A dash may be specifying a range of characters... */
+		if( *fmt == '-' )
+			{
+			/* ...skip the dash and get the next character. */
+			++fmt;
+			/* The dash is the last character of the set... */
+			if( *fmt == '\0' || *fmt == close )
+				/* ...so it only represents itself. */
+				Previous = tab['-']	= '-';
+			/* The dash is the first character of the set... */
+			else if( Previous == '\0' )
+				/* ...so it only represents itself. */
+				Previous = tab['-']	= '-', ++fmt;
+			/* The character after the dash precedes the one before in the ASCII table... */
+			else if( (unsigned char)*fmt <= (unsigned char)Previous )
+				/* ...so both the dash and the character after it only represent themselves. */
+				tab['-'] = '-', Previous = tab[(unsigned)*fmt]	= *fmt, ++fmt;
+			/* Here we have a valid range of characters... */
+			else
+				{
+				/* ...fill the range. */
+				for( int i = (unsigned)(unsigned char)Previous + 1; i <= (unsigned char)*fmt; i++ )
+					tab[i]	= i;
+				/* The character after the dash can be a character before a new dash. */
+				Previous	= *fmt++;
+				}
+			}
+		/* We have just a normal character... */
+		else
+			{
+			/* ...just add it to the set. */
+			Previous	= tab[(unsigned)(unsigned char)*fmt] = *fmt;
+			/* Skip to the next character. */
+			++fmt;
+			}
+		}
+
+	/* The set ended in the normal way, that is, with a ']'... */
+	if( *fmt == close )
+		/* ...let's skip it. */
+		++fmt;
+
+	/* The set is negated... */
+	if( Negated )
+		/* Let's invert the value of every element (except for '\0' that can never be accepted. */
+		for( int i = 1; i < 256; i++ )
+			tab[i]	= tab[i] == '\0' ? i : '\0';
+
+	return fmt;
+	}
+/*============================================================================*/
+#endif
 /*============================================================================*/
 static int _ungetc_r( int c, fake_file_t *fp )
 	{
@@ -628,9 +744,15 @@ literal:
 				break;
 
 			case '[':
-				fmt = (u_char*)__sccl( ccltab, (unsigned char*)fmt );
+				fmt = (u_char*)__sccl( ccltab, (unsigned char*)fmt, '[', ']' );
 				flags |= NOSKIP;
 				c = CT_CCL;
+				break;
+
+			case '{':
+				fmt = (u_char*)__sccl( ccltab, (unsigned char*)fmt, '{', '}' );
+				flags |= NOSKIP;
+				c = CT_S_CCL;
 				break;
 
 #ifdef _WANT_IO_C99_FORMATS
@@ -768,6 +890,44 @@ literal:
 					}
 				break;
 
+			case CT_S_CCL:
+				{
+				s_string_t			*s;
+				const unsigned char	*p;
+				ssize_t				n;
+
+				/* I'm not sure about this one. It seems logical that a valid
+				   sequence can be empty. */
+				/* scan a (nonempty) character class (sets NOSKIP) */
+				if( width == 0 )
+					width = SIZE_MAX;
+				/* take only those things in the class */
+				if( flags & SUPPRESS )
+					goto ccl_suppress;
+
+				s		= (s_string_t*)GET_ARG( N, ap, char* );
+
+				if( s_isreadonly( s ))	/* 'read-only' also means 'invalid'. */
+					goto input_failure;
+				width	= ssmin( width, s_strmaxlen( s ));
+
+				for( n = 0, p = fp->_p; *p != '\0' && n < width && ccltab[*p]; n++, p++ )
+					{}
+/*
+				if( n == 0 )
+					input_failure;
+*/
+				if( s_strlcpy_c( s, (char*)fp->_p, n ) < 0 )
+					goto input_failure;
+
+				fp->_p	   += n;
+				fp->_r	   -= n;
+				fp->_nread += n;
+				nread	   += n;
+				nassigned++;
+				break;
+				}
+
 			case CT_CCL:
 				/* scan a (nonempty) character class (sets NOSKIP) */
 				if( width == 0 )
@@ -775,6 +935,7 @@ literal:
 				/* take only those things in the class */
 				if( flags & SUPPRESS )
 					{
+ccl_suppress:
 					n = 0;
 					while( ccltab[*fp->_p] )
 						{
@@ -833,7 +994,7 @@ literal:
 					goto input_failure;
 				width	= ssmin( width, s_strmaxlen( s ));
 
-				for( n = 0, p = fp->_p; n < width && !isspace( *p ); n++, p++ )
+				for( n = 0, p = fp->_p; *p != '\0' && n < width && !isspace( *p ); n++, p++ )
 					{}
 				if( s_strlcpy_c( s, (char*)fp->_p, n ) < 0 )
 					goto input_failure;
@@ -841,8 +1002,10 @@ literal:
 				fp->_p	   += n;
 				fp->_r	   -= n;
 				fp->_nread += n;
-				}
+				nread	   += n;
+				nassigned++;
 				break;
+				}
 
 			case CT_STRING:
 				/* like CCL, but zero-length string OK, & no NOSKIP */
