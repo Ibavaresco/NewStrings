@@ -104,7 +104,7 @@ typedef struct
 	const uint8_t	*Payload;
 	} type0_t;
 /*============================================================================*/
-#else	/*	__SIZEOF_POINTER__ > 2 */
+#else	/*	__SIZEOF_POINTER__ <= 2 */
 /*============================================================================*/
 #define	MAGIC_NUMBER_T0		0x5a
 /*============================================================================*/
@@ -203,7 +203,7 @@ typedef struct
 	header2_t		*Payload;
 	} type4_t;
 /*============================================================================*/
-#else	/*	__SIZEOF_POINTER__ > 2 */
+#else	/*	__SIZEOF_POINTER__ <= 2 */
 /*============================================================================*/
 #define	MAGIC_NUMBER_T4		0x169
 /*============================================================================*/
@@ -265,7 +265,7 @@ typedef struct
 	uint8_t			Payload[];
 	} type7_t;
 /*============================================================================*/
-#else	/*	__SIZEOF_POINTER__ > 2 */
+#else	/*	__SIZEOF_POINTER__ <= 2 */
 /*============================================================================*/
 typedef struct
 	{
@@ -312,7 +312,7 @@ typedef struct s_string
 #if			__SIZEOF_POINTER__ > 2
 			uint32_t	DummyHeader;
 			uint32_t	RefCount;
-#else	/*	__SIZEOF_POINTER__ > 2 */
+#else	/*	__SIZEOF_POINTER__ <= 2 */
 			uint32_t	DummyHeader;
 			uint16_t	RefCount;
 #endif	/*	__SIZEOF_POINTER__ > 2 */
@@ -348,7 +348,7 @@ typedef struct header2
 #if			__SIZEOF_POINTER__ > 2
 			uint32_t	DummyHeader;
 			uint32_t	RefCount;
-#else	/*	__SIZEOF_POINTER__ > 2 */
+#else	/*	__SIZEOF_POINTER__ <= 2 */
 			uint32_t	DummyHeader;
 			uint16_t	RefCount;
 #endif	/*	__SIZEOF_POINTER__ > 2 */
@@ -6658,11 +6658,11 @@ int s_fgets( s_string_t * restrict dst, ssize_t dststart, int filler, ssize_t ma
 	return UsedLen - dststart;
 	}
 /*============================================================================*/
-int vspsscanf( const char *str, ssize_t *start, const char *fmt, va_list ap );
+int s_vspscanf( const char * restrict str, ssize_t * restrict start, const char * restrict fmt, va_list ap );
 /*============================================================================*/
-int s_spsscanf_c( const s_string_t *str, ssize_t *start, const char *fmt, ... )
+int s_spscanf_c( const s_string_t * restrict str, ssize_t * restrict start, const char * restrict fmt, ... )
 	{
-	ssize_t		UsedLen, Start;
+	ssize_t		UsedLen;
 	const char	*Ptr;
 	va_list		v;
 	int			n;
@@ -6671,30 +6671,26 @@ int s_spsscanf_c( const s_string_t *str, ssize_t *start, const char *fmt, ... )
 		return -1;
 
 	UsedLen	= S_StrLen( str );
-	Start	= start == NULL ? 0 : *start;
 
-	if( Start < -UsedLen || Start >= UsedLen )
+	if( *start < -UsedLen || *start >= UsedLen )
 		return -1;
 
-	if( Start < 0 )
-		Start  += UsedLen;
+	if( *start < 0 )
+		*start  += UsedLen;
 
-	if(( Ptr = S_ConstCStr( str, Start )) == NULL )
+	if(( Ptr = S_ConstCStr( str, *start )) == NULL )
 		return -1;
 
 	va_start( v, fmt );
 
-	n	= vspsscanf( Ptr + Start, &Start, fmt, v );
+	n	= s_vspscanf( Ptr, start, fmt, v );
 
 	va_end( v );
-
-	if( start != NULL )
-		*start	= Start;
 
 	return n;
 	}
 /*============================================================================*/
-int s_ssscanf_c( const s_string_t *str, ssize_t start, const char *fmt, ... )
+int s_ssscanf_c( const s_string_t * restrict str, ssize_t start, const char * restrict fmt, ... )
 	{
 	ssize_t		UsedLen;
 	const char	*Ptr;
@@ -6717,8 +6713,34 @@ int s_ssscanf_c( const s_string_t *str, ssize_t start, const char *fmt, ... )
 
 	va_start( v, fmt );
 
-	n	= vspsscanf( Ptr + start, &start, fmt, v );
+	n	= s_vspscanf( Ptr, &start, fmt, v );
 
+	va_end( v );
+
+	return n;
+	}
+/*============================================================================*/
+int c_sscanf_c( const char * restrict str, const char * restrict fmt, ... )
+	{
+	va_list		v;
+	int			n;
+
+	va_start( v, fmt );
+	n	= s_vspscanf( str, NULL, fmt, v );
+	va_end( v );
+
+	return n;
+	}
+/*============================================================================*/
+int s_vfscanf( FILE * restrict f, const char * restrict fmt, va_list ap );
+/*============================================================================*/
+int s_fscanf_c( FILE * restrict f, const char * restrict fmt, ... )
+	{
+	va_list		v;
+	int			n;
+
+	va_start( v, fmt );
+	n	= s_vfscanf( f, fmt, v );
 	va_end( v );
 
 	return n;
@@ -6918,7 +6940,7 @@ is not one of those cases, so we can keep it as the LSByte of the third value fo
 static const void __attribute__((section("s_string_init"),used)) *s_string_init_dummy[]	= { (void*)0x696E497274535300 };
 #elif		__SIZEOF_POINTER__ > 2
 static const void __attribute__((section("s_string_init"),used)) *s_string_init_dummy[]	= { (void*)0x74535300, (void*)0x696E4972 };
-#else	/*	__SIZEOF_POINTER__ > 2 */
+#else	/*	__SIZEOF_POINTER__ <= 2 */
 static const void __attribute__((section("s_string_init"),used)) *s_string_init_dummy[]	= { (void*)5300, (void*)0x7453, (void*)0x4972, (void*)0x696E };
 #endif	/*	__SIZEOF_POINTER__ > 4 */
 
@@ -6947,7 +6969,7 @@ __attribute__((constructor)) void __s_string_global_init( void )
 #elif		__SIZEOF_POINTER__ > 2
 		uint32_t	Temp	= (uint32_t)*p;
 		uint32_t	Length	= (uint32_t)*++p;
-#else	/*	__SIZEOF_POINTER__ > 2 */
+#else	/*	__SIZEOF_POINTER__ <= 2 */
 		uint16_t	Temp	= (uint16_t)*p;
 		uint16_t	Length	= (uint16_t)*++p;
 #endif	/*	__SIZEOF_POINTER__ > 4 */

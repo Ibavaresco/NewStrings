@@ -63,27 +63,33 @@ static void Show( s_string_t *s )
 /*============================================================================*/
 int main( int ArgC, char *ArgV[] )
 	{
+	FILE	*f;
 	int		a		= 0;
 	double	b		= 0.0;
 	char	c[100]	= "";
 	char	d[100]	= "";
 	int		n		= 0;
 	int		N		= 0;
-	ssize_t	Start	= 0;
+	ssize_t	Start;
 
 	s_string_t	*p, *q;
 	auto_s_string_c( r, 35, "1234, 1.234, XYZW ,s 1" );
 	auto_s_string  ( s, 35 );
+	auto_s_string  ( t, 35 );
 
-	N		= s_spsscanf_c( r, &Start, "%d,%lf,%[ A-Z,]%s", &a, &b, &c, &d );
+	if(( f = fopen( "Test.txt", "r" )) == NULL )
+		return -1;
 
-	printf( "\nN = %d a = %d b = %lf c = \"%s\" d = \"%s\" n = %d Start = %d", N, a, b, c, d, n, Start );
-	printf( "\nr = #%s#\n     %*.*s^", s_constcstr( r, 0 ), Start, Start, "" );
+	N		= s_fscanf_c( f, "%d,%lf,%{ A-Z,}%N", &a, &b, s, t );
+
+	fclose( f );
+
+	printf( "\nRead from file \"Test.txt\":\nN = %d a = %d b = %lf s = \"%s\" t = \"%s\"", N, a, b, s_constcstr( s, 0 ), s_constcstr( t, 0 ) );
 
 	Start	= 0;
-	N		= s_spsscanf_c( r, &Start, "%d,%lf,%{^,},s%s", &a, &b, s, &d );
+	N		= s_spscanf_c( r, &Start, "%d,%lf,%{^,},s%N", &a, &b, s, t );
 
-	printf( "\nN = %d a = %d b = %lf c = \"%s\" d = \"%s\" n = %d Start = %d", N, a, b, s_constcstr( s, 0 ), d, n, Start );
+	printf( "\nRead from s_string \'r\':\nN = %d a = %d b = %lf s = \"%s\" t = \"%s\" Start = %d", N, a, b, s_constcstr( s, 0 ), s_constcstr( t, 0 ), Start );
 	printf( "\nr = #%s#\n     %*.*s^", s_constcstr( r, 0 ), Start, Start, "" );
 
 

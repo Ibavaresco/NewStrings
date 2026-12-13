@@ -57,7 +57,7 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="s_string.h" />
-		<Unit filename="vspsscanf.c">
+		<Unit filename="vspsscanf_musl.c">
 			<Option compilerVar="CC" />
 		</Unit>
 		<Extensions>

@@ -3137,8 +3137,11 @@ __attribute__((format(printf, 4, 5)))
 int			 s_snprintf		(		s_string_t * restrict dst, ssize_t dststart, int filler, ssize_t maxlen, const s_string_t * restrict fmt, ssize_t fmtstart, ... );
 int			 s_snprintf_c	(		s_string_t * restrict dst, ssize_t dststart, int filler, ssize_t maxlen, const char		  * restrict fmt, ... );
 int			 s_fgets		(		s_string_t * restrict dst, ssize_t dststart, int filler, ssize_t maxlen, FILE *stream );
-int			 s_spsscanf_c	( const s_string_t * restrict str, ssize_t *start,	 const char *fmt, ... );
-int			 s_ssscanf_c	( const s_string_t * restrict str, ssize_t start,	 const char *fmt, ... );
+
+int			 s_spscanf_c	( const s_string_t * restrict str, ssize_t * restrict start, const char * restrict fmt, ... );
+int			 s_ssscanf_c	( const s_string_t * restrict str, ssize_t			  start, const char * restrict fmt, ... );
+int			 c_sscanf_c		( const char	   * restrict str, const char * restrict fmt, ... );
+int			 s_fscanf_c		( 		FILE	   * restrict f,   const char * restrict fmt, ... );
 /*============================================================================*/
 #endif	/*	!defined __S_STRING_H__ */
 /*============================================================================*/
