@@ -1,13 +1,19 @@
 # NewStrings
 I did a complete rewrite of the core to improve speed and allow for some advanced features.
 
-Implemented the functions 's_ss*scanf*', based on vfscanf. To start I used Newlibs' 'vfscanf.c' that is "Copyright (c) 1990 The Regents of the University of California".
-These functions read the data from an s_string and can output data to s_string variables. It uses the 'S' conversion specifier. No support for wide-characters, numbered arguments and 'm' conversion
-
+NEW:
+- Replaced the function vfscanf based on NewLib with one based on musl (Copyright © 2005-2020 Rich Felker, et al.).
+- No features removed (positional arguments, wide characters, etc).
+- Implemented in a way that we can now have fscanf- and sscanf-type functions that can read from s_strings and also store data to s_strings.
+- Implemented functions 's_spscanf_c', 's_ssscanf_c', 's_fscanf_c' and 'c_sscanf_c'. The first two functions accept as second argument the index to start scanning for values.
+- 's_ssscanf_c' accepts just a number for start index.
+- 's_spscanf_c' requires a pointer to a variable of type ssize_t from where it gets the index to start scanning and write back the index where it stopped the scanning. It is like always having a "%n" format at the end of the format string. It is useful for a sequence of calls to the function and the function itself keeps track of what was already read.
+- 'c_sscanf_c' reads data from a C-string and can write the conversonn results to s_strings.
+- 's_fscanf_c' reads data from a stream and can write the conversonn results to s_strings.
 
 I'm implementing dynamic strings, that can grow as needed.
 
-Dynamic s_strings already working in functions 's_sppendchar', 's_str*cat*', 's_str*cpy*', 's_replace*', 's_s*printf*', 's_fgets' and 's_s*scanf*'.
+Dynamic s_strings already working in functions 's_appendchar', 's_str*cat*', 's_str*cpy*', 's_replace*', 's_s*printf*', 's_fgets' and 's_s*scanf*'.
 
 
 A library with a new implementation of strings in C. Introduces a new type 's_string' to be used instead of the traditional 'array of char'.
