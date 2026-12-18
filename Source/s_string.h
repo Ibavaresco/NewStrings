@@ -30,6 +30,10 @@
 #include <stdint.h>
 #include <string.h>
 #include <stdio.h>
+/*============================================================================*/
+#define	S_STATUS_INVALID_S_STRING	-1
+#define	S_STATUS_INVALID_PARAMETER	-2
+#define	S_STATUS_S_STRING_LOCKED	-3
 /*=========================================================================*//**
 \brief			The maximum length a tiny s_string can have.
 *//*==========================================================================*/
@@ -40,7 +44,7 @@
 *//*==========================================================================*/
 #if			__SIZEOF_POINTER__ > 2
 #define	SMALL_LIMIT		((1uL<<16)-1)
-#else	/*	__SIZEOF_POINTER__ > 2 */
+#else	/*	__SIZEOF_POINTER__ <= 2 */
 #define	SMALL_LIMIT		((1u<<15)-1)
 #endif	/*	__SIZEOF_POINTER__ > 2 */
 
@@ -51,7 +55,7 @@
 #define	LARGE_LIMIT		((1uLL<<32)-1)
 #elif		__SIZEOF_POINTER__ > 2
 #define	LARGE_LIMIT		((1uL<<31)-1)
-#else	/*	__SIZEOF_POINTER__ > 2 */
+#else	/*	__SIZEOF_POINTER__ <= 2 */
 #define	LARGE_LIMIT		((1u<<15)-1)
 #endif	/*	__SIZEOF_POINTER__ > 4 */
 /*=========================================================================*//**
@@ -154,7 +158,7 @@ typedef struct s_string s_string_t;
 				(size_t)_##name##_buffer_b																								\
 				};																														\
 			const s_string_t * const __attribute__((section(".Text"))) name = (s_string_t*)_##name##_buffer_a;
-#else	/*	__SIZEOF_POINTER__ > 2 */
+#else	/*	__SIZEOF_POINTER__ <= 2 */
 #define global_const_s_string_c( name, val )																							\
 			static const uint8_t __attribute__((section(".Text"))) _##name##_buffer_b[] = val;											\
 			static const size_t __attribute__((section(".Text"))) _##name##_buffer_a[] =												\
@@ -199,7 +203,7 @@ typedef struct s_string s_string_t;
 				(size_t)_##name##_buffer_b																								\
 				};																														\
 			static const s_string_t * const __attribute__((section(".Text"))) name = (s_string_t*)_##name##_buffer_a;
-#else	/*	__SIZEOF_POINTER__ > 2 */
+#else	/*	__SIZEOF_POINTER__ <= 2 */
 #define static_const_s_string_c( name, val )																							\
 			static const uint8_t __attribute__((section(".Text"))) _##name##_buffer_b[] = val;											\
 			static const size_t __attribute__((section(".Text"))) _##name##_buffer_a[] =												\
@@ -223,35 +227,35 @@ typedef struct s_string s_string_t;
 				store. If it is more that 255 it will be truncated to 255.
 *//*==========================================================================*/
 #if			defined DOXYGEN
-#define static_s_string_tiny( name, maxsize )
+#define static_s_string( name, maxsize )
 #else	/*	defined DOXYGEN */
 #if			__SIZEOF_POINTER__ > 4
-#define static_s_string_tiny( name, maxsize )										\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+1+1+(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize)+1];		\
+#define static_s_string( name, maxsize )										\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+1+1+(maxsize>TINY_LIMIT?2:0)+(maxsize>SMALL_LIMIT?6:0)+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1];		\
 			static s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;					\
 			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
 				{																														\
-				(void*)(((maxsize>TINY_LIMIT?TINY_LIMIT:maxsize) << 32 ) | 0xbaac5811 ),																	\
+				(void*)(((maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize) << 32 ) | 0xbaac5811 ),												\
 				(void*)_##name##_buffer																									\
 				};
 #elif		__SIZEOF_POINTER__ > 2
-#define static_s_string_tiny( name, maxsize )										\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+1+1+(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize)+1];		\
+#define static_s_string( name, maxsize )										\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+1+1+(maxsize>TINY_LIMIT?2:0)+(maxsize>SMALL_LIMIT?6:0)+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1];		\
 			static s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;					\
 			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
 				{																														\
 				(void*)0xbaac5811,																											\
-				(void*)(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize),																						\
+				(void*)(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize),																						\
 				(void*)_##name##_buffer																									\
 				};
-#else	/*	__SIZEOF_POINTER__ > 2 */
-#define static_s_string_tiny( name, maxsize )										\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[1+1+1+(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize)+1];		\
+#else	/*	__SIZEOF_POINTER__ <= 2 */
+#define static_s_string( name, maxsize )										\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+1+1+(maxsize>TINY_LIMIT?2:0)+(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize)+1];	\
 			static s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;					\
 			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
 				{																														\
 				(void*)0x11,																											\
-				(void*)(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize),																						\
+				(void*)(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize),																						\
 				(void*)_##name##_buffer																									\
 				};
 #endif	/*	__SIZEOF_POINTER__ > 4 */
@@ -271,37 +275,37 @@ typedef struct s_string s_string_t;
 				the initial value of the s_string.
 *//*==========================================================================*/
 #if			defined DOXYGEN
-#define static_s_string_tiny_c( name, maxsize, val )
+#define static_s_string_c( name, maxsize, val )
 #else	/*	defined DOXYGEN */
 #if			__SIZEOF_POINTER__ > 4
-#define static_s_string_tiny_c( name, maxsize, val )																					\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+1+1+(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize)+1];		\
+#define static_s_string_c( name, maxsize, val )																					\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+1+1+(maxsize>TINY_LIMIT?2:0)+(maxsize>SMALL_LIMIT?6:0)+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1];		\
 			static s_string_t * const volatile  __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer; 				\
 			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
 				{																														\
-				(void*)(((maxsize>TINY_LIMIT?TINY_LIMIT:maxsize) << 32 ) | 0xbaac5851 ),																	\
+				(void*)(((maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize) << 32 ) | 0xbaac5851 ),																	\
 				(void*)_##name##_buffer,																								\
 				val																														\
 				};
 #elif		__SIZEOF_POINTER__ > 2
-#define static_s_string_tiny_c( name, maxsize, val )																					\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+1+1+(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize)+1];		\
+#define static_s_string_c( name, maxsize, val )																					\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+1+1+(maxsize>TINY_LIMIT?2:0)+(maxsize>SMALL_LIMIT?6:0)+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1];		\
 			static s_string_t * const volatile  __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer; 				\
 			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
 				{																														\
 				(void*)0xbaac5851,																											\
-				(void*)(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize),																						\
+				(void*)(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize),																						\
 				(void*)_##name##_buffer,																								\
 				val																														\
 				};
-#else	/*	__SIZEOF_POINTER__ > 2 */
-#define static_s_string_tiny_c( name, maxsize, val )																					\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[1+1+1+(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize)+1];		\
+#else	/*	__SIZEOF_POINTER__ <= 2 */
+#define static_s_string_c( name, maxsize, val )																					\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+1+1+(maxsize>TINY_LIMIT?2:0)+(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize)+1];		\
 			static s_string_t * const volatile  __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer; 				\
 			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
 				{																														\
 				(void*)0x5851,																											\
-				(void*)(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize),																						\
+				(void*)(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize),																						\
 				(void*)_##name##_buffer,																								\
 				val																														\
 				};
@@ -321,39 +325,39 @@ typedef struct s_string s_string_t;
 				will be able to store.
 *//*==========================================================================*/
 #if			defined DOXYGEN
-#define static_s_string_tiny_array( name, count, maxsize )
+#define static_s_string_array( name, count, maxsize )
 #else	/*	defined DOXYGEN */
 #if			__SIZEOF_POINTER__ > 4
-#define static_s_string_tiny_array( name, count, maxsize )																				\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[(count)*((2+1+1+(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize)+1+1)&~1)];	\
+#define static_s_string_array( name, count, maxsize )																				\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[(count)*((2+1+1+(maxsize>TINY_LIMIT?2:0)+(maxsize>SMALL_LIMIT?6:0)+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1+(maxsize>SMALL_LIMIT?3:1))&~(maxsize>SMALL_LIMIT?3:1))];	\
 			static s_string_t * const volatile  __attribute__((section(".data"))) name[(count)];										\
 			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
 				{																														\
-				(void*)(((maxsize>TINY_LIMIT?TINY_LIMIT:maxsize) << 32 ) | 0xbaac5891 ),																	\
+				(void*)(((maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize) << 32 ) | 0xbaac5891 ),																	\
 				(void*)_##name##_buffer,																								\
 				(s_string_t*)name,																										\
 				(void*)(count)																											\
 				};
 #elif		__SIZEOF_POINTER__ > 2
-#define static_s_string_tiny_array( name, count, maxsize )																				\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[(count)*((2+1+1+(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize)+1+1)&~1)];	\
+#define static_s_string_array( name, count, maxsize )																				\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[(count)*((2+1+1+(maxsize>TINY_LIMIT?2:0)+(maxsize>SMALL_LIMIT?6:0)+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1+(maxsize>SMALL_LIMIT?3:1))&~(maxsize>SMALL_LIMIT?3:1))];	\
 			static s_string_t * const volatile  __attribute__((section(".data"))) name[(count)];										\
 			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
 				{																														\
 				(void*)0xbaac5891,																											\
-				(void*)(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize),																						\
+				(void*)(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize),																						\
 				(void*)_##name##_buffer,																								\
 				(s_string_t*)name,																										\
 				(void*)(count)																											\
 				};
-#else	/*	__SIZEOF_POINTER__ > 2 */
-#define static_s_string_tiny_array( name, count, maxsize )																				\
+#else	/*	__SIZEOF_POINTER__ <= 2 */
+#define static_s_string_array( name, count, maxsize )																				\
 			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[(count)*((2+1+1+(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize)+1+1)&~1)];	\
 			static s_string_t * const volatile  __attribute__((section(".data"))) name[(count)];										\
 			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
 				{																														\
 				(void*)0x5891,																											\
-				(void*)(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize),																						\
+				(void*)(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize),																						\
 				(void*)_##name##_buffer,																								\
 				(s_string_t*)name,																										\
 				(void*)(count)																											\
@@ -361,269 +365,279 @@ typedef struct s_string s_string_t;
 #endif	/*	__SIZEOF_POINTER__ > 4 */
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
-\brief			Creates a static local or file scope s_string variable capable
-				of holding up to \a <b>'maxsize'</b> characters. \a <b>'maxsize'</b> can be at
-				most 65535 characters. The resulting string starts empty.
+\brief			Creates a static local or file scope variable of type dynamic
+				s_string capable of holding up to \a <b>'maxsize'</b> characters
+				at first. \a <b>'maxsize'</b> can be at most ? characters. The
+				resulting string starts empty.
 
 \param	name	Name of the variable.
 
-\param	maxsize	The maximum number of characters that the object will be able to
-				store.
+\param	maxsize	Maximum number of characters that the object will be able to
+				store. If it is more that 255 it will be truncated to 255.
 *//*==========================================================================*/
 #if			defined DOXYGEN
-#define static_s_string_small( name, maxsize )
+#define static_dynamic_s_string( name, initialsize )
 #else	/*	defined DOXYGEN */
 #if			__SIZEOF_POINTER__ > 4
-#define static_s_string_small( name, maxsize )																							\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+2+2+(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize)+1];	\
-			static s_string_t * const volatile  __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;					\
+#define static_dynamic_s_string( name, initialsize )										\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[sizeof(ssize_t)+sizeof(void*)];			\
+			static s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;					\
 			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
 				{																														\
-				(void*)(((maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize) << 32 ) | 0xbaac5812 ),																\
+				(void*)(((initialsize>LARGE_LIMIT?LARGE_LIMIT:initialsize) << 32 ) | 0xbaac5804 ),																	\
 				(void*)_##name##_buffer																									\
 				};
 #elif		__SIZEOF_POINTER__ > 2
-#define static_s_string_small( name, maxsize )																							\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+2+2+(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize)+1];	\
-			static s_string_t * const volatile  __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;					\
+#define static_dynamic_s_string( name, initialsize )										\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+1+1+(initialsize>TINY_LIMIT?TINY_LIMIT:initialsize)+1];		\
+			static s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;					\
 			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
 				{																														\
-				(void*)0xbaac5812,																											\
-				(void*)(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize),																					\
+				(void*)0xbaac5804,																											\
+				(void*)(initialsize>TINY_LIMIT?TINY_LIMIT:initialsize),																						\
 				(void*)_##name##_buffer																									\
 				};
-#else	/*	__SIZEOF_POINTER__ > 2 */
-#define static_s_string_small( name, maxsize )																							\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[1+2+2+(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize)+1];	\
-			static s_string_t * const volatile  __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;					\
+#else	/*	__SIZEOF_POINTER__ <= 2 */
+#define static_dynamic_s_string( name, initialsize )										\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[1+1+1+(initialsize>TINY_LIMIT?TINY_LIMIT:initialsize)+1];		\
+			static s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;					\
 			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
 				{																														\
-				(void*)0x5812,																											\
-				(void*)(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize),																					\
+				(void*)0x04,																											\
+				(void*)(initialsize>TINY_LIMIT?TINY_LIMIT:initialsize),																						\
 				(void*)_##name##_buffer																									\
 				};
 #endif	/*	__SIZEOF_POINTER__ > 4 */
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
-\brief			Creates a static local or file scope s_string variable capable
-				of holding up to \a <b>'maxsize'</b> characters. \a <b>'maxsize'</b> can be at
-				most 65535 characters. The resulting string is initialized with
-				constant \a <b>'val'</b>.
-
-\param	name	Name of the variable.
-
-\param	maxsize	The maximum number of characters that the object will be able to
-				store.
-
-\param	val		A C-string (null-terminated array of characters) that will be
-				the initial value of the s_string.
-*//*==========================================================================*/
-#if			defined DOXYGEN
-#define static_s_string_small_c( name, maxsize, val )
-#else	/*	defined DOXYGEN */
-#if			__SIZEOF_POINTER__ > 4
-#define static_s_string_small_c( name, maxsize, val )																					\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+2+2+(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize)+1];	\
-			static s_string_t * const volatile  __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;					\
-			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
-				{																														\
-				(void*)(((maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize) << 32 ) | 0xbaac5852 ),																\
-				(void*)_##name##_buffer,																								\
-				val																														\
-				};
-#elif			__SIZEOF_POINTER__ > 2
-#define static_s_string_small_c( name, maxsize, val )																					\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+2+2+(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize)+1];	\
-			static s_string_t * const volatile  __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;					\
-			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
-				{																														\
-				(void*)0xbaac5852,																											\
-				(void*)(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize),																					\
-				(void*)_##name##_buffer,																								\
-				val																														\
-				};
-#else	/*	__SIZEOF_POINTER__ > 2 */
-#define static_s_string_small_c( name, maxsize, val )																					\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[1+2+2+(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize)+1];	\
-			static s_string_t * const volatile  __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;					\
-			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
-				{																														\
-				(void*)0x5852,																											\
-				(void*)(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize),																					\
-				(void*)_##name##_buffer,																								\
-				val																														\
-				};
-#endif	/*	__SIZEOF_POINTER__ > 4 */
-#endif	/*	defined DOXYGEN */
-/*=========================================================================*//**
-\brief			Creates a static local or file scope array of s_string objects capable of
-				holding up to \a <b>'count'</b> elements of up to \a <b>'maxsize'</b> characters.
-				\a <b>'maxsize'</b> can be at most 65535 characters. The resulting strings
+\brief			Creates a global variable of type dynamic s_string capable of
+				holding up to \a <b>'maxsize'</b> characters at first. \a <b>
+				'maxsize'</b> can be at most ? characters. The resulting string
 				starts empty.
 
 \param	name	Name of the variable.
 
-\param	count	Number of elements of the array.
+\param	maxsize	Maximum number of characters that the object will be able to
+				store. If it is more that 255 it will be truncated to 255.
+*//*==========================================================================*/
+#if			defined DOXYGEN
+#define global_dynamic_s_string( name, initialsize )
+#else	/*	defined DOXYGEN */
+#if			__SIZEOF_POINTER__ > 4
+#define global_dynamic_s_string( name, initialsize )										\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[sizeof(ssize_t)+sizeof(void*)];			\
+			s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;					\
+			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
+				{																														\
+				(void*)(((initialsize>LARGE_LIMIT?LARGE_LIMIT:initialsize) << 32 ) | 0xbaac5804 ),																	\
+				(void*)_##name##_buffer																									\
+				};
+#elif		__SIZEOF_POINTER__ > 2
+#define global_dynamic_s_string( name, initialsize )										\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+1+1+(initialsize>TINY_LIMIT?TINY_LIMIT:initialsize)+1];		\
+			s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;					\
+			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
+				{																														\
+				(void*)0xbaac5804,																											\
+				(void*)(initialsize>TINY_LIMIT?TINY_LIMIT:initialsize),																						\
+				(void*)_##name##_buffer																									\
+				};
+#else	/*	__SIZEOF_POINTER__ <= 2 */
+#define global_dynamic_s_string( name, initialsize )										\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[1+1+1+(initialsize>TINY_LIMIT?TINY_LIMIT:initialsize)+1];		\
+			s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;					\
+			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
+				{																														\
+				(void*)0x04,																											\
+				(void*)(initialsize>TINY_LIMIT?TINY_LIMIT:initialsize),																						\
+				(void*)_##name##_buffer																									\
+				};
+#endif	/*	__SIZEOF_POINTER__ > 4 */
+#endif	/*	defined DOXYGEN */
+/*=========================================================================*//**
+\brief			Creates a static local or file scope variable of type dynamic
+				s_string capable of holding up to \a <b>'maxsize'</b> characters
+				at first. \a <b>'maxsize'</b> can be at most ? characters. The
+				resulting string starts empty.
+
+\param	name	Name of the variable.
 
 \param	maxsize	Maximum number of characters that the object will be able to
-				store.
+				store. If it is more that 255 it will be truncated to 255.
 *//*==========================================================================*/
 #if			defined DOXYGEN
-#define static_s_string_small_array( name, count, maxsize )
+#define static_threadsafe_s_string( name, maxsize )
 #else	/*	defined DOXYGEN */
 #if			__SIZEOF_POINTER__ > 4
-#define static_s_string_small_array( name, count, maxsize )																				\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[(count)*((2+2+2+(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize)+1+1)&~1)];	\
-			static s_string_t * const volatile  __attribute__((section(".data"))) name[(count)];										\
+#define static_threadsafe_s_string( name, maxsize )										\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[4+2+2+8+4+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1+(maxsize>SMALL_LIMIT?4:0)];			\
+			static s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;					\
 			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
 				{																														\
-				(void*)(((maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize) << 32 ) | 0xbaac5892 ),																\
-				(void*)_##name##_buffer,																								\
-				(s_string_t*)name,																										\
-				(void*)(count)																											\
-				};
-#elif		__SIZEOF_POINTER__ > 2
-#define static_s_string_small_array( name, count, maxsize )																				\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[(count)*((2+2+2+(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize)+1+1)&~1)];	\
-			static s_string_t * const volatile  __attribute__((section(".data"))) name[(count)];										\
-			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
-				{																														\
-				(void*)0xbaac5892,																											\
-				(void*)(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize),																					\
-				(void*)_##name##_buffer,																								\
-				(s_string_t*)name,																										\
-				(void*)(count)																											\
-				};
-#else	/*	__SIZEOF_POINTER__ > 2 */
-#define static_s_string_small_array( name, count, maxsize )																				\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[(count)*((2+2+2+(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize)+1+1)&~1)];	\
-			static s_string_t * const volatile  __attribute__((section(".data"))) name[(count)];										\
-			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
-				{																														\
-				(void*)0x5892,																											\
-				(void*)(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize),																					\
-				(void*)_##name##_buffer,																								\
-				(s_string_t*)name,																										\
-				(void*)(count)																											\
-				};
-#endif	/*	__SIZEOF_POINTER__ > 4 */
-#endif	/*	defined DOXYGEN */
-/*=========================================================================*//**
-\brief			Creates a static local or file scope s_string variable capable
-				of holding up to \a <b>'maxsize'</b> characters. \a <b>'maxsize'</b> can be at
-				most 2147483648 characters. The resulting string starts empty.
-
-\param	name	Name of the variable.
-
-\param	maxsize	The maximum number of characters that the object will be able to
-				store.
-*//*==========================================================================*/
-#if			defined DOXYGEN
-#define static_s_string_large( name, maxsize )
-#else	/*	defined DOXYGEN */
-#if			__SIZEOF_POINTER__ > 4
-#define static_s_string_large( name, maxsize )																							\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[4+4+4+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1];	\
-			static s_string_t * const volatile  __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;					\
-			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
-				{																														\
-				(void*)(((maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize) << 32 ) | 0xbaac5813 ),													\
+				(void*)(((maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize) << 32 ) | 0xbaac581a ),																	\
 				(void*)_##name##_buffer																									\
 				};
 #elif		__SIZEOF_POINTER__ > 2
-#define static_s_string_large( name, maxsize )																							\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[4+4+4+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1];	\
-			static s_string_t * const volatile  __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;					\
+#define static_threadsafe_s_string( name, maxsize )										\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[4+2+2+4+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1+(maxsize>SMALL_LIMIT?4:0)];		\
+			static s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;					\
 			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
 				{																														\
-				(void*)0xbaac5813,																											\
-				(void*)(maxsize&((1ul<<30)-1)),																							\
+				(void*)0xbaac581a,																											\
+				(void*)(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize),																						\
 				(void*)_##name##_buffer																									\
 				};
-#else	/*	__SIZEOF_POINTER__ > 4 */
-#define static_s_string_large( name, maxsize )		static_s_string_small( name, maxsize )
+#else	/*	__SIZEOF_POINTER__ <= 2 */
+#define static_threadsafe_s_string( name, maxsize )										\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+2+2+2+(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize)+1];		\
+			static s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;					\
+			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
+				{																														\
+				(void*)0x1a,																											\
+				(void*)(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize),																						\
+				(void*)_##name##_buffer																									\
+				};
 #endif	/*	__SIZEOF_POINTER__ > 4 */
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
-\brief			Creates a static local or file scope s_string variable capable
-				of holding up to \a <b>'maxsize'</b> characters. \a <b>'maxsize'</b> can be at
-				most 2147483648 characters. The resulting string is initialized
-				with constant \a <b>'val'</b>.
+\brief			Creates a static local or file scope variable of type dynamic
+				s_string capable of holding up to \a <b>'maxsize'</b> characters
+				at first. \a <b>'maxsize'</b> can be at most ? characters. The
+				resulting string starts empty.
 
 \param	name	Name of the variable.
 
-\param	maxsize	The maximum number of characters that the object will be able to
-				store.
+\param	maxsize	Maximum number of characters that the object will be able to
+				store. If it is more that 255 it will be truncated to 255.
 *//*==========================================================================*/
 #if			defined DOXYGEN
-#define static_s_string_large_c( name, maxsize, val )
+#define static_threadsafe_s_string_c( name, maxsize, val )
 #else	/*	defined DOXYGEN */
 #if			__SIZEOF_POINTER__ > 4
-#define static_s_string_large_c( name, maxsize, val )																					\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[4+4+4+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1];	\
-			static s_string_t * const volatile  __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;					\
-			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
-				{																														\
-				(void*)((maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize) << 32 ) | 0xbaac5853 ),													\
-				(void*)_##name##_buffer,																								\
-				val																														\
-				};
-#elif			__SIZEOF_POINTER__ > 2
-#define static_s_string_large_c( name, maxsize, val )																					\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[4+4+4+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1];	\
-			static s_string_t * const volatile  __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;					\
-			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
-				{																														\
-				(void*)0xbaac5853,																											\
-				(void*)(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize),																		\
-				(void*)_##name##_buffer,																								\
-				val																														\
-				};
-#else	/*	__SIZEOF_POINTER__ > 2 */
-#define static_s_string_large_c( name, maxsize, val )	static_s_string_small_c( name, maxsize, val )
-#endif	/*	__SIZEOF_POINTER__ > 4 */
-#endif	/*	defined DOXYGEN */
-/*=========================================================================*//**
-\brief			Creates a static local or file scope array of s_string objects
-				capable of holding up to \a <b>'count'</b> elements of up to \a <b>'maxsize'</b>
-				characters. \a <b>'maxsize'</b> can be at most 2147483647 characters. The
-				resulting strings starts empty.
-
-\param	name	Name of the variable.
-
-\param	count	Number of elements of the array.
-
-\param	maxsize	Maximum number of characters that each element will be able to
-				store.
-*//*==========================================================================*/
-#if			defined DOXYGEN
-#define static_s_string_large_array( name, count, maxsize )
-#else	/*	defined DOXYGEN */
-#if			__SIZEOF_POINTER__ > 4
-#define static_s_string_large_array( name, count, maxsize )																				\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[(count)*((4+4+4+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1+3)&~3)];	\
-			static s_string_t * const volatile  __attribute__((section(".data"))) name[(count)];										\
-			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
-				{																														\
-				(void*)(((maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize) << 32 ) | 0xbaac5893 ),													\
-				(void*)_##name##_buffer,																								\
-				(s_string_t*)name,																										\
-				(void*)(count)																											\
+#define static_threadsafe_s_string_c( name, maxsize, val )																\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[4+2+2+8+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+(maxsize>SMALL_LIMIT?4:0)+1];	\
+			static s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;	\
+			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =						\
+				{																										\
+				(void*)(((maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize) << 32 ) | 0xbaac585a ),								\
+				(void*)_##name##_buffer,																				\
+				(void*)val																								\
 				};
 #elif		__SIZEOF_POINTER__ > 2
-#define static_s_string_large_array( name, count, maxsize )																				\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[(count)*((4+4+4+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1+3)&~3)];	\
-			static s_string_t * const volatile  __attribute__((section(".data"))) name[(count)];										\
+#define static_threadsafe_s_string_c( name, maxsize, val )																\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[4+2+2+4+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+(maxsize>SMALL_LIMIT?4:0)+1];	\
+			static s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;	\
+			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =						\
+				{																										\
+				(void*)0xbaac585a,																						\
+				(void*)(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize),														\
+				(void*)_##name##_buffer,																				\
+				(void*)val																								\
+				};
+#else	/*	__SIZEOF_POINTER__ <= 2 */
+#define static_threadsafe_s_string_c( name, maxsize, val )																\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+2+2+2+(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize)+1];	\
+			static s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;	\
+			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =						\
+				{																										\
+				(void*)0x5a,																							\
+				(void*)(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize),														\
+				(void*)_##name##_buffer,																				\
+				(void*)val																								\
+				};
+#endif	/*	__SIZEOF_POINTER__ > 4 */
+#endif	/*	defined DOXYGEN */
+/*=========================================================================*//**
+\brief			Creates a static local or file scope variable of type dynamic
+				s_string capable of holding up to \a <b>'maxsize'</b> characters
+				at first. \a <b>'maxsize'</b> can be at most ? characters. The
+				resulting string starts empty.
+
+\param	name	Name of the variable.
+
+\param	maxsize	Maximum number of characters that the object will be able to
+				store. If it is more that 255 it will be truncated to 255.
+*//*==========================================================================*/
+#if			defined DOXYGEN
+#define global_threadsafe_s_string( name, maxsize )
+#else	/*	defined DOXYGEN */
+#if			__SIZEOF_POINTER__ > 4
+#define global_threadsafe_s_string( name, maxsize )										\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[4+2+2+8+4+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1+(maxsize>SMALL_LIMIT?4:0)];			\
+			s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;					\
 			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
 				{																														\
-				(void*)0xbaac5893,																											\
-				(void*)(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize);																		\
-				(void*)_##name##_buffer,																								\
-				(s_string_t*)name,																										\
-				(void*)(count)																											\
+				(void*)(((maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize) << 32 ) | 0xbaac581a ),																	\
+				(void*)_##name##_buffer																									\
 				};
-#else	/*	__SIZEOF_POINTER__ > 2 */
-#define static_s_string_large_array( name, count, maxsize )	static_s_string_small_array( name, count, maxsize )
+#elif		__SIZEOF_POINTER__ > 2
+#define global_threadsafe_s_string( name, maxsize )										\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[4+2+2+4+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1+(maxsize>SMALL_LIMIT?4:0)];		\
+			s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;					\
+			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
+				{																														\
+				(void*)0xbaac581a,																											\
+				(void*)(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize),																						\
+				(void*)_##name##_buffer																									\
+				};
+#else	/*	__SIZEOF_POINTER__ <= 2 */
+#define global_threadsafe_s_string( name, maxsize )										\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+2+2+2+(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize)+1];		\
+			s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;					\
+			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
+				{																														\
+				(void*)0x1a,																											\
+				(void*)(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize),																						\
+				(void*)_##name##_buffer																									\
+				};
+#endif	/*	__SIZEOF_POINTER__ > 4 */
+#endif	/*	defined DOXYGEN */
+/*=========================================================================*//**
+\brief			Creates a static local or file scope variable of type dynamic
+				s_string capable of holding up to \a <b>'maxsize'</b> characters
+				at first. \a <b>'maxsize'</b> can be at most ? characters. The
+				resulting string starts empty.
+
+\param	name	Name of the variable.
+
+\param	maxsize	Maximum number of characters that the object will be able to
+				store. If it is more that 255 it will be truncated to 255.
+*//*==========================================================================*/
+#if			defined DOXYGEN
+#define global_threadsafe_s_string_c( name, maxsize, val )
+#else	/*	defined DOXYGEN */
+#if			__SIZEOF_POINTER__ > 4
+#define global_threadsafe_s_string_c( name, maxsize, val )															\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[4+2+2+8+4+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1+(maxsize>SMALL_LIMIT?4:0)];	\
+			s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;		\
+			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =					\
+				{																									\
+				(void*)(((maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize) << 32 ) | 0xbaac585a ),							\
+				(void*)_##name##_buffer,																			\
+				(void*)val																							\
+				};
+#elif		__SIZEOF_POINTER__ > 2
+#define global_threadsafe_s_string_c( name, maxsize, val )															\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[4+2+2+4+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1+(maxsize>SMALL_LIMIT?4:0)];	\
+			s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;		\
+			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =					\
+				{																									\
+				(void*)0xbaac585a,																					\
+				(void*)(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize),													\
+				(void*)_##name##_buffer,																			\
+				(void*)val																							\
+				};
+#else	/*	__SIZEOF_POINTER__ <= 2 */
+#define global_threadsafe_s_string_c( name, maxsize, val )															\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+2+2+2+(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize)+1];	\
+			s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;		\
+			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =					\
+				{																									\
+				(void*)0x5a,																						\
+				(void*)(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize),													\
+				(void*)_##name##_buffer,																			\
+				(void*)val																							\
+				};
 #endif	/*	__SIZEOF_POINTER__ > 4 */
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
@@ -637,35 +651,35 @@ typedef struct s_string s_string_t;
 				store.
 *//*==========================================================================*/
 #if			defined DOXYGEN
-#define global_s_string_tiny( name, maxsize )
+#define global_s_string( name, maxsize )
 #else	/*	defined DOXYGEN */
 #if			__SIZEOF_POINTER__ > 4
-#define global_s_string_tiny( name, maxsize )																							\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+1+1+(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize)+1];		\
+#define global_s_string( name, maxsize )																								\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+1+1+(maxsize>TINY_LIMIT?2:0)+(maxsize>SMALL_LIMIT?6:0)+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1];	\
 			s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;							\
 			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
 				{																														\
-				(void*)(((maxsize>TINY_LIMIT?TINY_LIMIT:maxsize) << 32 ) | 0xbaac5811 ),																	\
+				(void*)(((maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize) << 32 ) | 0xbaac5811 ),												\
 				(void*)_##name##_buffer																									\
 				};
 #elif		__SIZEOF_POINTER__ > 2
-#define global_s_string_tiny( name, maxsize )																							\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+1+1+(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize)+1];		\
+#define global_s_string( name, maxsize )																								\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+1+1+(maxsize>TINY_LIMIT?2:0)+(maxsize>SMALL_LIMIT?6:0)+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1];		\
 			s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;							\
 			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
 				{																														\
-				(void*)0xbaac5811,																											\
-				(void*)(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize),																						\
+				(void*)0xbaac5811,																										\
+				(void*)(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize),																		\
 				(void*)_##name##_buffer																									\
 				};
-#else	/*	__SIZEOF_POINTER__ > 2 */
-#define global_s_string_tiny( name, maxsize )																							\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[1+1+1+(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize)+1];		\
+#else	/*	__SIZEOF_POINTER__ <= 2 */
+#define global_s_string( name, maxsize )																								\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+1+1+(maxsize>TINY_LIMIT?2:0)+(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize)+1];	\
 			s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;							\
 			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
 				{																														\
 				(void*)0x5811,																											\
-				(void*)(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize),																						\
+				(void*)(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize),																			\
 				(void*)_##name##_buffer																									\
 				};
 #endif	/*	__SIZEOF_POINTER__ > 4 */
@@ -685,37 +699,37 @@ typedef struct s_string s_string_t;
 				the initial value of the s_string.
 *//*==========================================================================*/
 #if			defined DOXYGEN
-#define global_s_string_tiny_c( name, maxsize, val )
+#define global_s_string_c( name, maxsize, val )
 #else	/*	defined DOXYGEN */
 #if			__SIZEOF_POINTER__ > 4
-#define global_s_string_tiny_c( name, maxsize, val )																					\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+1+1+(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize)+1];		\
+#define global_s_string_c( name, maxsize, val )																						\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+1+1+(maxsize>TINY_LIMIT?2:0)+(maxsize>SMALL_LIMIT?6:0)+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1];	\
 			s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;							\
 			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
 				{																														\
-				(void*)(((maxsize>TINY_LIMIT?TINY_LIMIT:maxsize) << 32 ) | 0xbaac5851 ),																	\
+				(void*)(((maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize) << 32 ) | 0xbaac5851 ),												\
 				(void*)_##name##_buffer,																								\
 				val																														\
 				};
 #elif		__SIZEOF_POINTER__ > 2
-#define global_s_string_tiny_c( name, maxsize, val )																					\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+1+1+(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize)+1];		\
+#define global_s_string_c( name, maxsize, val )																							\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+1+1+(maxsize>TINY_LIMIT?2:0)+(maxsize>SMALL_LIMIT?6:0)+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1];	\
 			s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;							\
 			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
 				{																														\
-				(void*)0xbaac5851,																											\
-				(void*)(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize),																						\
+				(void*)0xbaac5851,																										\
+				(void*)(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize),																			\
 				(void*)_##name##_buffer,																								\
 				val																														\
 				};
-#else	/*	__SIZEOF_POINTER__ > 2 */
-#define global_s_string_tiny_c( name, maxsize, val )																					\
+#else	/*	__SIZEOF_POINTER__ <= 2 */
+#define global_s_string_c( name, maxsize, val )																					\
 			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[1+1+1+(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize)+1];		\
 			s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;							\
 			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
 				{																														\
 				(void*)0x5851,																											\
-				(void*)(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize),																						\
+				(void*)(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize),																						\
 				(void*)_##name##_buffer,																								\
 				val																														\
 				};
@@ -733,305 +747,43 @@ typedef struct s_string s_string_t;
 				store.
 *//*==========================================================================*/
 #if			defined DOXYGEN
-#define global_s_string_tiny_array( name, count, maxsize )
+#define global_s_string_array( name, count, maxsize )
 #else	/*	defined DOXYGEN */
 #if			__SIZEOF_POINTER__ > 4
-#define global_s_string_tiny_array( name, count, maxsize )																				\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[(count)*((2+1+1+(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize)+1+1)&~1)];	\
+#define global_s_string_array( name, count, maxsize )																					\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[(count)*((2+1+1+(maxsize>TINY_LIMIT?2:0)+(maxsize>SMALL_LIMIT?6:0)+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1+(maxsize>SMALL_LIMIT?3:1))&~(maxsize>SMALL_LIMIT?3:1))];	\
 			s_string_t * const volatile __attribute__((section(".data"))) name[(count)];												\
 			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
 				{																														\
-				(void*)(((maxsize>TINY_LIMIT?TINY_LIMIT:maxsize) << 32 ) | 0xbaac5891 ),																	\
+				(void*)(((maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize) << 32 ) | 0xbaac5891 ),												\
 				(void*)_##name##_buffer,																								\
 				(s_string_t**)name,																										\
 				(void*)(count)																											\
 				};
 #elif		__SIZEOF_POINTER__ > 2
-#define global_s_string_tiny_array( name, count, maxsize )																				\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[(count)*((2+1+1+(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize)+1+1)&~1)];	\
+#define global_s_string_array( name, count, maxsize )																					\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[(count)*((2+1+1+(maxsize>TINY_LIMIT?2:0)+(maxsize>SMALL_LIMIT?6:0)+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1+(maxsize>SMALL_LIMIT?3:1))&~(maxsize>SMALL_LIMIT?3:1))];	\
 			s_string_t * const volatile __attribute__((section(".data"))) name[(count)];												\
 			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
 				{																														\
-				(void*)0xbaac5891,																											\
-				(void*)(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize),																						\
-				(void*)_##name##_buffer,																								\
-				(s_string_t**)name,																										\
-				(void*)(count)																											\
-				};
-#else	/*	__SIZEOF_POINTER__ > 2 */
-#define global_s_string_tiny_array( name, count, maxsize )																				\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[(count)*((1+1+1+(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize)+1+1)&~1)];	\
-			s_string_t * const volatile __attribute__((section(".data"))) name[(count)];												\
-			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
-				{																														\
-				(void*)0x5891,																									\
-				(void*)(maxsize>TINY_LIMIT?TINY_LIMIT:maxsize),																						\
-				(void*)_##name##_buffer,																								\
-				(s_string_t**)name,																										\
-				(void*)(count)																											\
-				};
-#endif	/*	__SIZEOF_POINTER__ > 4 */
-#endif	/*	defined DOXYGEN */
-/*=========================================================================*//**
-\brief			Creates a global file scope s_string variable capable of holding
-				up to \a <b>'maxsize'</b> characters. \a <b>'maxsize'</b> can be at most 65535
-				characters. The resulting string starts empty.
-
-\param	name	Name of the variable.
-
-\param	maxsize	The maximum number of characters that the object will be able to
-				store.
-*//*==========================================================================*/
-#if			defined DOXYGEN
-#define global_s_string_small( name, maxsize )
-#else	/*	defined DOXYGEN */
-#if			__SIZEOF_POINTER__ > 4
-#define global_s_string_small( name, maxsize )																							\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+2+2+(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize)+1];	\
-			s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;							\
-			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
-				{																														\
-				(void*)(((maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize) << 32 ) | 0xbaac5812 ),																\
-				(void*)_##name##_buffer																									\
-				};
-#elif		__SIZEOF_POINTER__ > 2
-#define global_s_string_small( name, maxsize )																							\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+2+2+(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize)+1];	\
-			s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;							\
-			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
-				{																														\
-				(void*)0xbaac5812,																											\
-				(void*)(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize),																					\
-				(void*)_##name##_buffer																									\
-				};
-#else	/*	__SIZEOF_POINTER__ > 2 */
-#define global_s_string_small( name, maxsize )																							\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[1+2+2+(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize)+1];	\
-			s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;							\
-			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
-				{																														\
-				(void*)0x5812,																											\
-				(void*)(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize),																					\
-				(void*)_##name##_buffer																									\
-				};
-#endif	/*	__SIZEOF_POINTER__ > 4 */
-#endif	/*	defined DOXYGEN */
-/*=========================================================================*//**
-\brief			Creates a global file scope s_string variable capable of holding
-				up to \a <b>'maxsize'</b> characters. \a <b>'maxsize'</b> can be at most 65535
-				characters. The resulting string is initialized with constant \a
-				<b>'val'</b>.
-
-\param	name	Name of the variable.
-
-\param	maxsize	The maximum number of characters that the object will be able to
-				store.
-
-\param	val		A C-string (null-terminated array of characters) that will be
-				the initial value of the s_string.
-*//*==========================================================================*/
-#if			defined DOXYGEN
-#define global_s_string_small_c( name, maxsize, val )
-#else	/*	defined DOXYGEN */
-#if			__SIZEOF_POINTER__ > 4
-#define global_s_string_small_c( name, maxsize, val )																					\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+2+2+(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize)+1];	\
-			s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;							\
-			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
-				{																														\
-				(void*)(((maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize) << 32 ) | 0xbaac5852 ),																\
-				(void*)_##name##_buffer,																								\
-				val																														\
-				};
-#elif		__SIZEOF_POINTER__ > 2
-#define global_s_string_small_c( name, maxsize, val )																					\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[2+2+2+(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize)+1];	\
-			s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;							\
-			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
-				{																														\
-				(void*)0xbaac5852,																											\
-				(void*)(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize),																					\
-				(void*)_##name##_buffer,																								\
-				val																														\
-				};
-#else	/*	__SIZEOF_POINTER__ > 2 */
-#define global_s_string_small_c( name, maxsize, val )																					\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[1+2+2+(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize)+1];	\
-			s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;							\
-			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
-				{																														\
-				(void*)0x5852,																											\
-				(void*)(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize),																					\
-				(void*)_##name##_buffer,																								\
-				val																														\
-				};
-#endif	/*	__SIZEOF_POINTER__ > 4 */
-#endif	/*	defined DOXYGEN */
-/*=========================================================================*//**
-\brief			Creates a global file scope array of s_string objects capable of
-				holding up to \a <b>'count'</b> elements of up to \a <b>'maxsize'</b> characters.
-				\a <b>'maxsize'</b> can be at most 65535 characters. The resulting strings
-				starts empty.
-
-\param	name	Name of the variable.
-
-\param	maxsize	The maximum number of characters that the object will be able to
-				store.
-*//*==========================================================================*/
-#if			defined DOXYGEN
-#define global_s_string_small_array( name, count, maxsize )
-#else	/*	defined DOXYGEN */
-#if			__SIZEOF_POINTER__ > 4
-#define global_s_string_small_array( name, count, maxsize )																				\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[(count)*((2+2+2+(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize)+1+1)&~1)];	\
-			s_string_t * const volatile __attribute__((section(".data"))) name[(count)];												\
-			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
-				{																														\
-				(void*)(((maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize) << 32 ) | 0xbaac5892 ),																\
-				(void*)_##name##_buffer,																								\
-				(s_string_t**)name,																										\
-				(void*)(count)																											\
-				};
-#elif		__SIZEOF_POINTER__ > 2
-#define global_s_string_small_array( name, count, maxsize )																				\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[(count)*((2+2+2+(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize)+1+1)&~1)];	\
-			s_string_t * const volatile __attribute__((section(".data"))) name[(count)];												\
-			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
-				{																														\
-				(void*)0xbaac5892,																											\
-				(void*)(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize),																					\
-				(void*)_##name##_buffer,																								\
-				(s_string_t**)name,																										\
-				(void*)(count)																											\
-				};
-#else	/*	__SIZEOF_POINTER__ > 2 */
-#define global_s_string_small_array( name, count, maxsize )																				\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[(count)*((1+2+2+(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize)+1+1)&~1)];	\
-			s_string_t * const volatile __attribute__((section(".data"))) name[(count)];												\
-			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
-				{																														\
-				(void*)0x5892,																											\
-				(void*)(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize),																					\
-				(void*)_##name##_buffer,																								\
-				(s_string_t**)name,																										\
-				(void*)(count)																											\
-				};
-#endif	/*	__SIZEOF_POINTER__ > 4 */
-#endif	/*	defined DOXYGEN */
-/*=========================================================================*//**
-\brief			Creates a global file scope s_string variable capable of holding
-				up to \a <b>'maxsize'</b> characters. \a <b>'maxsize'</b> can be at most
-				2147483648 characters. The resulting string starts empty.
-
-\param	name	Name of the variable.
-
-\param	maxsize	The maximum number of characters that the object will be able to
-				store.
-*//*==========================================================================*/
-#if			defined DOXYGEN
-#define global_s_string_large( name, maxsize )
-#else	/*	defined DOXYGEN */
-#if			__SIZEOF_POINTER__ > 4
-#define global_s_string_large( name, maxsize )																							\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[4+4+4+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1];	\
-			s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;							\
-			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
-				{																														\
-				(void*)(((maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize) << 32 ) | 0xbaac5813 ),													\
-				(void*)_##name##_buffer																									\
-				};
-#elif		__SIZEOF_POINTER__ > 2
-#define global_s_string_large( name, maxsize )																							\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[4+4+4+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1];	\
-			s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;							\
-			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
-				{																														\
-				(void*)0xbaac5813,																											\
-				(void*)(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize),																		\
-				(void*)_##name##_buffer																									\
-				};
-#else	/*	__SIZEOF_POINTER__ > 2 */
-#define global_s_string_large( name, maxsize )	global_s_string_small( name, maxsize )
-#endif	/*	__SIZEOF_POINTER__ > 4 */
-#endif	/*	defined DOXYGEN */
-/*=========================================================================*//**
-\brief			Creates a global file scope s_string variable capable of holding
-				up to \a <b>'maxsize'</b> characters. \a <b>'maxsize'</b> can be at most
-				2147483648 characters. The resulting string is initialized with
-				constant \a <b>'val'</b>.
-
-\param	name	Name of the variable.
-
-\param	maxsize	The maximum number of characters that the object will be able to
-				store.
-*//*==========================================================================*/
-#if			defined DOXYGEN
-#define global_s_string_large_c( name, maxsize, val )
-#else	/*	defined DOXYGEN */
-#if			__SIZEOF_POINTER__ > 4
-#define global_s_string_large_c( name, maxsize, val )																					\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[4+4+4+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1];	\
-			s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;							\
-			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
-				{																														\
-				(void*)(((maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize) << 32 ) | 0xbaac5853 ),													\
-				(void*)_##name##_buffer,																								\
-				val																														\
-				};
-#elif		__SIZEOF_POINTER__ > 2
-#define global_s_string_large_c( name, maxsize, val )																					\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[4+4+4+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1];	\
-			s_string_t * const volatile __attribute__((section(".data"))) name = (s_string_t*)_##name##_buffer;							\
-			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
-				{																														\
-				(void*)0xbaac5853,																											\
-				(void*)(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize),																		\
-				(void*)_##name##_buffer,																								\
-				val																														\
-				};
-#else	/*	__SIZEOF_POINTER__ > 2 */
-#define global_s_string_large_c( name, maxsize, val )	global_s_string_small_c( name, maxsize, val )
-#endif	/*	__SIZEOF_POINTER__ > 4 */
-#endif	/*	defined DOXYGEN */
-/*=========================================================================*//**
-\brief			Creates a global file scope array of s_string objects capable of
-				holding up to \a <b>'count'</b> elements of up to \a <b>'maxsize'</b> characters.
-				\a <b>'maxsize'</b> can be at most 2147483647 characters. The resulting strings
-				starts empty.
-
-\param	name	Name of the variable.
-
-\param	maxsize	The maximum number of characters that the object will be able to
-				store.
-*//*==========================================================================*/
-#if			defined DOXYGEN
-#define global_s_string_large_array( name, count, maxsize )
-#else	/*	defined DOXYGEN */
-#if			__SIZEOF_POINTER__ > 4
-#define global_s_string_large_array( name, count, maxsize )																				\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[(count)*((4+4+4+((maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize) << 8 )+1+3)&~3)];	\
-			s_string_t * const volatile __attribute__((section(".data"))) name[(count)];												\
-			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
-				{																														\
-				(void*)(((maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize) << 32 ) | 0xbaac5893 ),													\
-				(void*)_##name##_buffer,																								\
-				(s_string_t**)name,																										\
-				(void*)(count)																											\
-				};
-#elif		__SIZEOF_POINTER__ > 2
-#define global_s_string_large_array( name, count, maxsize )																				\
-			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[(count)*((4+4+4+((maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize) << 8 )+1+3)&~3)];	\
-			s_string_t * const volatile __attribute__((section(".data"))) name[(count)];												\
-			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
-				{																														\
-				(void*)0xbaac5893,																											\
+				(void*)0xbaac5891,																										\
 				(void*)(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize),																		\
 				(void*)_##name##_buffer,																								\
 				(s_string_t**)name,																										\
 				(void*)(count)																											\
 				};
-#else	/*	__SIZEOF_POINTER__ > 2 */
-#define global_s_string_large_array( name, count, maxsize )		global_s_string_small_array( name, count, maxsize )
+#else	/*	__SIZEOF_POINTER__ <= 2 */
+#define global_s_string_array( name, count, maxsize )																					\
+			static const volatile uint8_t __attribute__((section(".data"))) _##name##_buffer[(count)*((2+1+1+(maxsize>TINY_LIMIT:2:0)+(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize)+1+1)&~1)];	\
+			s_string_t * const volatile __attribute__((section(".data"))) name[(count)];												\
+			static const void * __attribute__((section("s_string_init"),used)) _##name##_init[] =										\
+				{																														\
+				(void*)0x5891,																											\
+				(void*)(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize),																		\
+				(void*)_##name##_buffer,																								\
+				(s_string_t**)name,																										\
+				(void*)(count)																											\
+				};
 #endif	/*	__SIZEOF_POINTER__ > 4 */
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
@@ -1049,7 +801,7 @@ typedef struct s_string s_string_t;
 #else	/*	defined DOXYGEN */
 #define field_s_string( name, maxsize )															\
 			s_string_t  * const (name);															\
-			const uint8_t _##name##_buffer[2+2+2+(maxsize>SMALL_LIMIT?SMALL_LIMIT:maxsize)+1]
+			const uint8_t _##name##_buffer[2+1+1+(maxsize>TINY_LIMIT?2:0)+(maxsize>SMALL_LIMIT?6:0)+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1]
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
 \brief			Initialize an s_string field in a structure.
@@ -1061,37 +813,24 @@ typedef struct s_string s_string_t;
 *//*==========================================================================*/
 #if			defined DOXYGEN
 #define field_s_string_init( var, field )
-#else	/*	defined DOXYGEN */
+#else	/*	!defined DOXYGEN */
+int _s_string_init_field( s_string_t **Ptr, s_string_t *Str, ssize_t Size, const char *Initial );
 #define field_s_string_init( var, field )														\
-			do																					\
-				{																				\
-				*(s_string_t**)&(var).field = (s_string_t*)(var)._##field##_buffer;				\
-				_s_string_init((var).field,3,sizeof((var)._##field##_buffer)-2-2-2-1,3,NULL,NULL);	\
-				}																				\
-			while(0)
+	_s_string_init_field(&(var).field,(s_string_t*)(var)._##field##_buffer,sizeof((var)._##field##_buffer), NULL )
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
-\brief			Initialize an s_string field in a structure with an initial
-				value.
+\brief			Initialize an s_string field in a structure with an initial value.
 
 \param	var		Name of the structure variable. If it is a pointer it must
 				be dereferenced.
 
 \param	field	Name of the s_string field to be initialized.
-
-\param	val		A C-string (null-terminated array of characters) that will be
-				the initial value of the field.
 *//*==========================================================================*/
 #if			defined DOXYGEN
 #define field_s_string_init_c( var, field, val )
-#else	/*	defined DOXYGEN */
-#define field_s_string_init_c(var,field,val)													\
-			do																					\
-				{																				\
-				*(s_string_t**)&(var).field = (s_string_t*)(var)._##field##_buffer;				\
-				_s_string_init((var).field,3,sizeof((var)._##field##_buffer)-2-2-2-1,3,val,NULL);	\
-				}																				\
-			while(0)
+#else	/*	!defined DOXYGEN */
+#define field_s_string_init_c( var, field, val )														\
+	_s_string_init_field(&(var).field,(s_string_t*)(var)._##field##_buffer,sizeof((var)._##field##_buffer), val )
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
 \brief			Returns the smaller of two ssize_t (signed) values.
@@ -1148,6 +887,12 @@ void		 _s_string_init			(		s_string_t * restrict str, int flags, ssize_t len, in
 void		 _s_string_array_init	(		s_string_t * const str[], uint8_t *buffer, ssize_t count, int flags, ssize_t len, int area );
 /*============================================================================*/
 #endif	/*	!defined DOXYGEN */
+/*============================================================================*/
+int			 s_strlock		( const s_string_t *str );
+int			 s_strunlock	( const s_string_t *str, int status );
+int			 s_strlock2		( const s_string_t * restrict str1, const s_string_t * restrict str2 );
+int			 s_strunlock2	( const s_string_t * restrict str1, const s_string_t * restrict str2, int status );
+
 /*=========================================================================*//**
 \brief			Returns non-zero if the s_string \a <b>'str'</b> cannot be changed.
 
@@ -1160,6 +905,7 @@ void		 _s_string_array_init	(		s_string_t * const str[], uint8_t *buffer, ssize_
 int			 s_isvalid		( const s_string_t *str );
 int			 s_isreadonly	( const s_string_t *str );
 int			 s_isdynamic	( const s_string_t *str );
+int			 s_isthreadsafe	( const s_string_t *str );
 /*=========================================================================*//**
 \brief			Returns the maximum number of characters that the s_string \a
 				<b>'str'</b> can hold.

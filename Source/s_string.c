@@ -29,6 +29,7 @@
 #include <ctype.h>
 #include <stdarg.h>
 #include <stdint.h>
+#include <pthread.h>
 #include "s_string.h"
 /*============================================================================*/
 /*
@@ -82,50 +83,27 @@ Type7   | Type | Area |                          Magic                          
 #endif
 #ifndef __BYTE_ORDER__
 #error The definitions below must be checked whether they work for your processor and compiler.
-#else	/*	!defined __BYTE_ORDER__ */
+#endif	/*	!defined __BYTE_ORDER__ */
+/*============================================================================*/
+#pragma pack( 1 )
 /*============================================================================*/
 /* Provisional definition. */
-typedef struct header2 header2_t;
+typedef struct header4 header4_t;
+typedef struct header8 header8_t;
 /*============================================================================*/
-#if			__SIZEOF_POINTER__ > 2
+#define	MAGIC_NUMBER_8_BITS					 0x1b
+#define	MAGIC_NUMBER_9_BITS					 0x37
+#define	MAGIC_NUMBER_10_BITS				 0x6d
+#define	MAGIC_NUMBER_24_BITS			 0xcbaa15ul
+#define	MAGIC_NUMBER_25_BITS			0x197542bul
+#define	MAGIC_NUMBER_26_BITS			0x32ea855ul
+#define	MAGIC_NUMBER_57_BITS	 0xc284c6c2c2e693ull
+#define	MAGIC_NUMBER_58_BITS	0x185098d8585cd25ull
 /*============================================================================*/
-#define	MAGIC_NUMBER_T0		0xbaac5a
+/* The structures below have The same organization and size for every word length. */
 /*============================================================================*/
-typedef struct
-	{
-	struct
-		{
-		uint32_t	Type	:  4;
-		uint32_t	Area	:  2;
-		uint32_t	AreaPL	:  2;
-		uint32_t	Magic	: 24;
-		};
-	uint32_t		Length;
-	const uint8_t	*Payload;
-	} type0_t;
-/*============================================================================*/
-#else	/*	__SIZEOF_POINTER__ <= 2 */
-/*============================================================================*/
-#define	MAGIC_NUMBER_T0		0x5a
-/*============================================================================*/
-typedef struct
-	{
-	struct
-		{
-		uint16_t	Type	:  4;
-		uint16_t	Area	:  2;
-		uint16_t	AreaPL	:  2;
-		uint16_t	Magic	:  8;
-		};
-	uint16_t		Length;
-	const uint8_t	*Payload;
-	} type0_t;
-/*============================================================================*/
-#endif	/*	__SIZEOF_POINTER__ > 4 */
-/*============================================================================*/
-/*============================================================================*/
-#define	MAGIC_NUMBER_T1_T2	0x169
-/*============================================================================*/
+#define	MAGIC_NUMBER_T1_T2_T5_T6	MAGIC_NUMBER_10_BITS
+/*----------------------------------------------------------------------------*/
 typedef struct
 	{
 	struct
@@ -138,7 +116,7 @@ typedef struct
 	uint8_t			Length;
 	uint8_t			Payload[];
 	} type1_t;
-/*============================================================================*/
+/*----------------------------------------------------------------------------*/
 typedef struct
 	{
 	struct
@@ -152,10 +130,18 @@ typedef struct
 	uint8_t			Payload[];
 	} type2_t;
 /*============================================================================*/
+
+
+
+
+/*============================================================================*/
 #if			__SIZEOF_POINTER__ > 2
 /*============================================================================*/
-#define	MAGIC_NUMBER_T3		0x2eab169ul
+/* The structures below have he same organization and size for 32 and 64-bit
+word length. */
 /*============================================================================*/
+#define	MAGIC_NUMBER_T3_T7		MAGIC_NUMBER_26_BITS
+/*----------------------------------------------------------------------------*/
 typedef struct
 	{
 	struct
@@ -168,61 +154,7 @@ typedef struct
 	uint32_t		Length;
 	uint8_t			Payload[];
 	} type3_t;
-/*============================================================================*/
-#endif	/*	__SIZEOF_POINTER__ > 2 */
-/*============================================================================*/
-#if			__SIZEOF_POINTER__ > 4
-/*============================================================================*/
-#define	MAGIC_NUMBER_T4		0x185098d8585cd24ull
-/*============================================================================*/
-typedef struct
-	{
-	struct
-		{
-		uint64_t	Type	:  4;
-		uint64_t	Area	:  2;
-		uint64_t	CountPL	:  1;
-		uint64_t	Magic	: 57;
-		};
-	header2_t		*Payload;
-	} type4_t;
-/*============================================================================*/
-#elif		__SIZEOF_POINTER__ > 2
-/*============================================================================*/
-#define	MAGIC_NUMBER_T4		0x0eab169ul
-/*============================================================================*/
-typedef struct
-	{
-	struct
-		{
-		uint32_t	Type	:  4;
-		uint32_t	Area	:  2;
-		uint32_t	CountPL	:  1;
-		uint32_t	Magic	: 25;
-		};
-	header2_t		*Payload;
-	} type4_t;
-/*============================================================================*/
-#else	/*	__SIZEOF_POINTER__ <= 2 */
-/*============================================================================*/
-#define	MAGIC_NUMBER_T4		0x169
-/*============================================================================*/
-typedef struct
-	{
-	struct
-		{
-		uint16_t	Type	:  4;
-		uint16_t	Area	:  2;
-		uint16_t	CountPL	:  1;
-		uint16_t	Magic	:  9;
-		};
-	header2_t		*Payload;
-	} type4_t;
-/*============================================================================*/
-#endif	/*	__SIZEOF_POINTER__ > 4 */
-/*============================================================================*/
-#if			__SIZEOF_POINTER__ > 2
-/*============================================================================*/
+/*----------------------------------------------------------------------------*/
 typedef struct
 	{
 	struct
@@ -236,7 +168,7 @@ typedef struct
 	uint32_t		RefCount;
 	uint8_t			Payload[];
 	} type5_t;
-/*============================================================================*/
+/*----------------------------------------------------------------------------*/
 typedef struct
 	{
 	struct
@@ -250,7 +182,7 @@ typedef struct
 	uint16_t		Length;
 	uint8_t			Payload[];
 	} type6_t;
-/*============================================================================*/
+/*----------------------------------------------------------------------------*/
 typedef struct
 	{
 	struct
@@ -265,37 +197,259 @@ typedef struct
 	uint8_t			Payload[];
 	} type7_t;
 /*============================================================================*/
+#endif	/*	__SIZEOF_POINTER__ > 2 */
+/*============================================================================*/
+
+
+
+
+/*============================================================================*/
+#if			__SIZEOF_POINTER__ > 4
+/*============================================================================*/
+#define	MAGIC_NUMBER_T0			MAGIC_NUMBER_24_BITS
+/*----------------------------------------------------------------------------*/
+typedef struct
+	{
+	struct
+		{
+		uint32_t	Type		:  4;
+		uint32_t	Area		:  2;
+		uint32_t	AreaPayload	:  2;
+		uint32_t	Magic		: 24;
+		};
+	uint32_t		Length;
+	const uint8_t	*Payload;
+	} type0_t;
+/*----------------------------------------------------------------------------*/
+#define	MAGIC_NUMBER_T4			MAGIC_NUMBER_57_BITS
+/*----------------------------------------------------------------------------*/
+typedef struct
+	{
+	struct
+		{
+		uint64_t	Type		:  4;
+		uint64_t	Area		:  2;
+		uint64_t	Counting	:  1;
+		uint64_t	Magic		: 57;
+		};
+	header4_t		*Payload;
+	} type4_t;
+/*----------------------------------------------------------------------------*/
+#define	MAGIC_NUMBER_T8			MAGIC_NUMBER_58_BITS
+/*----------------------------------------------------------------------------*/
+typedef struct
+	{
+	struct
+		{
+		uint64_t	Type		:  4;
+		uint64_t	Area		:  2;
+		uint64_t	Magic		: 58;
+		};
+	pthread_mutex_t	Mutex;
+	header8_t		*Payload;
+	} type8_t;
+/*----------------------------------------------------------------------------*/
+#define	MAGIC_NUMBER_T10_T11	MAGIC_NUMBER_26_BITS
+/*----------------------------------------------------------------------------*/
+typedef struct
+	{
+	struct
+		{
+		uint32_t	Type	:  4;
+		uint32_t	Area	:  2;
+		uint32_t	Magic	: 26;
+		};
+	uint16_t		MaxLength;
+	uint16_t		Length;
+	pthread_mutex_t	Mutex;
+	uint8_t			Payload[];
+	} type10_t;
+/*----------------------------------------------------------------------------*/
+typedef struct
+	{
+	struct
+		{
+		uint32_t	Type	:  4;
+		uint32_t	Area	:  2;
+		uint32_t	Magic	: 26;
+		};
+	uint32_t		MaxLength;
+	pthread_mutex_t	Mutex;
+	uint32_t		Length;
+	uint8_t			Payload[];
+	} type11_t;
+/*============================================================================*/
+#elif		__SIZEOF_POINTER__ > 2
+/*============================================================================*/
+#define	MAGIC_NUMBER_T0			MAGIC_NUMBER_24_BITS
+/*----------------------------------------------------------------------------*/
+typedef struct
+	{
+	struct
+		{
+		uint32_t	Type		:  4;
+		uint32_t	Area		:  2;
+		uint32_t	AreaPayload	:  2;
+		uint32_t	Magic		: 24;
+		};
+	const uint8_t	*Payload;
+	uint32_t		Length;
+	} type0_t;
+/*----------------------------------------------------------------------------*/
+#define	MAGIC_NUMBER_T4			MAGIC_NUMBER_25_BITS
+/*----------------------------------------------------------------------------*/
+typedef struct
+	{
+	struct
+		{
+		uint32_t	Type		:  4;
+		uint32_t	Area		:  2;
+		uint32_t	Counting	:  1;
+		uint32_t	Magic		: 25;
+		};
+	header4_t		*Payload;
+	} type4_t;
+/*----------------------------------------------------------------------------*/
+#define	MAGIC_NUMBER_T8			MAGIC_NUMBER_26_BITS
+/*----------------------------------------------------------------------------*/
+typedef struct
+	{
+	struct
+		{
+		uint32_t	Type		:  4;
+		uint32_t	Area		:  2;
+		uint32_t	Magic		: 26;
+		};
+	header8_t		*Payload;
+	pthread_mutex_t	Mutex;
+	} type8_t;
+/*----------------------------------------------------------------------------*/
+#define	MAGIC_NUMBER_T10_T11	MAGIC_NUMBER_26_BITS
+/*----------------------------------------------------------------------------*/
+typedef struct
+	{
+	struct
+		{
+		uint32_t	Type		:  4;
+		uint32_t	Area		:  2;
+		uint32_t	Magic		: 26;
+		};
+	uint16_t		MaxLength;
+	uint16_t		Length;
+	pthread_mutex_t	Mutex;
+	uint8_t			Payload[];
+	} type10_t;
+/*----------------------------------------------------------------------------*/
+typedef struct
+	{
+	struct
+		{
+		uint32_t	Type		:  4;
+		uint32_t	Area		:  2;
+		uint32_t	Magic		: 26;
+		};
+	uint32_t		MaxLength;
+	pthread_mutex_t	Mutex;
+	uint32_t		Length;
+	uint8_t			Payload[];
+	} type11_t;
+/*============================================================================*/
 #else	/*	__SIZEOF_POINTER__ <= 2 */
 /*============================================================================*/
+#define	MAGIC_NUMBER_T0			MAGIC_NUMBER_8_BITS
+/*----------------------------------------------------------------------------*/
 typedef struct
 	{
 	struct
 		{
-		uint16_t	Type	:  4;
-		uint16_t	Area	:  2;
-		uint16_t	Magic	: 10;
+		uint16_t	Type		:  4;
+		uint16_t	Area		:  2;
+		uint16_t	AreaPayload	:  2;
+		uint16_t	Magic		:  8;
 		};
-	uint16_t		RefCount;
+	const uint8_t	*Payload;
+	uint16_t		Length;
+	} type0_t;
+/*----------------------------------------------------------------------------*/
+#define	MAGIC_NUMBER_T4			MAGIC_NUMBER_9_BITS
+/*----------------------------------------------------------------------------*/
+typedef struct
+	{
+	struct
+		{
+		uint16_t	Type		:  4;
+		uint16_t	Area		:  2;
+		uint16_t	Counting	:  1;
+		uint16_t	Magic		:  9;
+		};
+	header4_t		*Payload;
+	} type4_t;
+/*----------------------------------------------------------------------------*/
+typedef struct
+	{
+	struct
+		{
+		uint16_t	Type		:  4;
+		uint16_t	Area		:  2;
+		uint16_t	Magic		: 10;
+		};
 	uint8_t			MaxLength;
 	uint8_t			Length;
+	uint16_t		RefCount;
 	uint8_t			Payload[];
 	} type5_t;
-/*============================================================================*/
+/*----------------------------------------------------------------------------*/
 typedef struct
 	{
 	struct
 		{
-		uint16_t	Type	:  4;
-		uint16_t	Area	:  2;
-		uint16_t	Magic	: 10;
+		uint16_t	Type		:  4;
+		uint16_t	Area		:  2;
+		uint16_t	Magic		: 10;
 		};
-	uint16_t		RefCount;
 	uint16_t		MaxLength;
+	uint16_t		RefCount;
 	uint16_t		Length;
 	uint8_t			Payload[];
 	} type6_t;
+/*----------------------------------------------------------------------------*/
+#define	MAGIC_NUMBER_T3_T7		0
+#define	MAGIC_NUMBER_T8			MAGIC_NUMBER_10_BITS
+/*----------------------------------------------------------------------------*/
+typedef struct
+	{
+	struct
+		{
+		uint16_t	Type		:  4;
+		uint16_t	Area		:  2;
+		uint16_t	Magic		: 10;
+		};
+	header8_t		*Payload;
+	pthread_mutex_t	Mutex;
+	} type8_t;
+/*----------------------------------------------------------------------------*/
+#define	MAGIC_NUMBER_T10_T11	MAGIC_NUMBER_10_BITS
+/*----------------------------------------------------------------------------*/
+typedef struct
+	{
+	struct
+		{
+		uint16_t	Type		:  4;
+		uint16_t	Area		:  2;
+		uint16_t	Magic		: 10;
+		};
+	uint16_t		MaxLength;
+	pthread_mutex_t	Mutex;
+	uint16_t		Length;
+	uint8_t			Payload[];
+	} type10_t;
 /*============================================================================*/
-#endif	/*	__SIZEOF_POINTER__ > 2 */
+#endif	/*	__SIZEOF_POINTER__ > 4 */
+/*============================================================================*/
+
+
+
+
 /*============================================================================*/
 typedef struct s_string
 	{
@@ -309,31 +463,35 @@ typedef struct s_string
 			};
 		struct
 			{
+			uint32_t	DummyHeader;
 #if			__SIZEOF_POINTER__ > 2
-			uint32_t	DummyHeader;
 			uint32_t	RefCount;
+			pthread_mutex_t	Mutex;
 #else	/*	__SIZEOF_POINTER__ <= 2 */
-			uint32_t	DummyHeader;
 			uint16_t	RefCount;
 #endif	/*	__SIZEOF_POINTER__ > 2 */
 			};
-
+#if			__SIZEOF_POINTER__ <= 2
+		struct
+			{
+			uint32_t	Dummy2;
+			pthread_mutex_t Mutex;
+			};
+#endif	/*	__SIZEOF_POINTER__ <= 2 */
 		type0_t		Type0;
 		type1_t		Type1;
 		type2_t		Type2;
+		type4_t		Type4;
+		type8_t		Type8;
+		type10_t	Type10;
 #if			__SIZEOF_POINTER__ > 2
 		type3_t		Type3;
-#endif	/*	__SIZEOF_POINTER__ > 2 */
-		type4_t		Type4;
-		type5_t		Type5;
-		type6_t		Type6;
-#if			__SIZEOF_POINTER__ > 2
-		type7_t		Type7;
+		type11_t	Type11;
 #endif	/*	__SIZEOF_POINTER__ > 2 */
 		};
 	} s_string_t;
 /*============================================================================*/
-typedef struct header2
+typedef struct header4
 	{
 	union
 		{
@@ -348,9 +506,44 @@ typedef struct header2
 #if			__SIZEOF_POINTER__ > 2
 			uint32_t	DummyHeader;
 			uint32_t	RefCount;
+			pthread_mutex_t Mutex;
 #else	/*	__SIZEOF_POINTER__ <= 2 */
 			uint32_t	DummyHeader;
 			uint16_t	RefCount;
+			pthread_mutex_t Mutex;
+#endif	/*	__SIZEOF_POINTER__ > 2 */
+			};
+		type1_t		Type1;
+		type2_t		Type2;
+		type5_t		Type5;
+		type6_t		Type6;
+#if			__SIZEOF_POINTER__ > 2
+		type3_t		Type3;
+		type7_t		Type7;
+#endif	/*	__SIZEOF_POINTER__ > 2 */
+		};
+	} header4_t;
+/*============================================================================*/
+typedef struct header8
+	{
+	union
+		{
+		struct
+			{
+			uint8_t	Type	:  4;
+			uint8_t	Area	:  2;
+			uint8_t			:  2;
+			};
+		struct
+			{
+#if			__SIZEOF_POINTER__ > 2
+			uint32_t	DummyHeader;
+			uint32_t	RefCount;
+			pthread_mutex_t Mutex;
+#else	/*	__SIZEOF_POINTER__ <= 2 */
+			uint32_t	DummyHeader;
+			uint16_t	RefCount;
+			pthread_mutex_t Mutex;
 #endif	/*	__SIZEOF_POINTER__ > 2 */
 			};
 		type1_t		Type1;
@@ -358,17 +551,17 @@ typedef struct header2
 #if			__SIZEOF_POINTER__ > 2
 		type3_t		Type3;
 #endif	/*	__SIZEOF_POINTER__ > 2 */
-		type5_t		Type5;
-		type6_t		Type6;
-#if			__SIZEOF_POINTER__ > 2
-		type7_t		Type7;
-#endif	/*	__SIZEOF_POINTER__ > 2 */
 		};
-	} header2_t;
+	} header8_t;
+/*============================================================================*/
+#pragma pack()
+/*============================================================================*/
+
+
+
+
 /*============================================================================*/
 #endif	/*	!defined DOXYGEN */
-/*----------------------------------------------------------------------------*/
-#endif	/*	!defined __BYTE_ORDER__ */
 /*============================================================================*/
 #define	FLAGS_INIT		1
 #define	FLAGS_ARRAY		2
@@ -383,26 +576,41 @@ typedef struct header2
 /*============================================================================*/
 #define REALLOC_SLACK	32
 /*============================================================================*/
-static ssize_t	S_StrAllocLen2( const header2_t *s )
+static ssize_t	S_StrAllocLen8( const header8_t *s )
 	{
 	switch( s->Type )
 		{
 		default:
 			return 0;
-		case 1:
+		case  1:
 			return (ssize_t)s->Type1.MaxLength;
-		case 2:
+		case  2:
 			return (ssize_t)s->Type2.MaxLength;
 #if			__SIZEOF_POINTER__ > 2
-		case 3:
+		case  3:
 			return (ssize_t)s->Type3.MaxLength;
 #endif	/*	__SIZEOF_POINTER__ > 2 */
-		case 5:
+		}
+	}
+/*============================================================================*/
+static ssize_t	S_StrAllocLen4( const header4_t *s )
+	{
+	switch( s->Type )
+		{
+		default:
+			return 0;
+		case  1:
+			return (ssize_t)s->Type1.MaxLength;
+		case  2:
+			return (ssize_t)s->Type2.MaxLength;
+		case  5:
 			return (ssize_t)s->Type5.MaxLength;
-		case 6:
+		case  6:
 			return (ssize_t)s->Type6.MaxLength;
 #if			__SIZEOF_POINTER__ > 2
-		case 7:
+		case  3:
+			return (ssize_t)s->Type3.MaxLength;
+		case  7:
 			return (ssize_t)s->Type7.MaxLength;
 #endif	/*	__SIZEOF_POINTER__ > 2 */
 		}
@@ -414,27 +622,27 @@ static ssize_t	S_StrAllocLen( const s_string_t *s )
 		{
 		default:
 			return 0;
-		case 0:
+		case  0:
 			return (ssize_t)s->Type0.Length;
-		case 1:
+		case  1:
 			return (ssize_t)s->Type1.MaxLength;
-		case 2:
+		case  2:
 			return (ssize_t)s->Type2.MaxLength;
-#if			__SIZEOF_POINTER__ > 2
-		case 3:
-			return (ssize_t)s->Type3.MaxLength;
-#endif	/*	__SIZEOF_POINTER__ > 2 */
-		case 4:
+		case  4:
 			if( s->Type4.Payload == NULL )
 				return 0;
-			return S_StrAllocLen2( s->Type4.Payload );
-		case 5:
-			return (ssize_t)s->Type5.MaxLength;
-		case 6:
-			return (ssize_t)s->Type6.MaxLength;
+			return S_StrAllocLen4( s->Type4.Payload );
+		case  8:
+			if( s->Type8.Payload == NULL )
+				return 0;
+			return S_StrAllocLen8( s->Type8.Payload );
+		case 10:
+			return (ssize_t)s->Type10.MaxLength;
 #if			__SIZEOF_POINTER__ > 2
-		case 7:
-			return (ssize_t)s->Type7.MaxLength;
+		case  3:
+			return (ssize_t)s->Type3.MaxLength;
+		case 11:
+			return (ssize_t)s->Type11.MaxLength;
 #endif	/*	__SIZEOF_POINTER__ > 2 */
 		}
 	}
@@ -445,49 +653,61 @@ static ssize_t	S_StrMaxLen( const s_string_t *s )
 		{
 		default:
 			return 0;
-		case 0:
+		case  0:
 			return (ssize_t)s->Type0.Length;
-		case 1:
+		case  1:
 			return (ssize_t)s->Type1.MaxLength;
-		case 2:
+		case  2:
 			return (ssize_t)s->Type2.MaxLength;
-#if			__SIZEOF_POINTER__ > 2
-		case 3:
-			return (ssize_t)s->Type3.MaxLength;
-#endif	/*	__SIZEOF_POINTER__ > 2 */
-		case 4:
+		case  4:
+		case  8:
 			return LARGE_LIMIT;
-		case 5:
-			return (ssize_t)s->Type5.MaxLength;
-		case 6:
-			return (ssize_t)s->Type6.MaxLength;
+		case 10:
+			return (ssize_t)s->Type10.MaxLength;
 #if			__SIZEOF_POINTER__ > 2
-		case 7:
-			return (ssize_t)s->Type7.MaxLength;
+		case  3:
+			return (ssize_t)s->Type3.MaxLength;
+		case 11:
+			return (ssize_t)s->Type11.MaxLength;
 #endif	/*	__SIZEOF_POINTER__ > 2 */
 		}
 	}
 /*============================================================================*/
-static ssize_t S_StrLen2( const header2_t *s )
+static ssize_t S_StrLen8( const header8_t *s )
 	{
 	switch( s->Type )
 		{
 		default:
 			return 0;
-		case 1:
+		case  1:
 			return (ssize_t)s->Type1.Length;
-		case 2:
+		case  2:
 			return (ssize_t)s->Type2.Length;
 #if			__SIZEOF_POINTER__ > 2
-		case 3:
+		case  3:
 			return (ssize_t)s->Type3.Length;
 #endif	/*	__SIZEOF_POINTER__ > 2 */
-		case 5:
+		}
+	}
+/*============================================================================*/
+static ssize_t S_StrLen4( const header4_t *s )
+	{
+	switch( s->Type )
+		{
+		default:
+			return 0;
+		case  1:
+			return (ssize_t)s->Type1.Length;
+		case  2:
+			return (ssize_t)s->Type2.Length;
+		case  5:
 			return (ssize_t)s->Type5.Length;
-		case 6:
+		case  6:
 			return (ssize_t)s->Type6.Length;
 #if			__SIZEOF_POINTER__ > 2
-		case 7:
+		case  3:
+			return (ssize_t)s->Type3.Length;
+		case  7:
 			return (ssize_t)s->Type7.Length;
 #endif	/*	__SIZEOF_POINTER__ > 2 */
 		}
@@ -499,32 +719,32 @@ static ssize_t S_StrLen( const s_string_t *s )
 		{
 		default:
 			return 0;
-		case 0:
+		case  0:
 			return (ssize_t)s->Type0.Length;
-		case 1:
+		case  1:
 			return (ssize_t)s->Type1.Length;
-		case 2:
+		case  2:
 			return (ssize_t)s->Type2.Length;
-#if			__SIZEOF_POINTER__ > 2
-		case 3:
-			return (ssize_t)s->Type3.Length;
-#endif	/*	__SIZEOF_POINTER__ > 2 */
-		case 4:		// TODO
+		case  4:
 			if( s->Type4.Payload == NULL )
 				return 0;
-			return S_StrLen2( s->Type4.Payload );
-		case 5:
-			return (ssize_t)s->Type5.Length;
-		case 6:
-			return (ssize_t)s->Type6.Length;
+			return S_StrLen4( s->Type4.Payload );
+		case  8:
+			if( s->Type8.Payload == NULL )
+				return 0;
+			return S_StrLen8( s->Type8.Payload );
+		case 10:
+			return (ssize_t)s->Type10.Length;
 #if			__SIZEOF_POINTER__ > 2
-		case 7:
-			return (ssize_t)s->Type7.Length;
+		case  3:
+			return (ssize_t)s->Type3.Length;
+		case 11:
+			return (ssize_t)s->Type11.Length;
 #endif	/*	__SIZEOF_POINTER__ > 2 */
 		}
 	}
 /*============================================================================*/
-static ssize_t S_SetUsedLen2( header2_t *s, ssize_t newlen )
+static ssize_t S_SetUsedLen8( header8_t *s, ssize_t newlen )
 	{
 	if( newlen < 0 )
 		return -1;
@@ -533,35 +753,64 @@ static ssize_t S_SetUsedLen2( header2_t *s, ssize_t newlen )
 		{
 		default:
 			return -1;
-		case 1:
+		case  1:
 			if( newlen > s->Type1.MaxLength )
 				return -1;
 			s->Type1.Length	= (uint16_t)newlen;
 			return 1;
-		case 2:
+		case  2:
 			if( newlen > s->Type2.MaxLength )
 				return -1;
 			s->Type2.Length	= (uint16_t)newlen;
 			return 1;
 #if			__SIZEOF_POINTER__ > 2
-		case 3:
+		case  3:
 			if( newlen > s->Type3.MaxLength )
 				return -1;
 			s->Type3.Length	= (uint32_t)newlen;
 			return 1;
 #endif	/*	__SIZEOF_POINTER__ > 2 */
-		case 5:
+		}
+
+	return -1;
+	}
+/*============================================================================*/
+static ssize_t S_SetUsedLen4( header4_t *s, ssize_t newlen )
+	{
+	if( newlen < 0 )
+		return -1;
+
+	switch( s->Type )
+		{
+		default:
+			return -1;
+		case  1:
+			if( newlen > s->Type1.MaxLength )
+				return -1;
+			s->Type1.Length	= (uint16_t)newlen;
+			return 1;
+		case  2:
+			if( newlen > s->Type2.MaxLength )
+				return -1;
+			s->Type2.Length	= (uint16_t)newlen;
+			return 1;
+		case  5:
 			if( newlen > s->Type5.MaxLength )
 				return -1;
 			s->Type5.Length	= (uint16_t)newlen;
 			return 1;
-		case 6:
+		case  6:
 			if( newlen > s->Type6.MaxLength )
 				return -1;
 			s->Type6.Length	= (uint16_t)newlen;
 			return 1;
 #if			__SIZEOF_POINTER__ > 2
-		case 7:
+		case  3:
+			if( newlen > s->Type3.MaxLength )
+				return -1;
+			s->Type3.Length	= (uint32_t)newlen;
+			return 1;
+		case  7:
 			if( newlen > s->Type7.MaxLength )
 				return -1;
 			s->Type7.Length	= (uint32_t)newlen;
@@ -580,44 +829,40 @@ static ssize_t S_SetUsedLen( s_string_t *s, ssize_t newlen )
 	switch( s->Type )
 		{
 		default:
-		case 0:
 			return -1;
-		case 1:
+		case  1:
 			if( newlen > s->Type1.MaxLength )
 				return -1;
 			s->Type1.Length	= (uint16_t)newlen;
 			return 1;
-		case 2:
+		case  2:
 			if( newlen > s->Type2.MaxLength )
 				return -1;
 			s->Type2.Length	= (uint16_t)newlen;
 			return 1;
+		case  4:
+			if( s->Type4.Payload == NULL )
+				return -1;
+			return S_SetUsedLen4( s->Type4.Payload, newlen );
+		case  8:
+			if( s->Type8.Payload == NULL )
+				return -1;
+			return S_SetUsedLen8( s->Type8.Payload, newlen );
+		case 10:
+			if( newlen > s->Type10.MaxLength )
+				return -1;
+			s->Type10.Length	= (uint16_t)newlen;
+			return 1;
 #if			__SIZEOF_POINTER__ > 2
-		case 3:
+		case  3:
 			if( newlen > s->Type3.MaxLength )
 				return -1;
 			s->Type3.Length	= (uint32_t)newlen;
 			return 1;
-#endif	/*	__SIZEOF_POINTER__ > 2 */
-		case 4:
-			if( s->Type4.Payload == NULL )
+		case 11:
+			if( newlen > s->Type11.MaxLength )
 				return -1;
-			return S_SetUsedLen2( s->Type4.Payload, newlen );
-		case 5:
-			if( newlen > s->Type5.MaxLength )
-				return -1;
-			s->Type5.Length	= (uint16_t)newlen;
-			return 1;
-		case 6:
-			if( newlen > s->Type6.MaxLength )
-				return -1;
-			s->Type6.Length	= (uint16_t)newlen;
-			return 1;
-#if			__SIZEOF_POINTER__ > 2
-		case 7:
-			if( newlen > s->Type7.MaxLength )
-				return -1;
-			s->Type7.Length	= (uint32_t)newlen;
+			s->Type11.Length	= (uint16_t)newlen;
 			return 1;
 #endif	/*	__SIZEOF_POINTER__ > 2 */
 		}
@@ -627,46 +872,76 @@ static ssize_t S_SetUsedLen( s_string_t *s, ssize_t newlen )
 /*============================================================================*/
 static const char	EmptyString[]	= "";
 /*============================================================================*/
-static const char *S_ConstCStr2( const header2_t *s, ssize_t start )
+static const char *S_ConstCStr8( const header8_t *s, ssize_t start )
 	{
 	switch( s->Type )
 		{
 		default:
 			return EmptyString;
-		case 1:
+		case  1:
 			if( start < -(ssize_t)s->Type1.Length || start >= (ssize_t)s->Type1.Length )
 				return EmptyString;
 			if( start < 0 )
 				start  += s->Type1.Length;
 			return (const char*)&s->Type1.Payload[start];
-		case 2:
+		case  2:
 			if( start < -(ssize_t)s->Type2.Length || start >= (ssize_t)s->Type2.Length )
 				return EmptyString;
 			if( start < 0 )
 				start  += s->Type2.Length;
 			return (const char*)&s->Type2.Payload[start];
 #if			__SIZEOF_POINTER__ > 2
-		case 3:
+		case  3:
 			if( start < -(ssize_t)s->Type3.Length || start >= (ssize_t)s->Type3.Length )
 				return EmptyString;
 			if( start < 0 )
 				start  += s->Type3.Length;
 			return (const char*)&s->Type3.Payload[start];
 #endif	/*	__SIZEOF_POINTER__ > 2 */
-		case 5:
+		}
+
+	/* Should never reach here. */
+	return EmptyString;
+	}
+/*============================================================================*/
+static const char *S_ConstCStr4( const header4_t *s, ssize_t start )
+	{
+	switch( s->Type )
+		{
+		default:
+			return EmptyString;
+		case  1:
+			if( start < -(ssize_t)s->Type1.Length || start >= (ssize_t)s->Type1.Length )
+				return EmptyString;
+			if( start < 0 )
+				start  += s->Type1.Length;
+			return (const char*)&s->Type1.Payload[start];
+		case  2:
+			if( start < -(ssize_t)s->Type2.Length || start >= (ssize_t)s->Type2.Length )
+				return EmptyString;
+			if( start < 0 )
+				start  += s->Type2.Length;
+			return (const char*)&s->Type2.Payload[start];
+		case  5:
 			if( start < -(ssize_t)s->Type5.Length || start >= (ssize_t)s->Type5.Length )
 				return EmptyString;
 			if( start < 0 )
 				start  += s->Type5.Length;
 			return (const char*)&s->Type5.Payload[start];
-		case 6:
+		case  6:
 			if( start < -(ssize_t)s->Type6.Length || start >= (ssize_t)s->Type6.Length )
 				return EmptyString;
 			if( start < 0 )
 				start  += s->Type6.Length;
 			return (const char*)&s->Type6.Payload[start];
 #if			__SIZEOF_POINTER__ > 2
-		case 7:
+		case  3:
+			if( start < -(ssize_t)s->Type3.Length || start >= (ssize_t)s->Type3.Length )
+				return EmptyString;
+			if( start < 0 )
+				start  += s->Type3.Length;
+			return (const char*)&s->Type3.Payload[start];
+		case  7:
 			if( start < -(ssize_t)s->Type7.Length || start >= (ssize_t)s->Type7.Length )
 				return EmptyString;
 			if( start < 0 )
@@ -685,7 +960,7 @@ static const char *S_ConstCStr( const s_string_t *s, ssize_t start )
 		{
 		default:
 			return EmptyString;
-		case 0:
+		case  0:
 			if( s->Type0.Payload == NULL )
 				return EmptyString;
 			if( start < -(ssize_t)s->Type0.Length || start >= (ssize_t)s->Type0.Length )
@@ -693,74 +968,88 @@ static const char *S_ConstCStr( const s_string_t *s, ssize_t start )
 			if( start < 0 )
 				start  += s->Type0.Length;
 			return (const char*)&s->Type0.Payload[start];
-		case 1:
+		case  1:
 			if( start < -(ssize_t)s->Type1.Length || start >= (ssize_t)s->Type1.Length )
 				return EmptyString;
 			if( start < 0 )
 				start  += s->Type1.Length;
 			return (const char*)&s->Type1.Payload[start];
-		case 2:
+		case  2:
 			if( start < -(ssize_t)s->Type2.Length || start >= (ssize_t)s->Type2.Length )
 				return EmptyString;
 			if( start < 0 )
 				start  += s->Type2.Length;
 			return (const char*)&s->Type2.Payload[start];
+		case  4:
+			if( s->Type4.Payload == NULL )
+				return EmptyString;
+			return S_ConstCStr4( s->Type4.Payload, start );
+		case  8:
+			if( s->Type8.Payload == NULL )
+				return EmptyString;
+			return S_ConstCStr8( s->Type8.Payload, start );
+		case 10:
+			if( start < -(ssize_t)s->Type10.Length || start >= (ssize_t)s->Type10.Length )
+				return EmptyString;
+			if( start < 0 )
+				start  += s->Type10.Length;
+			return (const char*)&s->Type10.Payload[start];
 #if			__SIZEOF_POINTER__ > 2
-		case 3:
+		case  3:
 			if( start < -(ssize_t)s->Type3.Length || start >= (ssize_t)s->Type3.Length )
 				return EmptyString;
 			if( start < 0 )
 				start  += s->Type3.Length;
 			return (const char*)&s->Type3.Payload[start];
-#endif	/*	__SIZEOF_POINTER__ > 2 */
-		case 4:
-			if( s->Type4.Payload == NULL )
-				return EmptyString;
-			return S_ConstCStr2( s->Type4.Payload, start );
-		case 5:
-			if( start < -(ssize_t)s->Type5.Length || start >= (ssize_t)s->Type5.Length )
+		case 11:
+			if( start < -(ssize_t)s->Type11.Length || start >= (ssize_t)s->Type11.Length )
 				return EmptyString;
 			if( start < 0 )
-				start  += s->Type5.Length;
-			return (const char*)&s->Type5.Payload[start];
-		case 6:
-			if( start < -(ssize_t)s->Type6.Length || start >= (ssize_t)s->Type6.Length )
-				return EmptyString;
-			if( start < 0 )
-				start  += s->Type6.Length;
-			return (const char*)&s->Type6.Payload[start];
-#if			__SIZEOF_POINTER__ > 2
-		case 7:
-			if( start < -(ssize_t)s->Type7.Length || start >= (ssize_t)s->Type7.Length )
-				return EmptyString;
-			if( start < 0 )
-				start  += s->Type7.Length;
-			return (const char*)&s->Type7.Payload[start];
+				start  += s->Type11.Length;
+			return (const char*)&s->Type11.Payload[start];
 #endif	/*	__SIZEOF_POINTER__ > 2 */
 		}
 	return EmptyString;
 	}
 /*============================================================================*/
-static char *S_CStr2( header2_t *s )
+static char *S_CStr8( header8_t *s )
 	{
 	switch( s->Type )
 		{
 		default:
 			return NULL;
-		case 1:
+		case  1:
 			return (char*)s->Type1.Payload;
-		case 2:
+		case  2:
 			return (char*)s->Type2.Payload;
 #if			__SIZEOF_POINTER__ > 2
-		case 3:
+		case  3:
 			return (char*)s->Type3.Payload;
 #endif	/*	__SIZEOF_POINTER__ > 2 */
-		case 5:
+		}
+
+	/* Should never reach here. */
+	return NULL;
+	}
+/*============================================================================*/
+static char *S_CStr4( header4_t *s )
+	{
+	switch( s->Type )
+		{
+		default:
+			return NULL;
+		case  1:
+			return (char*)s->Type1.Payload;
+		case  2:
+			return (char*)s->Type2.Payload;
+		case  5:
 			return (char*)s->Type5.Payload;
-		case 6:
+		case  6:
 			return (char*)s->Type6.Payload;
 #if			__SIZEOF_POINTER__ > 2
-		case 7:
+		case  3:
+			return (char*)s->Type3.Payload;
+		case  7:
 			return (char*)s->Type7.Payload;
 #endif	/*	__SIZEOF_POINTER__ > 2 */
 		}
@@ -774,27 +1063,27 @@ static char *S_CStr( s_string_t *s )
 	switch( s->Type )
 		{
 		default:
-		case 0:
+		case  0:
 			return NULL;
-		case 1:
+		case  1:
 			return (char*)s->Type1.Payload;
-		case 2:
+		case  2:
 			return (char*)s->Type2.Payload;
-#if			__SIZEOF_POINTER__ > 2
-		case 3:
-			return (char*)s->Type3.Payload;
-#endif	/*	__SIZEOF_POINTER__ > 2 */
-		case 4:		// TODO
+		case  4:
 			if( s->Type4.Payload == NULL )
 				return NULL;
-			return S_CStr2( s->Type4.Payload );
-		case 5:
-			return (char*)s->Type5.Payload;
-		case 6:
-			return (char*)s->Type6.Payload;
+			return S_CStr4( s->Type4.Payload );
+		case  8:
+			if( s->Type8.Payload == NULL )
+				return NULL;
+			return S_CStr8( s->Type8.Payload );
+		case 10:
+			return (char*)s->Type10.Payload;
 #if			__SIZEOF_POINTER__ > 2
-		case 7:
-			return (char*)s->Type7.Payload;
+		case  3:
+			return (char*)s->Type3.Payload;
+		case 11:
+			return (char*)s->Type11.Payload;
 #endif	/*	__SIZEOF_POINTER__ > 2 */
 		}
 
@@ -802,25 +1091,39 @@ static char *S_CStr( s_string_t *s )
 	return NULL;
 	}
 /*============================================================================*/
-static inline int __attribute__((always_inline)) S_Validate2( const header2_t *s )
+static inline int __attribute__((always_inline)) S_Validate8( const header8_t *s )
 	{
 	switch( s->Type )
 		{
 		default:
 			return 0;
-		case 1:
-		case 2:
-			return s->Type1.Magic == MAGIC_NUMBER_T1_T2;
+		case  1:
+		case  2:
+			return s->Type1.Magic == MAGIC_NUMBER_T1_T2_T5_T6;
 #if			__SIZEOF_POINTER__ > 2
-		case 3:
-			return s->Type3.Magic == MAGIC_NUMBER_T3;
+		case  3:
+			return s->Type3.Magic == MAGIC_NUMBER_T3_T7;
 #endif	/*	__SIZEOF_POINTER__ > 2 */
-		case 5:
-		case 6:
-			return s->Type5.Magic == MAGIC_NUMBER_T1_T2;
+		}
+	return 1;
+	}
+/*============================================================================*/
+static inline int __attribute__((always_inline)) S_Validate4( const header4_t *s )
+	{
+	switch( s->Type )
+		{
+		default:
+			return 0;
+		case  1:
+		case  2:
+			return s->Type1.Magic == MAGIC_NUMBER_T1_T2_T5_T6;
+		case  5:
+		case  6:
 #if			__SIZEOF_POINTER__ > 2
-		case 7:
-			return s->Type7.Magic == MAGIC_NUMBER_T3;
+		case  3:
+			return s->Type3.Magic == MAGIC_NUMBER_T3_T7;
+		case  7:
+			return s->Type7.Magic == MAGIC_NUMBER_T3_T7;
 #endif	/*	__SIZEOF_POINTER__ > 2 */
 		}
 	return 1;
@@ -832,51 +1135,69 @@ static inline int __attribute__((always_inline)) S_Validate( const s_string_t *s
 		{
 		default:
 			return 0;
-		case 0:
+		case  0:
 			return s->Type0.Magic == MAGIC_NUMBER_T0;
-		case 1:
-		case 2:
-			return s->Type1.Magic == MAGIC_NUMBER_T1_T2;
-#if			__SIZEOF_POINTER__ > 2
-		case 3:
-			return s->Type3.Magic == MAGIC_NUMBER_T3;
-#endif	/*	__SIZEOF_POINTER__ > 2 */
-		case 4:
+		case  1:
+		case  2:
+			return s->Type1.Magic == MAGIC_NUMBER_T1_T2_T5_T6;
+		case  4:
 			if( s->Type4.Magic != MAGIC_NUMBER_T4 )
 				return 0;
 			if( s->Type4.Payload == NULL )
 				return 1;
-			return S_Validate2( s->Type4.Payload );
-		case 5:
-		case 6:
-			return s->Type5.Magic == MAGIC_NUMBER_T1_T2;
+			return S_Validate4( s->Type4.Payload );
+		case  8:
+			if( s->Type8.Magic != MAGIC_NUMBER_T8 )
+				return 0;
+			if( s->Type8.Payload == NULL )
+				return 1;
+			return S_Validate8( s->Type8.Payload );
+		case 10:
+			return s->Type10.Magic == MAGIC_NUMBER_T10_T11;
 #if			__SIZEOF_POINTER__ > 2
-		case 7:
-			return s->Type7.Magic == MAGIC_NUMBER_T3;
+		case  3:
+			return s->Type3.Magic == MAGIC_NUMBER_T3_T7;
+		case 11:
+			return s->Type11.Magic == MAGIC_NUMBER_T10_T11;
 #endif	/*	__SIZEOF_POINTER__ > 2 */
 		}
 	return 1;
 	}
 /*============================================================================*/
-static inline int __attribute__((always_inline)) S_ValidateForWrite2( const header2_t *s )
+static inline int __attribute__((always_inline)) S_ValidateForWrite8( const header8_t *s )
 	{
 	switch( s->Type )
 		{
 		default:
 			return 0;
-		case 1:
-		case 2:
-			return s->Type1.Magic == MAGIC_NUMBER_T1_T2;
+		case  1:
+		case  2:
+			return s->Type1.Magic == MAGIC_NUMBER_T1_T2_T5_T6;
 #if			__SIZEOF_POINTER__ > 2
-		case 3:
-			return s->Type3.Magic == MAGIC_NUMBER_T3;
+		case  3:
+			return s->Type3.Magic == MAGIC_NUMBER_T3_T7;
 #endif	/*	__SIZEOF_POINTER__ > 2 */
-		case 5:
-		case 6:
-			return s->Type5.Magic == MAGIC_NUMBER_T1_T2;
+		}
+	return 1;
+	}
+/*============================================================================*/
+static inline int __attribute__((always_inline)) S_ValidateForWrite4( const header4_t *s )
+	{
+	switch( s->Type )
+		{
+		default:
+			return 0;
+		case  1:
+		case  2:
+			return s->Type1.Magic == MAGIC_NUMBER_T1_T2_T5_T6;
+		case  5:
+		case  6:
+			return s->Type5.Magic == MAGIC_NUMBER_T1_T2_T5_T6;
 #if			__SIZEOF_POINTER__ > 2
-		case 7:
-			return s->Type7.Magic == MAGIC_NUMBER_T3;
+		case  3:
+			return s->Type3.Magic == MAGIC_NUMBER_T3_T7;
+		case  7:
+			return s->Type7.Magic == MAGIC_NUMBER_T3_T7;
 #endif	/*	__SIZEOF_POINTER__ > 2 */
 		}
 	return 1;
@@ -887,27 +1208,30 @@ static inline int __attribute__((always_inline)) S_ValidateForWrite( const s_str
 	switch( s->Type )
 		{
 		default:
-		case 0:
+		case  0:
 			return 0;
-		case 1:
-		case 2:
-			return s->Type1.Magic == MAGIC_NUMBER_T1_T2;
-#if			__SIZEOF_POINTER__ > 2
-		case 3:
-			return s->Type3.Magic == MAGIC_NUMBER_T3;
-#endif	/*	__SIZEOF_POINTER__ > 2 */
-		case 4:
+		case  1:
+		case  2:
+			return s->Type1.Magic == MAGIC_NUMBER_T1_T2_T5_T6;
+		case  4:
 			if( s->Type4.Magic != MAGIC_NUMBER_T4 )
 				return 0;
 			if( s->Type4.Payload == NULL )
 				return 1;
-			return S_ValidateForWrite2( s->Type4.Payload );
-		case 5:
-		case 6:
-			return s->Type5.Magic == MAGIC_NUMBER_T1_T2;
+			return S_ValidateForWrite4( s->Type4.Payload );
+		case  8:
+			if( s->Type8.Magic != MAGIC_NUMBER_T8 )
+				return 0;
+			if( s->Type8.Payload == NULL )
+				return 1;
+			return S_ValidateForWrite8( s->Type8.Payload );
+		case 10:
+			return s->Type10.Magic == MAGIC_NUMBER_T10_T11;
 #if			__SIZEOF_POINTER__ > 2
-		case 7:
-			return s->Type7.Magic == MAGIC_NUMBER_T3;
+		case  3:
+			return s->Type3.Magic == MAGIC_NUMBER_T3_T7;
+		case 11:
+			return s->Type11.Magic == MAGIC_NUMBER_T10_T11;
 #endif	/*	__SIZEOF_POINTER__ > 2 */
 		}
 	return 1;
@@ -915,6 +1239,113 @@ static inline int __attribute__((always_inline)) S_ValidateForWrite( const s_str
 /*============================================================================*/
 /*============================================================================*/
 /*============================================================================*/
+/*============================================================================*/
+static int S_StrLock( const s_string_t *str )
+	{
+	int	Result;
+
+	Result = pthread_mutex_lock( &((s_string_t*)str)->Mutex );
+
+	/* Returning 1 if the mutex was taken, 2 if it was already taken previously,
+	   -1 in case of error. */
+	return Result == 0 ? 1 : Result == EDEADLK ? 2 : S_STATUS_S_STRING_LOCKED;
+	}
+/*============================================================================*/
+int s_strlock( const s_string_t *str )
+	{
+	if( str == NULL || !S_Validate( str ))
+		return -1;
+
+	/* The string is not thread-safe... */
+	if( str->Type < 8 )
+		/* ...no locking nedded. */
+		return 0;
+
+	return S_StrLock( str );
+	}
+/*============================================================================*/
+static int S_StrUnlock( const s_string_t *str )
+	{
+	return pthread_mutex_unlock( &((s_string_t*)str)->Mutex ) == 0 ? 1 : -1;
+	}
+/*============================================================================*/
+int s_strunlock( const s_string_t *str, int status )
+	{
+	if( status < 0 || str == NULL || !S_Validate( str ))
+		return -1;
+
+	if( str->Type < 8 || status != 1 )
+		return status;
+
+	return S_StrUnlock( str );
+	}
+/*============================================================================*/
+static int S_StrLock2( const s_string_t * restrict str1, const s_string_t * restrict str2 )
+	{
+	pthread_mutex_t		*t1, *t2, *m1, *m2;
+	const s_string_t	*s1, *s2;
+	int					Result1 = 0, Result2 = 0;
+
+	t1	= str1->Type < 8 ? NULL : &((s_string_t*)str1)->Mutex;
+	t2	= str2->Type < 8 ? NULL : &((s_string_t*)str2)->Mutex;
+
+	/* Sort the mutexes by ascending order of address, so we always take the mutexes
+	   in the same order and don't cause a deadlock if two threads are trying to take
+	   the same mutexes at the same time (solves the "Dining Philosophers Problem"). */
+	if( t1 < t2 )
+		m1 = t1, m2 = t2, s1 = str1, s2 = str2;
+	else
+		m1 = t2, m2 = t1, s1 = str2, s2 = str1;
+
+	/* Take the mutexes in a fixed order. */
+	if( m1 != NULL && ( Result1 = S_StrLock( s1 )) < 0 )
+		return Result1;
+	if( m2 != NULL && ( Result2 = S_StrLock( s2 )) < 0 )
+		{
+		if( Result1 == 1 )
+			pthread_mutex_unlock( m1 );
+		return Result2;
+		}
+
+	return ( Result2 << 2 ) | ( Result1 << 0 );
+	}
+/*============================================================================*/
+int s_strlock2( const s_string_t * restrict str1, const s_string_t * restrict str2 )
+	{
+	if( str1 == NULL || str2 == NULL || str1 == str2 || !S_Validate( str1 ) || !S_Validate( str2 ))
+		return -1;
+
+	return S_StrLock2( str1, str2 );
+	}
+/*============================================================================*/
+static int S_StrUnlock2( const s_string_t *str1, const s_string_t *str2, int status )
+	{
+	pthread_mutex_t	*t1, *t2, *m1, *m2;
+
+	t1	= str1->Type < 8 ? NULL : &((s_string_t*)str1)->Mutex;
+	t2	= str2->Type < 8 ? NULL : &((s_string_t*)str2)->Mutex;
+
+	if( t1 < t2 )
+		m1 = t1, m2 = t2;
+	else
+		m1 = t2, m2 = t1;
+
+	if( m1 != NULL && (( status >> 0 ) & 3 ) == 1 )
+		pthread_mutex_unlock( m1 );
+
+	if( m2 != NULL && (( status >> 2 ) & 3 ) == 1 )
+		pthread_mutex_unlock( m2 );
+
+	return 0;
+	}
+/*============================================================================*/
+int s_strunlock2( const s_string_t * restrict str1, const s_string_t * restrict str2, int status )
+	{
+	if( status < 0 || str1 == NULL || str2 == NULL || str1 == str2 || !S_Validate( str1 ) || !S_Validate( str2 ))
+		return -1;
+
+	return S_StrUnlock2( str1, str2, status );
+	}
 /*============================================================================*/
 int	s_getarea( const s_string_t *str )
 	{
@@ -953,37 +1384,112 @@ int	s_isdynamic( const s_string_t *str )
 	if( str == NULL || !S_Validate( str ))
 		return 0;
 
-	return str->Type == 4;
+	return str->Type == 4 || str->Type == 8;
+	}
+/*============================================================================*/
+int	s_isthreadsafe( const s_string_t *str )
+	{
+	if( str == NULL || !S_Validate( str ))
+		return 0;
+
+	return str->Type >= 8;
 	}
 /*============================================================================*/
 ssize_t	s_strmaxlen( const s_string_t *str )
 	{
+	ssize_t	Result	= -1, LockStatus;
+
 	if( str == NULL || !S_Validate( str ))
 		return 0;
 
-	return S_StrMaxLen( str );
+	/* This test must be the as efficient as possible so we do not penalize the
+	   performance of the s_string types that are not thread-safe. */
+	if( str->Type < 8 )
+		return S_StrMaxLen( str );
+
+	/* Now we are dealing with threads, so efficiency went south. No need to
+	   be paranoid about efficiency. */
+
+	if(( LockStatus = pthread_mutex_lock( &((s_string_t*)str)->Mutex )) == 0 || LockStatus == EDEADLK )
+		{
+		Result	= S_StrMaxLen( str );
+		if( LockStatus == 0 )
+			pthread_mutex_unlock( &((s_string_t*)str)->Mutex );
+		}
+
+	return Result;
 	}
 /*============================================================================*/
 ssize_t	s_stralloclen( const s_string_t *str )
 	{
+	ssize_t	Result	= -1, LockStatus;
+
 	if( str == NULL || !S_Validate( str ))
 		return 0;
 
-	return S_StrAllocLen( str );
+	/* This test must be the as efficient as possible so we do not penalize the
+	   performance of the s_string types that are not thread-safe. */
+	if( str->Type < 8 )
+		return S_StrAllocLen( str );
+
+	/* Now we are dealing with threads, so efficiency went south. No need to
+	   be paranoid about efficiency. */
+
+	if(( LockStatus = pthread_mutex_lock( &((s_string_t*)str)->Mutex )) == 0 || LockStatus == EDEADLK )
+		{
+		Result	= S_StrAllocLen( str );
+		if( LockStatus == 0 )
+			pthread_mutex_unlock( &((s_string_t*)str)->Mutex );
+		}
+
+	return Result;
 	}
 /*============================================================================*/
 ssize_t	s_strlen( const s_string_t *str )
 	{
+	ssize_t	Result	= -1, LockStatus;
+
 	if( str == NULL || !S_Validate( str ))
 		return 0;
 
-	return S_StrLen( str );
+	/* This test must be the as efficient as possible so we do not penalize the
+	   performance of the s_string types that are not thread-safe. */
+	if( str->Type < 8 )
+		return S_StrLen( str );
+
+	/* Now we are dealing with threads, so efficiency went south. No need to
+	   be paranoid about efficiency. */
+
+	if(( LockStatus = pthread_mutex_lock( &((s_string_t*)str)->Mutex )) == 0 || LockStatus == EDEADLK )
+		{
+		Result	= S_StrLen( str );
+		if( LockStatus == 0 )
+			pthread_mutex_unlock( &((s_string_t*)str)->Mutex );
+		}
+
+	return Result;
 	}
 /*============================================================================*/
 const char *s_constcstr( const s_string_t *str, ssize_t start )
 	{
+	int	LockStatus;
+
 	if( str == NULL || !S_Validate( str ))
 		return EmptyString;
+
+	/* A thread can only get a pointer to the storage area of a thread-safe s_string
+	   if the s_string is already locked by the same thread. */
+
+	/* This is a thread-safe s_string and it is not locked by this thread... */
+	if( str->Type >= 8 && ( LockStatus = pthread_mutex_lock( (pthread_mutex_t*)&str->Mutex )) != EDEADLK )
+		{
+		/* ...and it was not locked by any other thread, so we acquired a lock for it now... */
+		if( LockStatus == 0 )
+			/* ...that we must release. */
+			pthread_mutex_unlock( (pthread_mutex_t*)&str->Mutex );
+		/* This task cannot see the s_string contents. */
+		return EmptyString;
+		}
 
 	return S_ConstCStr( str, start );
 	}
@@ -991,34 +1497,45 @@ const char *s_constcstr( const s_string_t *str, ssize_t start )
 int s_charat( const s_string_t *str, ssize_t index )
 	{
 	const char	*Ptr;
+	int			LockStatus	= 0;
+	int			Aux;
 
 	if( str == NULL || !S_Validate( str ))
 		return '\0';
 
+	if( str->Type >= 8 && ( LockStatus = S_StrLock( str)) < 0 )
+		return -1;
+
 	Ptr = S_ConstCStr( str, index );
 
-	return (int)*Ptr;
+	Aux	= (int)*Ptr;
+
+	if( LockStatus == 1 )
+		S_StrUnlock( str );
+
+	return Aux;
 	}
 /*============================================================================*/
 ssize_t s_setcharat( s_string_t *str, ssize_t index, int value, int filler )
 	{
 	ssize_t	UsedLen;
 	char	*Ptr;
+	int		LockStatus	= 0;
 
 	if( str == NULL || !S_ValidateForWrite( str ))
 		return -1;
 
+	if( str->Type >= 8 && ( LockStatus = S_StrLock( str)) < 0 )
+		return -1;
+
 	/* We can change a character beyond the current used length, as long as it
 	   is not beyond the maximum length. */
-	if( index >= S_StrMaxLen( str ))
+	if( index >= S_StrMaxLen( str ) || index < -( UsedLen = S_StrLen( str )))
+		{
+		if( LockStatus == 1 )
+			S_StrUnlock( str );
 		return -1;
-
-	UsedLen = S_StrLen( str );
-
-	/* We can have a negative index for indexing from the end of the string (-1 is
-	   the last character), but the index cannot be beyond the current used length. */
-	if( index < -UsedLen )
-		return -1;
+		}
 
 	/* 'index' is negative... */
 	if( index < 0 )
@@ -1026,15 +1543,23 @@ ssize_t s_setcharat( s_string_t *str, ssize_t index, int value, int filler )
 		index  += UsedLen;
 
 	if(( Ptr = S_CStr( str )) == NULL )
+		{
+		if( LockStatus == 1 )
+			S_StrUnlock( str );
 		return -1;
+		}
 
 	/* The character being changed is more than one position beyond the end of the string... */
 	if( index > UsedLen )
 		{
 		/* ...but 'filer' is zero... */
 		if( filler == 0 )
+			{
+			if( LockStatus == 1 )
+				S_StrUnlock( str );
 			/* ...so the operation will be ignored. */
 			return -1;
+			}
 		/* ...and 'filler' is not zero... */
 		else
 			/* ...so we will fill the empty space with 'filler'. */
@@ -1049,6 +1574,9 @@ ssize_t s_setcharat( s_string_t *str, ssize_t index, int value, int filler )
 		Ptr[UsedLen]	= '\0';
 		S_SetUsedLen( str, UsedLen );
 		}
+
+	if( LockStatus == 1 )
+		S_StrUnlock( str );
 
 	return UsedLen;
 	}
@@ -1066,7 +1594,7 @@ static s_string_t *S_Realloc( s_string_t *str, ssize_t newlen, int copy )
 
 		if( newlen > 0 )
 			{
-			NewSize	= _s_calcsize( str->Type4.CountPL ? FLAGS_COUNTING : 0, newlen );
+			NewSize	= _s_calcsize( str->Type4.Counting ? FLAGS_COUNTING : 0, newlen );
 			if(( NewStr = malloc( NewSize )) == NULL )
 				return NULL;
 
@@ -1081,7 +1609,7 @@ static s_string_t *S_Realloc( s_string_t *str, ssize_t newlen, int copy )
 				free( OldStr );
 			}
 
-		str->Type4.Payload	= (header2_t*)NewStr;
+		str->Type4.Payload	= (header4_t*)NewStr;
 		}
 	else
 		{
@@ -1114,8 +1642,12 @@ ssize_t s_appendchar( s_string_t *str, int value )
 	{
 	ssize_t	UsedLen, AllocLen;
 	char	*Ptr;
+	int		LockStatus	= 0;
 
 	if( str == NULL || !S_ValidateForWrite( str ))
+		return -1;
+
+	if( str->Type >= 8 && ( LockStatus = S_StrLock( str)) < 0 )
 		return -1;
 
 	UsedLen		= S_StrLen( str );
@@ -1128,11 +1660,12 @@ ssize_t s_appendchar( s_string_t *str, int value )
 		}
 
 	/* We cannot grow the string beyond its maximum length. */
-	if( UsedLen >= AllocLen )
+	if( UsedLen >= AllocLen || ( Ptr = S_CStr( str )) == NULL )
+		{
+		if( LockStatus == 1 )
+			S_StrUnlock( str );
 		return -1;
-
-	if(( Ptr = S_CStr( str )) == NULL )
-		return -1;
+		}
 
 	Ptr[UsedLen]		= (uint8_t)value;
 
@@ -1140,6 +1673,9 @@ ssize_t s_appendchar( s_string_t *str, int value )
 
 	Ptr[UsedLen]	= '\0';
 	S_SetUsedLen( str, UsedLen );
+
+	if( LockStatus == 1 )
+		S_StrUnlock( str );
 
 	return UsedLen;
 	}
@@ -1159,16 +1695,24 @@ ssize_t s_truncate( s_string_t * restrict str, ssize_t len )
 	{
 	ssize_t	UsedLen;
 	char	*Ptr;
+	int		LockStatus	= 0;
 
 	if( str == NULL || !S_ValidateForWrite( str ))
+		return -1;
+
+	if( str->Type >= 8 && ( LockStatus = S_StrLock( str)) < 0 )
 		return -1;
 
 	UsedLen = S_StrLen( str );
 
 	/* The new length is longer than the current length... */
 	if( len >= UsedLen )
+		{
+		if( LockStatus == 1 )
+			S_StrUnlock( str );
 		/* ...nothing to be done. */
 		return UsedLen;
+		}
 
 	if( len < -UsedLen )
 		len		= 0;
@@ -1176,11 +1720,18 @@ ssize_t s_truncate( s_string_t * restrict str, ssize_t len )
 		len	   += UsedLen;
 
 	if(( Ptr = S_CStr( str )) == NULL )
+		{
+		if( LockStatus == 1 )
+			S_StrUnlock( str );
 		return -1;
+		}
 
 	Ptr[len]	= '\0';
 
 	S_SetUsedLen( str, len );
+
+	if( LockStatus == 1 )
+		S_StrUnlock( str );
 
 	return len;
 	}
@@ -1214,10 +1765,14 @@ ssize_t s_delete_e( s_string_t * restrict str, ssize_t start, ssize_t end )
 	{
 	ssize_t	UsedLen;
 	char	*Ptr;
+	int		LockStatus	= 0;
 
 	/* Either the s_string is invalid or it cannot be changed... */
 	if( str == NULL || !S_ValidateForWrite( str ))
 		/* ...that's an error. */
+		return -1;
+
+	if( str->Type >= 8 && ( LockStatus = S_StrLock( str )) < 0 )
 		return -1;
 
 	UsedLen = S_StrLen( str );
@@ -1225,8 +1780,12 @@ ssize_t s_delete_e( s_string_t * restrict str, ssize_t start, ssize_t end )
 	/* Either the portion to remove begins after the end of the string or
 	   it ends before the beginning of the string... */
 	if( start >= UsedLen || end < -UsedLen )
+		{
+		if( LockStatus == 1 )
+			S_StrUnlock( str );
 		/* ...the string won't be changed. */
 		return 0;
+		}
 
 	/* The portion to remove begins before the beginning of the string... */
 	if( start < -UsedLen )
@@ -1248,13 +1807,21 @@ ssize_t s_delete_e( s_string_t * restrict str, ssize_t start, ssize_t end )
 
 	/* The portion to remove ends before its beginning... */
 	if( end < start )
+		{
+		if( LockStatus == 1 )
+			S_StrUnlock( str );
 		/* ..the string  won't be changed. */
 		return 0;
+		}
 
 	/* Get the pointer to the storage area. But is is invalid... */
 	if(( Ptr = S_CStr( str )) == NULL )
+		{
+		if( LockStatus == 1 )
+			S_StrUnlock( str );
 		/* ...there's nothing we can do, it is an error. */
 		return -1;
+		}
 
 	/* Move the remaining of the string after the portion to be removed
 	   to be right at the beginning of the portion to be removed. */
@@ -1268,6 +1835,9 @@ ssize_t s_delete_e( s_string_t * restrict str, ssize_t start, ssize_t end )
 
 	/* Update the used length of the string. */
 	S_SetUsedLen( str, UsedLen );
+
+	if( LockStatus == 1 )
+		S_StrUnlock( str );
 
 	/* Return how many characters were effectively removed. */
 	return end - start + 1;
@@ -1292,10 +1862,14 @@ ssize_t s_delete_l( s_string_t * restrict str, ssize_t start, ssize_t len )
 	{
 	ssize_t	UsedLen;
 	char	*Ptr;
+	int			LockStatus	= 0;
 
 	/* Either the s_string is invalid or it cannot be changed... */
 	if( str == NULL || !S_ValidateForWrite( str ))
 		/* ...that's an error. */
+		return -1;
+
+	if( str->Type >= 8 && ( LockStatus = S_StrLock( str )) < 0 )
 		return -1;
 
 	UsedLen = S_StrLen( str );
@@ -1303,14 +1877,22 @@ ssize_t s_delete_l( s_string_t * restrict str, ssize_t start, ssize_t len )
 	/* Either the portion to remove begins after the end of the string or
 	   its length is zero... */
 	if( start >= UsedLen || len <= 0 )
+		{
+		if( LockStatus == 1 )
+			S_StrUnlock( str );
 		return 0;
+		}
 
 	/* The portion to remove begins before the beginning of the string... */
 	if( start < -UsedLen )
 		{
 		/* ...let's adjust the length... */
 		if(( len += start + UsedLen ) <= 0 )
+			{
+			if( LockStatus == 1 )
+				S_StrUnlock( str );
 			return 0;
+			}
 		/* ...and the beginning. */
 		start	= 0;
 		}
@@ -1324,8 +1906,12 @@ ssize_t s_delete_l( s_string_t * restrict str, ssize_t start, ssize_t len )
 
 	/* Get the pointer to the storage area. But is is invalid... */
 	if(( Ptr = S_CStr( str )) == NULL )
+		{
+		if( LockStatus == 1 )
+			S_StrUnlock( str );
 		/* ...there's nothing we can do, it is an error. */
 		return -1;
+		}
 
 	memmove( &Ptr[start], &Ptr[start+len], UsedLen - start - len );
 
@@ -1337,6 +1923,9 @@ ssize_t s_delete_l( s_string_t * restrict str, ssize_t start, ssize_t len )
 
 	/* Update the used length of the string. */
 	S_SetUsedLen( str, UsedLen );
+
+	if( LockStatus == 1 )
+		S_StrUnlock( str );
 
 	/* Return how many characters were effectively removed. */
 	return len;
@@ -1364,50 +1953,50 @@ ssize_t s_strcat( s_string_t *dst, const s_string_t *src, ssize_t sstart )
 	char		*DstPtr;
 	const char	*SrcPtr;
 	ssize_t		BytesToCopy;
+	int			LockStatus	= 0;
 
-	if( dst == NULL || !S_ValidateForWrite( dst ))
+	if( src == NULL || dst == NULL || !S_Validate( src )  || !S_ValidateForWrite( dst ))
+		return -1;
+
+	if(( src->Type >= 8 || dst->Type >= 8 ) && ( LockStatus = S_StrLock2( dst, src )) < 0 )
 		return -1;
 
 	DstUsedLen	= S_StrLen( dst );
-
-	/* The source is a null pointer... */
-	if( src == NULL || !S_Validate( src ))
-		/* ...so the destination string will not be modified. */
-		return DstUsedLen;
-
 	SrcUsedLen	= S_StrLen( src );
 
 	/* The source string is empty... */
-	if( SrcUsedLen == 0 || sstart < -SrcUsedLen || sstart >= SrcUsedLen )
-		/* ...so again the destination string will not be modified. */
-		return DstUsedLen;
-
-	if( sstart < 0 )
-		sstart += SrcUsedLen;
-
-	DstAllocLen	= S_StrAllocLen( dst );
-
-	if( dst->Type == 4 && DstUsedLen + SrcUsedLen - sstart > DstAllocLen )
+	if( SrcUsedLen > 0 && sstart >= -SrcUsedLen && sstart < SrcUsedLen )
 		{
-		S_Realloc( dst, DstUsedLen + SrcUsedLen - sstart + REALLOC_SLACK, 1 );
+		if( sstart < 0 )
+			sstart += SrcUsedLen;
+
 		DstAllocLen	= S_StrAllocLen( dst );
+
+		if( dst->Type == 4 && DstUsedLen + SrcUsedLen - sstart > DstAllocLen )
+			{
+			S_Realloc( dst, DstUsedLen + SrcUsedLen - sstart + REALLOC_SLACK, 1 );
+			DstAllocLen	= S_StrAllocLen( dst );
+			}
+
+		DstPtr		= S_CStr( dst );
+		SrcPtr		= S_ConstCStr( src, sstart );
+
+		/* Calculate how many bytes will be copied. */
+		BytesToCopy	= ssmin( DstAllocLen - DstUsedLen, SrcUsedLen - sstart );
+
+		memcpy( DstPtr + DstUsedLen, SrcPtr, BytesToCopy );
+
+		DstUsedLen += BytesToCopy;
+
+		/* Terminate the new resulting string. */
+		DstPtr[DstUsedLen]	= '\0';
+
+		/* Update the new length of the string. */
+		S_SetUsedLen( dst, DstUsedLen );
 		}
 
-	DstPtr		= S_CStr( dst );
-	SrcPtr		= S_ConstCStr( src, sstart );
-
-	/* Calculate how many bytes will be copied. */
-	BytesToCopy	= ssmin( DstAllocLen - DstUsedLen, SrcUsedLen - sstart );
-
-	memcpy( DstPtr + DstUsedLen, SrcPtr, BytesToCopy );
-
-	DstUsedLen += BytesToCopy;
-
-	/* Terminate the new resulting string. */
-	DstPtr[DstUsedLen]	= '\0';
-
-	/* Update the new length of the string. */
-	S_SetUsedLen( dst, DstUsedLen );
+	if( LockStatus > 0 )
+		S_StrUnlock2( dst, src, LockStatus );
 
 	return DstUsedLen;
 	}
@@ -1434,39 +2023,45 @@ ssize_t s_strcat_c( s_string_t *dst, const char *src )
 	ssize_t		SrcUsedLen;
 	char		*DstPtr;
 	ssize_t		BytesToCopy;
+	int			LockStatus	= 0;
 
-	if( dst == NULL || !S_ValidateForWrite( dst ))
+	if( src == NULL || dst == NULL || !S_ValidateForWrite( dst ))
+		return -1;
+
+	if( dst->Type >= 8 && ( LockStatus = S_StrLock( dst )) < 0 )
 		return -1;
 
 	DstUsedLen	= S_StrLen( dst );
 
 	/* The source is a null pointer or it is an empty string... */
-	if( src == NULL || ( SrcUsedLen	= strlen( src )) == 0 )
-		/* ...so the destination string will not be modified. */
-		return DstUsedLen;
-
-	DstAllocLen	= S_StrAllocLen( dst );
-
-	if( dst->Type == 4 && DstUsedLen + SrcUsedLen > DstAllocLen )
+	if(( SrcUsedLen	= strlen( src )) > 0 )
 		{
-		S_Realloc( dst, DstUsedLen + SrcUsedLen + REALLOC_SLACK, 1 );
 		DstAllocLen	= S_StrAllocLen( dst );
+
+		if( dst->Type == 4 && DstUsedLen + SrcUsedLen > DstAllocLen )
+			{
+			S_Realloc( dst, DstUsedLen + SrcUsedLen + REALLOC_SLACK, 1 );
+			DstAllocLen	= S_StrAllocLen( dst );
+			}
+
+		DstPtr		= S_CStr( dst );
+
+		/* Calculate how many bytes will be copied. */
+		BytesToCopy	= ssmin( DstAllocLen - DstUsedLen, SrcUsedLen );
+
+		memcpy( DstPtr + DstUsedLen, src, BytesToCopy );
+
+		DstUsedLen += BytesToCopy;
+
+		/* Terminate the new resulting string. */
+		DstPtr[DstUsedLen]	= '\0';
+
+		/* Update the new length of the string. */
+		S_SetUsedLen( dst, DstUsedLen );
 		}
 
-	DstPtr		= S_CStr( dst );
-
-	/* Calculate how many bytes will be copied. */
-	BytesToCopy	= ssmin( DstAllocLen - DstUsedLen, SrcUsedLen );
-
-	memcpy( DstPtr + DstUsedLen, src, BytesToCopy );
-
-	DstUsedLen += BytesToCopy;
-
-	/* Terminate the new resulting string. */
-	DstPtr[DstUsedLen]	= '\0';
-
-	/* Update the new length of the string. */
-	S_SetUsedLen( dst, DstUsedLen );
+	if( LockStatus == 1 )
+		S_StrUnlock( dst );
 
 	return DstUsedLen;
 	}
@@ -1497,27 +2092,31 @@ ssize_t s_strlcat( s_string_t *dst, const s_string_t *src, ssize_t srcstart, ssi
 	char		*DstPtr;
 	const char	*SrcPtr;
 	ssize_t		BytesToCopy;
+	int			LockStatus	= 0;
 
-	if( dst == NULL || !S_ValidateForWrite( dst ))
+	if( src == NULL || dst == NULL || !S_Validate( src ) || !S_ValidateForWrite( dst ))
+		return -1;
+
+	if(( dst->Type >= 8 || dst->Type >= 8 ) && ( LockStatus = S_StrLock2( dst, src )) < 0 )
 		return -1;
 
 	DstUsedLen	= S_StrLen( dst );
 
 	/* 'len' is shorter than the current destination length... */
-	if( len <= DstUsedLen )
+	if( len <= DstUsedLen || ( SrcUsedLen = S_StrLen( src )) == 0 || srcstart >= SrcUsedLen )
+		{
+		if( LockStatus > 0 )
+			S_StrUnlock2( dst, src, LockStatus );
 		/* ...there is nothing to be done. */
 		return DstUsedLen;
-
-	/* The source is a null pointer... */
-	if( src == NULL || !S_Validate( src ))
-		/* ...so the destination string will not be modified. */
-		return DstUsedLen;
-
-	if(( SrcUsedLen = S_StrLen( src )) == 0 || srcstart >= SrcUsedLen )
-		return DstUsedLen;
+		}
 
 	if( srcstart < -SrcUsedLen )
+		{
+		if( LockStatus > 0 )
+			S_StrUnlock2( dst, src, LockStatus );
 		return -1;
+		}
 
 	if( srcstart < 0 )
 		srcstart+= SrcUsedLen;
@@ -1548,6 +2147,9 @@ ssize_t s_strlcat( s_string_t *dst, const s_string_t *src, ssize_t srcstart, ssi
 	/* Update the new length of the string. */
 	S_SetUsedLen( dst, DstUsedLen );
 
+	if( LockStatus > 0 )
+		S_StrUnlock2( dst, src, LockStatus );
+
 	return DstUsedLen;
 	}
 /*=========================================================================*//**
@@ -1577,53 +2179,49 @@ ssize_t s_strlcat_c( s_string_t *dst, const char *src, ssize_t len )
 	ssize_t		SrcUsedLen;
 	char		*DstPtr;
 	ssize_t		BytesToCopy;
+	int			LockStatus	= 0;
 
-	if( dst == NULL || !S_ValidateForWrite( dst ))
+	if( src == NULL || dst == NULL || !S_ValidateForWrite( dst ))
+		return -1;
+
+	if( dst->Type >= 8 && ( LockStatus = S_StrLock( dst )) < 0 )
 		return -1;
 
 	DstUsedLen	= S_StrLen( dst );
 
 	/* 'len' is shorter than the current destination length... */
-	if( len <= DstUsedLen )
-		/* ...there is nothing to be done. */
-		return DstUsedLen;
-
-	/* The source is a null pointer... */
-	if( src == NULL )
-		/* ...so the destination string will not be modified. */
-		return DstUsedLen;
-
-	SrcUsedLen	= strlen( src );
-
-	/* The source string is empty... */
-	if( SrcUsedLen == 0 )
-		/* ...so again the destination string will not be modified. */
-		return DstUsedLen;
-
-	DstAllocLen	= S_StrAllocLen( dst );
-
-	if( dst->Type == 4 && DstUsedLen + SrcUsedLen > DstAllocLen )
+	if( len > DstUsedLen && ( SrcUsedLen = strlen( src )) > 0 )
 		{
-		S_Realloc( dst, DstUsedLen + SrcUsedLen + REALLOC_SLACK, 1 );
+		SrcUsedLen	= strlen( src );
+
 		DstAllocLen	= S_StrAllocLen( dst );
+
+		if( dst->Type == 4 && DstUsedLen + SrcUsedLen > DstAllocLen )
+			{
+			S_Realloc( dst, DstUsedLen + SrcUsedLen + REALLOC_SLACK, 1 );
+			DstAllocLen	= S_StrAllocLen( dst );
+			}
+
+		ResultLen	= ssmin( len, S_StrAllocLen( dst ));
+
+		DstPtr		= S_CStr( dst );
+
+		/* Calculate how many bytes will be copied. */
+		BytesToCopy	= ssmin( ResultLen - DstUsedLen, SrcUsedLen );
+
+		memcpy( DstPtr + DstUsedLen, src, BytesToCopy );
+
+		DstUsedLen += BytesToCopy;
+
+		/* Terminate the new resulting string. */
+		DstPtr[DstUsedLen]	= '\0';
+
+		/* Update the new length of the string. */
+		S_SetUsedLen( dst, DstUsedLen );
 		}
 
-	ResultLen	= ssmin( len, S_StrAllocLen( dst ));
-
-	DstPtr		= S_CStr( dst );
-
-	/* Calculate how many bytes will be copied. */
-	BytesToCopy	= ssmin( ResultLen - DstUsedLen, SrcUsedLen );
-
-	memcpy( DstPtr + DstUsedLen, src, BytesToCopy );
-
-	DstUsedLen += BytesToCopy;
-
-	/* Terminate the new resulting string. */
-	DstPtr[DstUsedLen]	= '\0';
-
-	/* Update the new length of the string. */
-	S_SetUsedLen( dst, DstUsedLen );
+	if( LockStatus == 1 )
+		S_StrUnlock( dst );
 
 	return DstUsedLen;
 	}
@@ -1653,27 +2251,38 @@ ssize_t s_strncat( s_string_t *dst, const s_string_t *src, ssize_t srcstart, ssi
 	char		*DstPtr;
 	const char	*SrcPtr;
 	ssize_t		BytesToCopy;
+	int			LockStatus	= 0;
 
-	if( dst == NULL || !S_ValidateForWrite( dst ))
+	if( src == NULL || dst == NULL || !S_Validate( src ) || !S_ValidateForWrite( dst ))
+		return -1;
+
+	if(( dst->Type >= 8 || src->Type >= 8 ) && ( LockStatus = S_StrLock2( dst, src )) < 0 )
 		return -1;
 
 	DstUsedLen	= S_StrLen( dst );
 
 	/* The number of bytes to copy is zero... */
-	if( len <= 0 )
+	if( len <= 0 || ( SrcUsedLen = S_StrLen( src )) == 0 )
+		{
+		if( LockStatus > 0 )
+			S_StrUnlock2( dst, src, LockStatus );
 		/* ...the destination will not be modified. */
 		return DstUsedLen;
-
-	/* The source is a null pointer or it is an empty string... */
-	if( src == NULL || !S_Validate( src ) || ( SrcUsedLen = S_StrLen( src )) == 0 )
-		/* ...so the destination string will not be modified too. */
-		return DstUsedLen;
+		}
 
 	if( srcstart >= SrcUsedLen )
+		{
+		if( LockStatus > 0 )
+			S_StrUnlock2( dst, src, LockStatus );
 		return DstUsedLen;
+		}
 
 	if( srcstart < -SrcUsedLen )
+		{
+		if( LockStatus > 0 )
+			S_StrUnlock2( dst, src, LockStatus );
 		return -1;
+		}
 
 	if( srcstart < 0 )
 		srcstart+= SrcUsedLen;
@@ -1702,6 +2311,9 @@ ssize_t s_strncat( s_string_t *dst, const s_string_t *src, ssize_t srcstart, ssi
 	/* Update the new length of the string. */
 	S_SetUsedLen( dst, DstUsedLen );
 
+	if( LockStatus > 0 )
+		S_StrUnlock2( dst, src, LockStatus );
+
 	return DstUsedLen;
 	}
 /*=========================================================================*//**
@@ -1729,44 +2341,45 @@ ssize_t s_strncat_c( s_string_t *dst, const char *src, ssize_t len )
 	ssize_t		SrcUsedLen;
 	char		*DstPtr;
 	ssize_t		BytesToCopy;
+	int			LockStatus	= 0;
 
-	if( dst == NULL || !S_ValidateForWrite( dst ))
+	if( src == NULL || dst == NULL || !S_ValidateForWrite( dst ))
+		return -1;
+
+	if( dst->Type >= 8 && ( LockStatus = S_StrLock( dst )) < 0 )
 		return -1;
 
 	DstUsedLen	= S_StrLen( dst );
 
 	/* The number of bytes to copy is zero... */
-	if( len <= 0 )
-		/* ...the destination will not be modified. */
-		return DstUsedLen;
-
-	/* The source is a null pointer or it is an empty string... */
-	if( src == NULL || ( SrcUsedLen	= strlen( src )) == 0 )
-		/* ...so the destination string will not be modified too. */
-		return DstUsedLen;
-
-	DstAllocLen	= S_StrAllocLen( dst );
-
-	if( dst->Type == 4 && DstUsedLen + SrcUsedLen > DstAllocLen )
+	if( len > 0 && ( SrcUsedLen = strlen( src )) > 0 )
 		{
-		S_Realloc( dst, DstUsedLen + SrcUsedLen + REALLOC_SLACK, 1 );
 		DstAllocLen	= S_StrAllocLen( dst );
+
+		if( dst->Type == 4 && DstUsedLen + SrcUsedLen > DstAllocLen )
+			{
+			S_Realloc( dst, DstUsedLen + SrcUsedLen + REALLOC_SLACK, 1 );
+			DstAllocLen	= S_StrAllocLen( dst );
+			}
+
+		DstPtr		= S_CStr( dst );
+
+		/* Calculate how many bytes will be copied. */
+		BytesToCopy	= ssmin( DstAllocLen - DstUsedLen, ssmin( SrcUsedLen, len ));
+
+		memcpy( DstPtr + DstUsedLen, src, BytesToCopy );
+
+		DstUsedLen += BytesToCopy;
+
+		/* Terminate the new resulting string. */
+		DstPtr[DstUsedLen]	= '\0';
+
+		/* Update the new length of the string. */
+		S_SetUsedLen( dst, DstUsedLen );
 		}
 
-	DstPtr		= S_CStr( dst );
-
-	/* Calculate how many bytes will be copied. */
-	BytesToCopy	= ssmin( DstAllocLen - DstUsedLen, ssmin( SrcUsedLen, len ));
-
-	memcpy( DstPtr + DstUsedLen, src, BytesToCopy );
-
-	DstUsedLen += BytesToCopy;
-
-	/* Terminate the new resulting string. */
-	DstPtr[DstUsedLen]	= '\0';
-
-	/* Update the new length of the string. */
-	S_SetUsedLen( dst, DstUsedLen );
+	if( LockStatus == 1 )
+		S_StrUnlock( dst );
 
 	return DstUsedLen;
 	}
@@ -1793,27 +2406,35 @@ ssize_t s_strcpy( s_string_t * restrict dst, const s_string_t * restrict src, ss
 	char		*DstPtr;
 	const char	*SrcPtr;
 	ssize_t		BytesToCopy;
-
-	if( dst == NULL || !S_ValidateForWrite( dst ))
-		return -1;
+	int			LockStatus	= 0;
 
 	/* 'restrict' is not enough, damn compiler just emits a warning... */
-	if( dst == src )
+	if( dst == src || dst == NULL || src == NULL || !S_ValidateForWrite( dst ) || !S_Validate( src ))
 		return -1;
 
+	if(( dst->Type >= 8 || src->Type >= 8 ) && ( LockStatus = S_StrLock2( dst, src )) < 0 )
+		return -1;
+
+	SrcUsedLen	= S_StrLen( src );
 	DstPtr		= S_CStr( dst );
 
-	/* The source is a null pointer or it is an empty string... */
-	if( src == NULL || !S_Validate( src ) || ( SrcUsedLen	= S_StrLen( src )) == 0 || srcstart >= SrcUsedLen )
+	/* The source is an empty string... */
+	if( SrcUsedLen == 0 || srcstart >= SrcUsedLen )
 		/* ...so the destination string will be emptied. */
 		{
 		DstPtr[0]	= '\0';
 		S_SetUsedLen( dst, 0 );
+		if( LockStatus > 0 )
+			S_StrUnlock2( dst, src, LockStatus );
 		return 0;
 		}
 
 	if( srcstart < -SrcUsedLen )
+		{
+		if( LockStatus > 0 )
+			S_StrUnlock2( dst, src, LockStatus );
 		return -1;
+		}
 
 	if( srcstart < 0 )
 		srcstart+= SrcUsedLen;
@@ -1840,6 +2461,9 @@ ssize_t s_strcpy( s_string_t * restrict dst, const s_string_t * restrict src, ss
 	/* Update the new length of the string. */
 	S_SetUsedLen( dst, BytesToCopy );
 
+	if( LockStatus > 0 )
+		S_StrUnlock2( dst, src, LockStatus );
+
 	return BytesToCopy;
 	}
 /*=========================================================================*//**
@@ -1865,8 +2489,12 @@ ssize_t s_strcpy_c( s_string_t * restrict dst, const char * restrict src )
 	ssize_t		SrcUsedLen;
 	char		*DstPtr;
 	ssize_t		BytesToCopy;
+	int			LockStatus	= 0;
 
 	if( src == NULL || dst == NULL || !S_ValidateForWrite( dst ))
+		return -1;
+
+	if( dst->Type >= 8 && ( LockStatus = S_StrLock( dst )) < 0 )
 		return -1;
 
 	SrcUsedLen	= strlen( src );
@@ -1886,6 +2514,8 @@ ssize_t s_strcpy_c( s_string_t * restrict dst, const char * restrict src )
 		{
 		DstPtr[0]	= '\0';
 		S_SetUsedLen( dst, 0 );
+		if( LockStatus == 1 )
+			S_StrUnlock( dst );
 		return 0;
 		}
 
@@ -1899,6 +2529,9 @@ ssize_t s_strcpy_c( s_string_t * restrict dst, const char * restrict src )
 
 	/* Update the new length of the string. */
 	S_SetUsedLen( dst, BytesToCopy );
+
+	if( LockStatus == 1 )
+		S_StrUnlock( dst );
 
 	return BytesToCopy;
 	}
@@ -1928,27 +2561,34 @@ ssize_t s_strlcpy( s_string_t * restrict dst, const s_string_t * restrict src, s
 	char		*DstPtr;
 	const char	*SrcPtr;
 	ssize_t		BytesToCopy;
-
-	if( dst == NULL || !S_ValidateForWrite( dst ))
-		return -1;
+	int			LockStatus	= 0;
 
 	/* 'restrict' is not enough, damn compiler just emits a warning... */
-	if( dst == src )
+	if( dst == src || src == NULL || dst == NULL || !S_Validate( src ) || !S_ValidateForWrite( dst ))
+		return -1;
+
+	if(( dst->Type >= 8 || src->Type >= 8 ) && ( LockStatus = S_StrLock2( dst, src )) < 0 )
 		return -1;
 
 	DstPtr		= S_CStr( dst );
 
-	/* The source is a null pointer or it is an empty string... */
-	if( len <= 0 || src == NULL || !S_Validate( src ) || ( SrcUsedLen	= S_StrLen( src )) == 0 || srcstart >= SrcUsedLen )
+	/* The source is an empty string... */
+	if( len <= 0 || ( SrcUsedLen = S_StrLen( src )) == 0 || srcstart >= SrcUsedLen )
 		/* ...so the destination string will be emptied. */
 		{
 		DstPtr[0]	= '\0';
 		S_SetUsedLen( dst, 0 );
+		if( LockStatus > 0 )
+			S_StrUnlock2( dst, src, LockStatus );
 		return 0;
 		}
 
 	if( srcstart < -SrcUsedLen )
+		{
+		if( LockStatus > 0 )
+			S_StrUnlock2( dst, src, LockStatus );
 		return -1;
+		}
 
 	if( srcstart < 0 )
 		srcstart+= SrcUsedLen;
@@ -1976,6 +2616,9 @@ ssize_t s_strlcpy( s_string_t * restrict dst, const s_string_t * restrict src, s
 	/* Update the new length of the string. */
 	S_SetUsedLen( dst, BytesToCopy );
 
+	if( LockStatus > 0 )
+		S_StrUnlock2( dst, src, LockStatus );
+
 	return BytesToCopy;
 	}
 /*=========================================================================*//**
@@ -2002,42 +2645,45 @@ ssize_t s_strlcpy_c( s_string_t * restrict dst, const char * restrict src, ssize
 	ssize_t		DstAllocLen;
 	ssize_t		SrcUsedLen;
 	char		*DstPtr;
-	ssize_t		BytesToCopy;
+	ssize_t		BytesToCopy	= 0;
+	int			LockStatus	= 0;
 
-	if( dst == NULL || !S_ValidateForWrite( dst ))
+	if( src == NULL || dst == NULL || !S_ValidateForWrite( dst ))
+		return -1;
+
+	if( dst->Type >= 8 && ( LockStatus = S_StrLock( dst )) < 0 )
 		return -1;
 
 	DstPtr		= S_CStr( dst );
 
 	/* The source is a null pointer or it is an empty string... */
-	if( len <= 0 || src == NULL || ( SrcUsedLen	= strlen( src )) == 0 )
+	if( len > 0 && ( SrcUsedLen = strlen( src )) > 0 )
 		/* ...so the destination string will be emptied. */
 		{
-		DstPtr[0]	= '\0';
-		S_SetUsedLen( dst, 0 );
-		return 0;
-		}
-
-	DstAllocLen	= S_StrAllocLen( dst );
-	BytesToCopy	= ssmin( len, SrcUsedLen );
-
-	if( BytesToCopy > DstAllocLen && dst->Type == 4 )
-		{
-		S_Realloc( dst, BytesToCopy + REALLOC_SLACK, 0 );
 		DstAllocLen	= S_StrAllocLen( dst );
-		DstPtr		= S_CStr( dst );
+		BytesToCopy	= ssmin( len, SrcUsedLen );
+
+		if( BytesToCopy > DstAllocLen && dst->Type == 4 )
+			{
+			S_Realloc( dst, BytesToCopy + REALLOC_SLACK, 0 );
+			DstAllocLen	= S_StrAllocLen( dst );
+			DstPtr		= S_CStr( dst );
+			}
+
+		/* Calculate how many bytes will be copied. */
+		BytesToCopy	= ssmin( len, ssmin( DstAllocLen, SrcUsedLen ));
+
+		memcpy( DstPtr, src, BytesToCopy );
 		}
-
-	/* Calculate how many bytes will be copied. */
-	BytesToCopy	= ssmin( len, ssmin( DstAllocLen, SrcUsedLen ));
-
-	memcpy( DstPtr, src, BytesToCopy );
 
 	/* Terminate the new resulting string. */
 	DstPtr[BytesToCopy]	= '\0';
 
 	/* Update the new length of the string. */
 	S_SetUsedLen( dst, BytesToCopy );
+
+	if( LockStatus == 1 )
+		S_StrUnlock( dst );
 
 	return BytesToCopy;
 	}
@@ -2058,57 +2704,53 @@ int s_strcmp( const s_string_t *s1, ssize_t s1start, const s_string_t *s2, ssize
 	ssize_t		Index;
 	ssize_t		Len;
 	ssize_t		s1Len, s2Len;
+	int			Result	= 0, LockStatus	= 0;
 
-#if 0
-	/* Both s1 and s2 are null pointers... */
-	if( s1 == NULL && s2 == NULL )
-		/* ...so both are equal. */
-		return 0;
-	/* s1 is a null pointer...*/
-	if( s1 == NULL )
-		/* ...so it is smaller than s2. */
-		return -1;
-	/* s2 is a null pointer...*/
-	if( s2 == NULL )
-		/* ...so s1 is bigger than s2. */
-		return +1;
-#else
 	if( s1 == NULL || !S_Validate( s1 ) || s2 == NULL || !S_Validate( s2 ))
 		return 0;
-#endif
+
+	if(( s1->Type >= 8 || s2->Type >= 8 ) && ( LockStatus = S_StrLock2( s1, s2 )) < 0 )
+		return 0;
 
 	s1Len		= S_StrLen( s1 );
 	s2Len		= S_StrLen( s2 );
 
-	/* Both 's2' and 's1' are either NULL pointers or empty strings... */
+	/* Both 's2' and 's1' are empty strings... */
 	if( s1Len == 0 && s2Len == 0 )
-		/* ...so they are equal. */
-		return 0;
-	if( s1Len == 0 )
-		return -1;
-	if( s2Len == 0 )
-		return +1;
+		Result	= 0;
+	else if( s1Len == 0 )
+		Result	= -1;
+	else if( s2Len == 0 )
+		Result	= +1;
+	else
+		{
+		if( s1start < -s1Len || s1start >= s1Len )
+			s1start		= s1Len;
+		else if( s1start < 0 )
+			s1start    += s1Len;
 
-	if( s1start < -s1Len || s1start >= s1Len )
-		s1start		= s1Len;
-	else if( s1start < 0 )
-		s1start    += s1Len;
+		if( s2start < -s2Len || s2start >= s2Len )
+			s2start		= s2Len;
+		else if( s2start < 0 )
+			s2start    += s2Len;
 
-	if( s2start < -s2Len || s2start >= s2Len )
-		s2start		= s2Len;
-	else if( s2start < 0 )
-		s2start    += s2Len;
+		Len			= ssmin( s2Len - s2start, s1Len - s1start ) + 1;
 
-	Len			= ssmin( s2Len - s2start, s1Len - s1start ) + 1;
+		s2Ptr		= S_ConstCStr( s2, s2start );
+		s1Ptr		= S_ConstCStr( s1, s1start );
 
-	s2Ptr		= S_ConstCStr( s2, s2start );
-	s1Ptr		= S_ConstCStr( s1, s1start );
+		for( Index = 0; Index < Len; Index++ )
+			if( s1Ptr[Index] != s2Ptr[Index] )
+				{
+				Result	= s1Ptr[Index] - s2Ptr[Index] < 0 ? -( Index + 1 ) : ( Index + 1 );
+				break;
+				}
+		}
 
-	for( Index = 0; Index < Len; Index++ )
-		if( s1Ptr[Index] != s2Ptr[Index] )
-			return s1Ptr[Index] - s2Ptr[Index] < 0 ? -( Index + 1 ) : ( Index + 1 );
+	if( LockStatus > 0 )
+		S_StrUnlock2( s1, s2, LockStatus );
 
-	return 0;
+	return Result;
 	}
 /*============================================================================*/
 int s_strcmp_c( const s_string_t *s1, ssize_t s1start, const char *s2 )
@@ -2117,51 +2759,48 @@ int s_strcmp_c( const s_string_t *s1, ssize_t s1start, const char *s2 )
 	ssize_t		Index;
 	ssize_t		Len;
 	ssize_t		s1Len, s2Len;
+	int			Result	= 0, LockStatus	= 0;
 
-#if 0
-	/* Both s1 and s2 are null pointers... */
-	if( s1 == NULL && s2 == NULL )
-		/* ...so both are equal. */
-		return 0;
-	/* s1 is a null pointer...*/
-	if( s1 == NULL )
-		/* ...so it is smaller than s2. */
-		return -1;
-	/* s2 is a null pointer...*/
-	if( s2 == NULL )
-		/* ...so s1 is bigger than s2. */
-		return +1;
-#else
 	if( s1 == NULL || !S_Validate( s1 ) || s2 == NULL )
 		return 0;
-#endif
+
+	if( s1->Type >= 8 && ( LockStatus = S_StrLock( s1 )) < 0 )
+		return 0;
 
 	s1Len		= S_StrLen( s1 );
 	s2Len		= strlen( s2 );
 
-	/* Both 's2' and 's1' are either NULL pointers or empty strings... */
+	/* Both 's2' and 's1' are empty strings... */
 	if( s1Len == 0 && s2Len == 0 )
 		/* ...so they are equal. */
-		return 0;
-	if( s1Len == 0 )
-		return -1;
-	if( s2Len == 0 )
-		return +1;
+		Result	= 0;
+	else if( s1Len == 0 )
+		Result	= -1;
+	else if( s2Len == 0 )
+		Result	= +1;
+	else
+		{
+		if( s1start < -s1Len || s1start >= s1Len )
+			s1start	= s1Len;
+		else if( s1start < 0 )
+			s1start    += s1Len;
 
-	if( s1start < -s1Len || s1start >= s1Len )
-		s1start	= s1Len;
-	else if( s1start < 0 )
-		s1start    += s1Len;
+		Len			= ssmin( s2Len, s1Len - s1start ) + 1;
 
-	Len			= ssmin( s2Len, s1Len - s1start ) + 1;
+		s1Ptr		= S_ConstCStr( s1, s1start );
 
-	s1Ptr		= S_ConstCStr( s1, s1start );
+		for( Index = 0; Index < Len; Index++ )
+			if( s1Ptr[Index] != s2[Index] )
+				{
+				Result	= s1Ptr[Index] - s2[Index] < 0 ? -( Index + 1 ) : ( Index + 1 );
+				break;
+				}
+		}
 
-	for( Index = 0; Index < Len; Index++ )
-		if( s1Ptr[Index] != s2[Index] )
-			return s1Ptr[Index] - s2[Index] < 0 ? -( Index + 1 ) : ( Index + 1 );
+	if( LockStatus == 1 )
+		S_StrUnlock( s1 );
 
-	return 0;
+	return Result;
 	}
 /*============================================================================*/
 int c_strcmp_s( const char *s1, const s_string_t *s2, ssize_t s2start )
@@ -2170,51 +2809,48 @@ int c_strcmp_s( const char *s1, const s_string_t *s2, ssize_t s2start )
 	ssize_t		Index;
 	ssize_t		Len;
 	ssize_t		s1Len, s2Len;
+	int			Result	= 0, LockStatus	= 0;
 
-#if 0
-	/* Both s1 and s2 are null pointers... */
-	if( s1 == NULL && s2 == NULL )
-		/* ...so both are equal. */
-		return 0;
-	/* s1 is a null pointer...*/
-	if( s1 == NULL )
-		/* ...so it is smaller than s2. */
-		return -1;
-	/* s2 is a null pointer...*/
-	if( s2 == NULL )
-		/* ...so s1 is bigger than s2. */
-		return +1;
-#else
 	if( s1 == NULL || s2 == NULL || !S_Validate( s2 ))
 		return 0;
-#endif
+
+	if( s2->Type >= 8 && ( LockStatus = S_StrLock( s2 )) < 0 )
+		return 0;
 
 	s1Len		= strlen( s1 );
 	s2Len		= S_StrLen( s2 );
 
-	/* Both 's2' and 's1' are either NULL pointers or empty strings... */
+	/* Both 's2' and 's1' are empty strings... */
 	if( s1Len == 0 && s2Len == 0 )
 		/* ...so they are equal. */
-		return 0;
-	if( s1Len == 0 )
-		return -1;
-	if( s2Len == 0 )
-		return +1;
+		Result	= 0;
+	else if( s1Len == 0 )
+		Result	= -1;
+	else if( s2Len == 0 )
+		Result	= +1;
+	else
+		{
+		if( s2start < -s2Len || s2start >= s2Len )
+			s2start		= s2Len;
+		else if( s2start < 0 )
+			s2start    += s2Len;
 
-	if( s2start < -s2Len || s2start >= s2Len )
-		s2start		= s2Len;
-	else if( s2start < 0 )
-		s2start    += s2Len;
+		Len			= ssmin( s2Len - s2start, s1Len ) + 1;
 
-	Len			= ssmin( s2Len - s2start, s1Len ) + 1;
+		s2Ptr		= S_ConstCStr( s2, s2start );
 
-	s2Ptr		= S_ConstCStr( s2, s2start );
+		for( Index = 0; Index < Len; Index++ )
+			if( s1[Index] != s2Ptr[Index] )
+				{
+				Result	= s1[Index] - s2Ptr[Index] < 0 ? -( Index + 1 ) : ( Index + 1 );
+				break;
+				}
+		}
 
-	for( Index = 0; Index < Len; Index++ )
-		if( s1[Index] != s2Ptr[Index] )
-			return s1[Index] - s2Ptr[Index] < 0 ? -( Index + 1 ) : ( Index + 1 );
+	if( LockStatus == 1 )
+		S_StrUnlock( s2 );
 
-	return 0;
+	return Result;
 	}
 /*============================================================================*/
 int s_stricmp( const s_string_t *s1, ssize_t s1start, const s_string_t *s2, ssize_t s2start )
@@ -2224,57 +2860,54 @@ int s_stricmp( const s_string_t *s1, ssize_t s1start, const s_string_t *s2, ssiz
 	ssize_t		Index;
 	ssize_t		Len;
 	ssize_t		s1Len, s2Len;
+	int			Result	= 0, LockStatus	= 0;
 
-#if 0
-	/* Both s1 and s2 are null pointers... */
-	if( s1 == NULL && s2 == NULL )
-		/* ...so both are equal. */
+	if( s1 == NULL || s2 == NULL || !S_Validate( s1 ) || !S_Validate( s2 ))
 		return 0;
-	/* s1 is a null pointer...*/
-	if( s1 == NULL )
-		/* ...so it is smaller than s2. */
-		return -1;
-	/* s2 is a null pointer...*/
-	if( s2 == NULL )
-		/* ...so s1 is bigger than s2. */
-		return +1;
-#else
-	if( s1 == NULL || !S_Validate( s1 ) || s2 == NULL || !S_Validate( s2 ))
+
+	if(( s1->Type >= 8 || s2->Type >= 8 ) && ( LockStatus = S_StrLock2( s1, s2 )) < 0 )
 		return 0;
-#endif
 
 	s1Len		= S_StrLen( s1 );
 	s2Len		= S_StrLen( s2 );
 
-	/* Both 's2' and 's1' are either NULL pointers or empty strings... */
+	/* Both 's2' and 's1' are empty strings... */
 	if( s1Len == 0 && s2Len == 0 )
 		/* ...so they are equal. */
-		return 0;
-	if( s1Len == 0 )
-		return -1;
-	if( s2Len == 0 )
-		return +1;
+		Result	= 0;
+	else if( s1Len == 0 )
+		Result	= -1;
+	else if( s2Len == 0 )
+		Result	= +1;
+	else
+		{
+		if( s1start < -s1Len || s1start >= s1Len )
+			s1start	= s1Len;
+		else if( s1start < 0 )
+			s1start   += s1Len;
 
-	if( s1start < -s1Len || s1start >= s1Len )
-		s1start	= s1Len;
-	else if( s1start < 0 )
-		s1start   += s1Len;
+		if( s2start < -s2Len || s2start >= s2Len )
+			s2start		= s2Len;
+		else if( s2start < 0 )
+			s2start   += s2Len;
 
-	if( s2start < -s2Len || s2start >= s2Len )
-		s2start		= s2Len;
-	else if( s2start < 0 )
-		s2start   += s2Len;
+		Len			= ssmin( s2Len - s2start, s1Len - s1start ) + 1;
 
-	Len			= ssmin( s2Len - s2start, s1Len - s1start ) + 1;
+		s2Ptr		= S_ConstCStr( s2, s2start );
+		s1Ptr		= S_ConstCStr( s1, s1start );
 
-	s2Ptr		= S_ConstCStr( s2, s2start );
-	s1Ptr		= S_ConstCStr( s1, s1start );
+		for( Index = 0; Index < Len; Index++ )
+			if( toupper( s1Ptr[Index] ) != toupper( s2Ptr[Index] ))
+				{
+				Result	= toupper( s1Ptr[Index] ) - toupper( s2Ptr[Index] ) < 0 ? -( Index + 1 ) : ( Index + 1 );
+				break;
+				}
+		}
 
-	for( Index = 0; Index < Len; Index++ )
-		if( toupper( s1Ptr[Index] ) != toupper( s2Ptr[Index] ))
-			return toupper( s1Ptr[Index] ) - toupper( s2Ptr[Index] ) < 0 ? -( Index + 1 ) : ( Index + 1 );
+	if( LockStatus > 0 )
+		S_StrUnlock2( s1, s2, LockStatus );
 
-	return 0;
+	return Result;
 	}
 /*============================================================================*/
 int s_stricmp_c( const s_string_t *s1, ssize_t s1start, const char *s2 )
@@ -2283,51 +2916,48 @@ int s_stricmp_c( const s_string_t *s1, ssize_t s1start, const char *s2 )
 	ssize_t		Index;
 	ssize_t		Len;
 	ssize_t		s1Len, s2Len;
+	int			Result	= 0, LockStatus	= 0;
 
-#if 0
-	/* Both s1 and s2 are null pointers... */
-	if( s1 == NULL && s2 == NULL )
-		/* ...so both are equal. */
-		return 0;
-	/* s1 is a null pointer...*/
-	if( s1 == NULL )
-		/* ...so it is smaller than s2. */
-		return -1;
-	/* s2 is a null pointer...*/
-	if( s2 == NULL )
-		/* ...so s1 is bigger than s2. */
-		return +1;
-#else
 	if( s1 == NULL || !S_Validate( s1 ) || s2 == NULL )
 		return 0;
-#endif
+
+	if( s1->Type >= 8 && ( LockStatus = S_StrLock( s1 )) < 0 )
+		return 0;
 
 	s1Len		= S_StrLen( s1 );
 	s2Len		= strlen( s2 );
 
-	/* Both 's2' and 's1' are either NULL pointers or empty strings... */
+	/* Both 's2' and 's1' are empty strings... */
 	if( s1Len == 0 && s2Len == 0 )
 		/* ...so they are equal. */
-		return 0;
-	if( s1Len == 0 )
-		return -1;
-	if( s2Len == 0 )
-		return +1;
+		Result	= 0;
+	else if( s1Len == 0 )
+		Result	= -1;
+	else if( s2Len == 0 )
+		Result	= +1;
+	else
+		{
+		if( s1start < -s1Len || s1start >= s1Len )
+			s1start		= s1Len;
+		else if( s1start < 0 )
+			s1start    += s1Len;
 
-	if( s1start < -s1Len || s1start >= s1Len )
-		s1start		= s1Len;
-	else if( s1start < 0 )
-		s1start    += s1Len;
+		Len			= ssmin( s2Len, s1Len - s1start ) + 1;
 
-	Len			= ssmin( s2Len, s1Len - s1start ) + 1;
+		s1Ptr		= S_ConstCStr( s1, s1start );
 
-	s1Ptr		= S_ConstCStr( s1, s1start );
+		for( Index = 0; Index < Len; Index++ )
+			if( toupper( s1Ptr[Index] ) != toupper( s2[Index] ))
+				{
+				Result	= toupper( s1Ptr[Index] ) - toupper( s2[Index] ) < 0 ? -( Index + 1 ) : ( Index + 1 );
+				break;
+				}
+		}
 
-	for( Index = 0; Index < Len; Index++ )
-		if( toupper( s1Ptr[Index] ) != toupper( s2[Index] ))
-			return toupper( s1Ptr[Index] ) - toupper( s2[Index] ) < 0 ? -( Index + 1 ) : ( Index + 1 );
+	if( LockStatus == 1 )
+		S_StrUnlock( s1 );
 
-	return 0;
+	return Result;
 	}
 /*============================================================================*/
 int c_stricmp_s( const char *s1, const s_string_t *s2, ssize_t s2start )
@@ -2336,51 +2966,48 @@ int c_stricmp_s( const char *s1, const s_string_t *s2, ssize_t s2start )
 	ssize_t		Index;
 	ssize_t		Len;
 	ssize_t		s1Len, s2Len;
+	int			Result	= 0, LockStatus	= 0;
 
-#if 0
-	/* Both s1 and s2 are null pointers... */
-	if( s1 == NULL && s2 == NULL )
-		/* ...so both are equal. */
-		return 0;
-	/* s1 is a null pointer...*/
-	if( s1 == NULL )
-		/* ...so it is smaller than s2. */
-		return -1;
-	/* s2 is a null pointer...*/
-	if( s2 == NULL )
-		/* ...so s1 is bigger than s2. */
-		return +1;
-#else
 	if( s1 == NULL || s2 == NULL || !S_Validate( s2 ))
 		return 0;
-#endif
+
+	if( s2->Type >= 8 && ( LockStatus = S_StrLock( s2 )) < 0 )
+		return 0;
 
 	s1Len		= strlen( s1 );
 	s2Len		= S_StrLen( s2 );
 
-	/* Both 's2' and 's1' are either NULL pointers or empty strings... */
+	/* Both 's2' and 's1' are empty strings... */
 	if( s1Len == 0 && s2Len == 0 )
 		/* ...so they are equal. */
-		return 0;
-	if( s1Len == 0 )
-		return -1;
-	if( s2Len == 0 )
-		return +1;
+		Result	= 0;
+	else if( s1Len == 0 )
+		Result	= -1;
+	else if( s2Len == 0 )
+		Result	= +1;
+	else
+		{
+		if( s2start < -s2Len || s2start >= s2Len )
+			s2start		= s2Len;
+		else if( s2start < 0 )
+			s2start    += s2Len;
 
-	if( s2start < -s2Len || s2start >= s2Len )
-		s2start		= s2Len;
-	else if( s2start < 0 )
-		s2start    += s2Len;
+		Len			= ssmin( s2Len - s2start, s1Len ) + 1;
 
-	Len			= ssmin( s2Len - s2start, s1Len ) + 1;
+		s2Ptr		= S_ConstCStr( s2, s2start );
 
-	s2Ptr		= S_ConstCStr( s2, s2start );
+		for( Index = 0; Index < Len; Index++ )
+			if( toupper( s1[Index] ) != toupper( s2Ptr[Index] ))
+				{
+				Result	= toupper( s1[Index] ) - toupper( s2Ptr[Index] ) < 0 ? -( Index + 1 ) : ( Index + 1 );
+				break;
+				}
+		}
 
-	for( Index = 0; Index < Len; Index++ )
-		if( toupper( s1[Index] ) != toupper( s2Ptr[Index] ))
-			return toupper( s1[Index] ) - toupper( s2Ptr[Index] ) < 0 ? -( Index + 1 ) : ( Index + 1 );
+	if( LockStatus == 1 )
+		S_StrUnlock( s2 );
 
-	return 0;
+	return Result;
 	}
 /*============================================================================*/
 int s_strncmp( const s_string_t *s1, ssize_t s1start, const s_string_t *s2, ssize_t s2start, ssize_t len )
@@ -2390,69 +3017,54 @@ int s_strncmp( const s_string_t *s1, ssize_t s1start, const s_string_t *s2, ssiz
 	ssize_t		Index;
 	ssize_t		Len;
 	ssize_t		s1Len, s2Len;
+	int			Result	= 0, LockStatus	= 0;
 
-	/* We are comparing zero bytes... */
-	if( len == 0 )
-		/* ...two empty strings will be always equal. */
+	if( len <= 0 || s1 == NULL || !S_Validate( s1 ) || s2 == NULL || !S_Validate( s2 ))
 		return 0;
 
-#if 0
-	/* Both s1 and s2 are null pointers... */
-	if( s1 == NULL && s2 == NULL )
-		/* ...so both are equal. */
+	if( s2->Type >= 8 && ( LockStatus = S_StrLock( s2 )) < 0 )
 		return 0;
-	/* s1 is a null pointer...*/
-	if( s1 == NULL )
-		/* ...so it is smaller than s2. */
-		return -1;
-	/* s2 is a null pointer...*/
-	if( s2 == NULL )
-		/* ...so s1 is bigger than s2. */
-		return +1;
-#else
-	if( s1 == NULL || !S_Validate( s1 ) || s2 == NULL || !S_Validate( s2 ))
-		return 0;
-#endif
 
 	s1Len		= S_StrLen( s1 );
 	s2Len		= S_StrLen( s2 );
 
-	/* Both 's2' and 's1' are either NULL pointers or empty strings... */
+	/* Both 's2' and 's1' are empty strings... */
 	if( s1Len == 0 && s2Len == 0 )
 		/* ...so they are equal. */
-		return 0;
-	if( s1Len == 0 )
-		return -1;
-	if( s2Len == 0 )
-		return +1;
+		Result	= 0;
+	else if( s1Len == 0 )
+		Result	= -1;
+	else if( s2Len == 0 )
+		Result	= +1;
+	else
+		{
+		if( s1start < -s1Len || s1start >= s1Len )
+			s1start		= s1Len;
+		else if( s1start < 0 )
+			s1start    += s1Len;
 
-	Len	= ssmin( s1Len, s2Len );
+		if( s2start < -s2Len || s2start >= s2Len )
+			s2start		= s2Len;
+		else if( s2start < 0 )
+			s2start    += s2Len;
 
-	if( len < -Len )
-		return 0;
-	if( len < 0 )
-		len	+= Len;
+		Len			= ssmin( len, ssmin( s2Len - s2start, s1Len - s1start ) + 1 );
 
-	if( s1start < -s1Len || s1start >= s1Len )
-		s1start		= s1Len;
-	else if( s1start < 0 )
-		s1start    += s1Len;
+		s2Ptr		= S_ConstCStr( s2, s2start );
+		s1Ptr		= S_ConstCStr( s1, s1start );
 
-	if( s2start < -s2Len || s2start >= s2Len )
-		s2start		= s2Len;
-	else if( s2start < 0 )
-		s2start    += s2Len;
+		for( Index = 0; Index < Len; Index++ )
+			if( s1Ptr[Index] != s2Ptr[Index] )
+				{
+				Result	= s1Ptr[Index] - s2Ptr[Index] < 0 ? -( Index + 1 ) : ( Index + 1 );
+				break;
+				}
+		}
 
-	Len			= ssmin( len, ssmin( s2Len - s2start, s1Len - s1start ) + 1 );
+	if( LockStatus > 0 )
+		S_StrUnlock2( s1, s2, LockStatus );
 
-	s2Ptr		= S_ConstCStr( s2, s2start );
-	s1Ptr		= S_ConstCStr( s1, s1start );
-
-	for( Index = 0; Index < Len; Index++ )
-		if( s1Ptr[Index] != s2Ptr[Index] )
-			return s1Ptr[Index] - s2Ptr[Index] < 0 ? -( Index + 1 ) : ( Index + 1 );
-
-	return 0;
+	return Result;
 	}
 /*============================================================================*/
 int s_strncmp_c( const s_string_t *s1, ssize_t s1start, const char *s2, ssize_t len )
@@ -2462,63 +3074,48 @@ int s_strncmp_c( const s_string_t *s1, ssize_t s1start, const char *s2, ssize_t 
 	ssize_t		Index;
 	ssize_t		Len;
 	ssize_t		s1Len, s2Len;
+	int			Result	= 0, LockStatus	= 0;
 
-	/* We are comparing zero bytes... */
-	if( len == 0 )
-		/* ...two empty strings will be always equal. */
+	if( len <= 0 || s1 == NULL || !S_Validate( s1 ) || s2 == NULL )
 		return 0;
 
-#if 0
-	/* Both s1 and s2 are null pointers... */
-	if( s1 == NULL && s2 == NULL )
-		/* ...so both are equal. */
+	if( s1->Type >= 8 && ( LockStatus = S_StrLock( s1 )) < 0 )
 		return 0;
-	/* s1 is a null pointer...*/
-	if( s1 == NULL )
-		/* ...so it is smaller than s2. */
-		return -1;
-	/* s2 is a null pointer...*/
-	if( s2 == NULL )
-		/* ...so s1 is bigger than s2. */
-		return +1;
-#else
-	if( s1 == NULL || !S_Validate( s1 ) || s2 == NULL )
-		return 0;
-#endif
 
 	s1Len		= S_StrLen( s1 );
 	s2Len		= strlen( s2 );
 
-	/* Both 's2' and 's1' are either NULL pointers or empty strings... */
+	/* Both 's2' and 's1' are empty strings... */
 	if( s1Len == 0 && s2Len == 0 )
 		/* ...so they are equal. */
-		return 0;
-	if( s1Len == 0 )
-		return -1;
-	if( s2Len == 0 )
-		return +1;
+		Result	= 0;
+	else if( s1Len == 0 )
+		Result	= -1;
+	else if( s2Len == 0 )
+		Result	= +1;
+	else
+		{
+		if( s1start < -s1Len || s1start >= s1Len )
+			s1start		= s1Len;
+		else if( s1start < 0 )
+			s1start   += s1Len;
 
-	Len	= ssmin( s1Len, s2Len );
+		Len			= ssmin( len, ssmin( s2Len, s1Len - s1start ) + 1 );
 
-	if( len < -Len )
-		return 0;
-	if( len < 0 )
-		len	+= Len;
+		s1Ptr		= S_ConstCStr( s1, s1start );
 
-	if( s1start < -s1Len || s1start >= s1Len )
-		s1start		= s1Len;
-	else if( s1start < 0 )
-		s1start   += s1Len;
+		for( Index = 0; Index < Len; Index++ )
+			if( s1Ptr[Index] != s2[Index] )
+				{
+				Result	= s1Ptr[Index] - s2[Index] < 0 ? -( Index + 1 ) : ( Index + 1 );
+				break;
+				}
+		}
 
-	Len			= ssmin( len, ssmin( s2Len, s1Len - s1start ) + 1 );
+	if( LockStatus == 1 )
+		S_StrUnlock( s1 );
 
-	s1Ptr		= S_ConstCStr( s1, s1start );
-
-	for( Index = 0; Index < Len; Index++ )
-		if( s1Ptr[Index] != s2[Index] )
-			return s1Ptr[Index] - s2[Index] < 0 ? -( Index + 1 ) : ( Index + 1 );
-
-	return 0;
+	return Result;
 	}
 /*============================================================================*/
 int c_strncmp_s( const char *s1, const s_string_t *s2, ssize_t s2start, ssize_t len )
@@ -2528,63 +3125,48 @@ int c_strncmp_s( const char *s1, const s_string_t *s2, ssize_t s2start, ssize_t 
 	ssize_t		Index;
 	ssize_t		Len;
 	ssize_t		s1Len, s2Len;
+	int			Result	= 0, LockStatus	= 0;
 
-	/* We are comparing zero bytes... */
-	if( len == 0 )
-		/* ...two empty strings will be always equal. */
+	if( len <= 0 || s1 == NULL || s2 == NULL || !S_Validate( s2 ))
 		return 0;
 
-#if 0
-	/* Both s1 and s2 are null pointers... */
-	if( s1 == NULL && s2 == NULL )
-		/* ...so both are equal. */
+	if( s2->Type >= 8 && ( LockStatus = S_StrLock( s2 )) < 0 )
 		return 0;
-	/* s1 is a null pointer...*/
-	if( s1 == NULL )
-		/* ...so it is smaller than s2. */
-		return -1;
-	/* s2 is a null pointer...*/
-	if( s2 == NULL )
-		/* ...so s1 is bigger than s2. */
-		return +1;
-#else
-	if( s1 == NULL || s2 == NULL || !S_Validate( s2 ))
-		return 0;
-#endif
 
 	s1Len		= strlen( s1 );
 	s2Len		= S_StrLen( s2 );
 
-	/* Both 's2' and 's1' are either NULL pointers or empty strings... */
+	/* Both 's2' and 's1' are empty strings... */
 	if( s1Len == 0 && s2Len == 0 )
 		/* ...so they are equal. */
-		return 0;
-	if( s1Len == 0 )
-		return -1;
-	if( s2Len == 0 )
-		return +1;
+		Result	= 0;
+	else if( s1Len == 0 )
+		Result	= -1;
+	else if( s2Len == 0 )
+		Result	= +1;
+	else
+		{
+		if( s2start < -s2Len || s2start >= s2Len )
+			s2start		= s2Len;
+		else if( s2start < 0 )
+			s2start    += s2Len;
 
-	Len	= ssmin( s1Len, s2Len );
+		Len			= ssmin( len, ssmin( s2Len - s2start, s1Len ) + 1 );
 
-	if( len < -Len )
-		return 0;
-	if( len < 0 )
-		len	+= Len;
+		s2Ptr		= S_ConstCStr( s2, s2start );
 
-	if( s2start < -s2Len || s2start >= s2Len )
-		s2start		= s2Len;
-	else if( s2start < 0 )
-		s2start    += s2Len;
+		for( Index = 0; Index < Len; Index++ )
+			if( s1[Index] != s2Ptr[Index] )
+				{
+				Result	= s1[Index] - s2Ptr[Index] < 0 ? -( Index + 1 ) : ( Index + 1 );
+				break;
+				}
+		}
 
-	Len			= ssmin( len, ssmin( s2Len - s2start, s1Len ) + 1 );
+	if( LockStatus == 1 )
+		S_StrUnlock( s2 );
 
-	s2Ptr		= S_ConstCStr( s2, s2start );
-
-	for( Index = 0; Index < Len; Index++ )
-		if( s1[Index] != s2Ptr[Index] )
-			return s1[Index] - s2Ptr[Index] < 0 ? -( Index + 1 ) : ( Index + 1 );
-
-	return 0;
+	return Result;
 	}
 /*============================================================================*/
 int s_strnicmp( const s_string_t *s1, ssize_t s1start, const s_string_t *s2, ssize_t s2start, ssize_t len )
@@ -2594,69 +3176,54 @@ int s_strnicmp( const s_string_t *s1, ssize_t s1start, const s_string_t *s2, ssi
 	ssize_t		Index;
 	ssize_t		Len;
 	ssize_t		s1Len, s2Len;
+	int			Result	= 0, LockStatus	= 0;
 
-	/* We are comparing zero bytes... */
-	if( len == 0 )
-		/* ...two empty strings will be always equal. */
+	if( len <= 0 || s1 == NULL || !S_Validate( s1 ) || s2 == NULL || !S_Validate( s2 ))
 		return 0;
 
-#if 0
-	/* Both s1 and s2 are null pointers... */
-	if( s1 == NULL && s2 == NULL )
-		/* ...so both are equal. */
+	if( s2->Type >= 8 && ( LockStatus = S_StrLock( s2 )) < 0 )
 		return 0;
-	/* s1 is a null pointer...*/
-	if( s1 == NULL )
-		/* ...so it is smaller than s2. */
-		return -1;
-	/* s2 is a null pointer...*/
-	if( s2 == NULL )
-		/* ...so s1 is bigger than s2. */
-		return +1;
-#else
-	if( s1 == NULL || !S_Validate( s1 ) || s2 == NULL || !S_Validate( s2 ))
-		return 0;
-#endif
 
 	s1Len		= S_StrLen( s1 );
 	s2Len		= S_StrLen( s2 );
 
-	/* Both 's2' and 's1' are either NULL pointers or empty strings... */
+	/* Both 's2' and 's1' are empty strings... */
 	if( s1Len == 0 && s2Len == 0 )
 		/* ...so they are equal. */
-		return 0;
-	if( s1Len == 0 )
-		return -1;
-	if( s2Len == 0 )
-		return +1;
+		Result	= 0;
+	else if( s1Len == 0 )
+		Result	= -1;
+	else if( s2Len == 0 )
+		Result	= +1;
+	else
+		{
+		if( s1start < -s1Len || s1start >= s1Len )
+			s1start		= s1Len;
+		else if( s1start < 0 )
+			s1start   += s1Len;
 
-	Len	= ssmin( s1Len, s2Len );
+		if( s2start < -s2Len || s2start >= s2Len )
+			s2start		= s2Len;
+		else if( s2start < 0 )
+			s2start    += s2Len;
 
-	if( len < -Len )
-		return 0;
-	if( len < 0 )
-		len	+= Len;
+		Len			= ssmin( len, ssmin( s2Len - s2start, s1Len - s1start ) + 1 );
 
-	if( s1start < -s1Len || s1start >= s1Len )
-		s1start		= s1Len;
-	else if( s1start < 0 )
-		s1start   += s1Len;
+		s2Ptr		= S_ConstCStr( s2, s2start );
+		s1Ptr		= S_ConstCStr( s1, s1start );
 
-	if( s2start < -s2Len || s2start >= s2Len )
-		s2start		= s2Len;
-	else if( s2start < 0 )
-		s2start    += s2Len;
+		for( Index = 0; Index < Len; Index++ )
+			if( toupper( s1Ptr[Index] ) != toupper( s2Ptr[Index] ))
+				{
+				Result	= toupper( s1Ptr[Index] ) - toupper( s2Ptr[Index] ) < 0 ? -( Index + 1 ) : ( Index + 1 );
+				break;
+				}
+		}
 
-	Len			= ssmin( len, ssmin( s2Len - s2start, s1Len - s1start ) + 1 );
+	if( LockStatus > 0 )
+		S_StrUnlock2( s1, s2, LockStatus );
 
-	s2Ptr		= S_ConstCStr( s2, s2start );
-	s1Ptr		= S_ConstCStr( s1, s1start );
-
-	for( Index = 0; Index < Len; Index++ )
-		if( toupper( s1Ptr[Index] ) != toupper( s2Ptr[Index] ))
-			return toupper( s1Ptr[Index] ) - toupper( s2Ptr[Index] ) < 0 ? -( Index + 1 ) : ( Index + 1 );
-
-	return 0;
+	return Result;
 	}
 /*============================================================================*/
 int s_strnicmp_c( const s_string_t *s1, ssize_t s1start, const char *s2, ssize_t len )
@@ -2666,63 +3233,48 @@ int s_strnicmp_c( const s_string_t *s1, ssize_t s1start, const char *s2, ssize_t
 	ssize_t		Index;
 	ssize_t		Len;
 	ssize_t		s1Len, s2Len;
+	int			Result	= 0, LockStatus	= 0;
 
-	/* We are comparing zero bytes... */
-	if( len == 0 )
-		/* ...two empty strings will be always equal. */
+	if( len <= 0 || s1 == NULL || !S_Validate( s1 ) || s2 == NULL )
 		return 0;
 
-#if 0
-	/* Both s1 and s2 are null pointers... */
-	if( s1 == NULL && s2 == NULL )
-		/* ...so both are equal. */
+	if( s1->Type >= 8 && ( LockStatus = S_StrLock( s1 )) < 0 )
 		return 0;
-	/* s1 is a null pointer...*/
-	if( s1 == NULL )
-		/* ...so it is smaller than s2. */
-		return -1;
-	/* s2 is a null pointer...*/
-	if( s2 == NULL )
-		/* ...so s1 is bigger than s2. */
-		return +1;
-#else
-	if( s1 == NULL || !S_Validate( s1 ) || s2 == NULL )
-		return 0;
-#endif
 
 	s1Len		= S_StrLen( s1 );
 	s2Len		= strlen( s2 );
 
-	/* Both 's2' and 's1' are either NULL pointers or empty strings... */
+	/* Both 's2' and 's1' are empty strings... */
 	if( s1Len == 0 && s2Len == 0 )
 		/* ...so they are equal. */
-		return 0;
-	if( s1Len == 0 )
-		return -1;
-	if( s2Len == 0 )
-		return +1;
+		Result	= 0;
+	else if( s1Len == 0 )
+		Result	= -1;
+	else if( s2Len == 0 )
+		Result	= +1;
+	else
+		{
+		if( s1start < -s1Len || s1start >= s1Len )
+			s1start		= s1Len;
+		else if( s1start < 0 )
+			s1start   += s1Len;
 
-	Len	= ssmin( s1Len, s2Len );
+		Len			= ssmin( len, ssmin( s2Len, s1Len - s1start ) + 1 );
 
-	if( len < -Len )
-		return 0;
-	if( len < 0 )
-		len	+= Len;
+		s1Ptr		= S_ConstCStr( s1, s1start );
 
-	if( s1start < -s1Len || s1start >= s1Len )
-		s1start		= s1Len;
-	else if( s1start < 0 )
-		s1start   += s1Len;
+		for( Index = 0; Index < Len; Index++ )
+			if( toupper( s1Ptr[Index] ) != toupper( s2[Index] ))
+				{
+				Result	= toupper( s1Ptr[Index] ) - toupper( s2[Index] ) < 0 ? -( Index + 1 ) : ( Index + 1 );
+				break;
+				}
+		}
 
-	Len			= ssmin( len, ssmin( s2Len, s1Len - s1start ) + 1 );
+	if( LockStatus == 1 )
+		S_StrUnlock( s1 );
 
-	s1Ptr		= S_ConstCStr( s1, s1start );
-
-	for( Index = 0; Index < Len; Index++ )
-		if( toupper( s1Ptr[Index] ) != toupper( s2[Index] ))
-			return toupper( s1Ptr[Index] ) - toupper( s2[Index] ) < 0 ? -( Index + 1 ) : ( Index + 1 );
-
-	return 0;
+	return Result;
 	}
 /*============================================================================*/
 int c_strnicmp_s( const char *s1, const s_string_t *s2, ssize_t s2start, ssize_t len )
@@ -2732,63 +3284,48 @@ int c_strnicmp_s( const char *s1, const s_string_t *s2, ssize_t s2start, ssize_t
 	ssize_t		Index;
 	ssize_t		Len;
 	ssize_t		s1Len, s2Len;
+	int			Result	= 0, LockStatus	= 0;
 
-	/* We are comparing zero bytes... */
-	if( len == 0 )
-		/* ...two empty strings will be always equal. */
+	if( len <= 0 || s1 == NULL || s2 == NULL || !S_Validate( s2 ))
 		return 0;
 
-#if 0
-	/* Both s1 and s2 are null pointers... */
-	if( s1 == NULL && s2 == NULL )
-		/* ...so both are equal. */
+	if( s2->Type >= 8 && ( LockStatus = S_StrLock( s2 )) < 0 )
 		return 0;
-	/* s1 is a null pointer...*/
-	if( s1 == NULL )
-		/* ...so it is smaller than s2. */
-		return -1;
-	/* s2 is a null pointer...*/
-	if( s2 == NULL )
-		/* ...so s1 is bigger than s2. */
-		return +1;
-#else
-	if( s1 == NULL || s2 == NULL || !S_Validate( s2 ))
-		return 0;
-#endif
 
 	s1Len		= strlen( s1 );
 	s2Len		= S_StrLen( s2 );
 
-	/* Both 's2' and 's1' are either NULL pointers or empty strings... */
+	/* Both 's2' and 's1' are empty strings... */
 	if( s1Len == 0 && s2Len == 0 )
 		/* ...so they are equal. */
-		return 0;
-	if( s1Len == 0 )
-		return -1;
-	if( s2Len == 0 )
-		return +1;
+		Result	= 0;
+	else if( s1Len == 0 )
+		Result	= -1;
+	else if( s2Len == 0 )
+		Result	= +1;
+	else
+		{
+		if( s2start < -s2Len || s2start >= s2Len )
+			s2start		= s2Len;
+		else if( s2start < 0 )
+			s2start    += s2Len;
 
-	Len	= ssmin( s1Len, s2Len );
+		Len			= ssmin( len, ssmin( s2Len - s2start, s1Len ) + 1 );
 
-	if( len < -Len )
-		return 0;
-	if( len < 0 )
-		len	+= Len;
+		s2Ptr		= S_ConstCStr( s2, s2start );
 
-	if( s2start < -s2Len || s2start >= s2Len )
-		s2start		= s2Len;
-	else if( s2start < 0 )
-		s2start    += s2Len;
+		for( Index = 0; Index < Len; Index++ )
+			if( toupper( s1[Index] ) != toupper( s2Ptr[Index] ))
+				{
+				Result	= toupper( s1[Index] ) - toupper( s2Ptr[Index] ) < 0 ? -( Index + 1 ) : ( Index + 1 );
+				break;
+				}
+		}
 
-	Len			= ssmin( len, ssmin( s2Len - s2start, s1Len ) + 1 );
+	if( LockStatus == 1 )
+		S_StrUnlock( s2 );
 
-	s2Ptr		= S_ConstCStr( s2, s2start );
-
-	for( Index = 0; Index < Len; Index++ )
-		if( toupper( s1[Index] ) != toupper( s2Ptr[Index] ))
-			return toupper( s1[Index] ) - toupper( s2Ptr[Index] ) < 0 ? -( Index + 1 ) : ( Index + 1 );
-
-	return 0;
+	return Result;
 	}
 /*============================================================================*/
 ssize_t s_strchr( const s_string_t * restrict str, ssize_t start, int c )
@@ -2796,28 +3333,37 @@ ssize_t s_strchr( const s_string_t * restrict str, ssize_t start, int c )
 	ssize_t		StrLen;
 	const char	*Ptr;
 	ssize_t		Index;
+	int			Result	= -1, LockStatus	= 0;
 
 	/* str is a null pointer... */
 	if( str == NULL || !S_Validate( str ))
 		/* ...nothing can be found there, let's return a 'not found' result. */
 		return -1;
 
-	StrLen	= S_StrLen( str );
-
-	if( start < -StrLen || start >= StrLen )
+	if( str->Type >= 8 && ( LockStatus = S_StrLock( str )) < 0 )
 		return -1;
 
-	if( start < 0 )
-		start  += StrLen;
+	StrLen	= S_StrLen( str );
 
-	Ptr		= S_ConstCStr( str, 0 );
+	if( start >= -StrLen && start < StrLen )
+		{
+		if( start < 0 )
+			start  += StrLen;
 
-	/* Search for the character in the string. */
-	for( Index = start; Index < StrLen && Ptr[Index] != c; Index++ )
-		{}
+		Ptr		= S_ConstCStr( str, 0 );
 
-	/* If the character was found, return its index in the string, otherwise return a 'not found' result. */
-	return ( Index >= 0 && Index < StrLen ) ? Index : -1;
+		/* Search for the character in the string. */
+		for( Index = start; Index < StrLen && Ptr[Index] != c; Index++ )
+			{}
+
+		/* If the character was found, return its index in the string, otherwise return a 'not found' result. */
+		Result	= ( Index >= 0 && Index < StrLen ) ? Index : -1;
+		}
+
+	if( LockStatus == 1 )
+		S_StrUnlock( str );
+
+	return Result;
 	}
 /*=========================================================================*//**
 s_strrchr Tested OK!!!
@@ -2827,28 +3373,37 @@ ssize_t s_strrchr( const s_string_t * restrict str, ssize_t start, int c )
 	ssize_t		StrLen;
 	const char	*Ptr;
 	ssize_t		Index;
+	int			Result	= -1, LockStatus	= 0;
 
 	/* str is a null pointer... */
 	if( str == NULL || !S_Validate( str ))
 		/* ...nothing can be found there, let's return a 'not found' result. */
 		return -1;
 
-	StrLen	= S_StrLen( str );
-
-	if( start < -StrLen || start >= StrLen )
+	if( str->Type >= 8 && ( LockStatus = S_StrLock( str )) < 0 )
 		return -1;
 
-	if( start < 0 )
-		start  += StrLen;
+	StrLen	= S_StrLen( str );
 
-	Ptr		= S_ConstCStr( str, 0 );
+	if( start >= -StrLen && start < StrLen )
+		{
+		if( start < 0 )
+			start  += StrLen;
 
-	/* Search for the character in the string. */
-	for( Index = start; Index >= 0 && Ptr[Index] != c; Index-- )
-		{}
+		Ptr		= S_ConstCStr( str, 0 );
 
-	/* If the character was found, return its index in the string, otherwise return a 'not found' result. */
-	return ( Index >= 0 && Index < StrLen ) ? Index : -1;
+		/* Search for the character in the string. */
+		for( Index = start; Index >= 0 && Ptr[Index] != c; Index-- )
+			{}
+
+		/* If the character was found, return its index in the string, otherwise return a 'not found' result. */
+		Result	= ( Index >= 0 && Index < StrLen ) ? Index : -1;
+		}
+
+	if( LockStatus == 1 )
+		S_StrUnlock( str );
+
+	return Result;
 	}
 /*============================================================================*/
 ssize_t s_strichr( const s_string_t * restrict str, ssize_t start, int c )
@@ -2856,29 +3411,38 @@ ssize_t s_strichr( const s_string_t * restrict str, ssize_t start, int c )
 	ssize_t		StrLen;
 	const char	*Ptr;
 	ssize_t		Index;
+	int			Result	= -1, LockStatus	= 0;
 
 	/* str is a null pointer... */
 	if( str == NULL || !S_Validate( str ))
 		/* ...nothing can be found there, let's return a 'not found' result. */
 		return -1;
 
-	StrLen	= S_StrLen( str );
-
-	if( start < -StrLen || start >= StrLen )
+	if( str->Type >= 8 && ( LockStatus = S_StrLock( str )) < 0 )
 		return -1;
 
-	if( start < 0 )
-		start  += StrLen;
+	StrLen	= S_StrLen( str );
 
-	Ptr		= S_ConstCStr( str, 0 );
-	c		= toupper( c );
+	if( start >= -StrLen && start < StrLen )
+		{
+		if( start < 0 )
+			start  += StrLen;
 
-	/* Search for the character in the string. */
-	for( Index = start; Index < StrLen && toupper( Ptr[Index] ) != c; Index++ )
-		{}
+		Ptr		= S_ConstCStr( str, 0 );
+		c		= toupper( c );
 
-	/* If the character was found, return its index in the string, otherwise return a 'not found' result. */
-	return ( Index >= 0 && Index < StrLen ) ? Index : -1;
+		/* Search for the character in the string. */
+		for( Index = start; Index < StrLen && toupper( Ptr[Index] ) != c; Index++ )
+			{}
+
+		/* If the character was found, return its index in the string, otherwise return a 'not found' result. */
+		Result	= ( Index >= 0 && Index < StrLen ) ? Index : -1;
+		}
+
+	if( LockStatus == 1 )
+		S_StrUnlock( str );
+
+	return Result;
 	}
 /*============================================================================*/
 ssize_t s_strrichr( const s_string_t * restrict str, ssize_t start, int c )
@@ -2886,51 +3450,62 @@ ssize_t s_strrichr( const s_string_t * restrict str, ssize_t start, int c )
 	ssize_t		StrLen;
 	const char	*Ptr;
 	ssize_t		Index;
+	int			Result	= -1, LockStatus	= 0;
 
 	/* str is a null pointer... */
 	if( str == NULL || !S_Validate( str ))
 		/* ...nothing can be found there, let's return a 'not found' result. */
 		return -1;
 
-	StrLen	= S_StrLen( str );
-
-	if( start < -StrLen || start >= StrLen )
+	if( str->Type >= 8 && ( LockStatus = S_StrLock( str )) < 0 )
 		return -1;
 
-	if( start < 0 )
-		start  += StrLen;
+	StrLen	= S_StrLen( str );
 
-	Ptr		= S_ConstCStr( str, 0 );
-	c		= toupper( c );
+	if( start >= -StrLen && start < StrLen )
+		{
+		if( start < 0 )
+			start  += StrLen;
 
-	/* Search for the character in the string. */
-	for( Index = start; Index >= 0 && toupper( Ptr[Index] ) != c; Index-- )
-		{}
+		Ptr		= S_ConstCStr( str, 0 );
+		c		= toupper( c );
 
-	/* If the character was found, return its index in the string, otherwise return a 'not found' result. */
-	return ( Index >= 0 && Index < StrLen ) ? Index : -1;
+		/* Search for the character in the string. */
+		for( Index = start; Index >= 0 && toupper( Ptr[Index] ) != c; Index-- )
+			{}
+
+		/* If the character was found, return its index in the string, otherwise return a 'not found' result. */
+		Result	= ( Index >= 0 && Index < StrLen ) ? Index : -1;
+		}
+
+	if( LockStatus == 1 )
+		S_StrUnlock( str );
+
+	return Result;
 	}
 /*============================================================================*/
 ssize_t s_strstr( const s_string_t *s1, ssize_t s1start, const s_string_t *s2, ssize_t s2start )
 	{
 	ssize_t		s1Len, s2Len;
-	ssize_t		Index;
 	const char	*s1Ptr, *s2Ptr;
+	int			Result	= -1, LockStatus	= 0;
 
 	/* At least one of the strings is a NULL pointer... */
 	if( s1 == NULL || !S_Validate( s1 ) || s2 == NULL || !S_Validate( s2 ))
 		/* ...no search is possible. */
 		return -1;
 
-	/* 'src' is an empty string... */
-	if(( s2Len = S_StrLen( s2 )) == 0 )
-		/* ...it will never be found inside 'str'. */
+	if(( s1->Type >= 8 || s2->Type >= 8 ) && ( LockStatus = S_StrLock2( s1, s2 )) < 0 )
 		return -1;
 
-	/* 's2start' points outside of the string 'source'... */
-	if( s2start < -s2Len || s2start > s2Len )
-		/* ...nothing to be searched. */
+	/* 'src' is an empty string... */
+	if(( s2Len = S_StrLen( s2 )) == 0 || s2start < -s2Len || s2start > s2Len )
+		{
+		if( LockStatus > 0 )
+			S_StrUnlock2( s1, s2, LockStatus );
+		/* ...it will never be found inside 'str'. */
 		return -1;
+		}
 
 	/* 's2start' is negative... */
 	if( s2start < 0 )
@@ -2940,15 +3515,14 @@ ssize_t s_strstr( const s_string_t *s1, ssize_t s1start, const s_string_t *s2, s
 	/* Calculate the effective length of the string to be searched. */
 	s2Len -= s2start;
 
-	/* 'str' is an empty string... */
-	if(( s1Len = S_StrLen( s1 )) == 0 )
+	/* 'str' is an empty string or 's1start' points outside of the string 'str'... */
+	if(( s1Len = S_StrLen( s1 )) == 0 || s1start < -s1Len || s1start > s1Len )
+		{
+		if( LockStatus > 0 )
+			S_StrUnlock2( s1, s2, LockStatus );
 		/* ...nothing can be found inside it. */
 		return -1;
-
-	/* 's1start' points outside of the string 'str'... */
-	if( s1start < -s1Len || s1start > s1Len )
-		/* ...there's nothing to search in. */
-		return -1;
+		}
 
 	/* 's1start' is negative... */
 	if( s1start < 0 )
@@ -2959,23 +3533,31 @@ ssize_t s_strstr( const s_string_t *s1, ssize_t s1start, const s_string_t *s2, s
 	s1Len -= s1start;
 
 	/* The string to be searched is longer than the string to search in... */
-	if( s2Len > s1Len )
-		/* ...it will never be found. */
-		return -1;
-
-	s1Ptr	= S_ConstCStr( s1, s1start );
-	s2Ptr	= S_ConstCStr( s2, s2start );
-
-	for( Index = 0; Index <= s1Len - s2Len ; Index++ )
+	if( s2Len <= s1Len )
 		{
-		size_t	j;
-		for( j = 0; j < s2Len && s1Ptr[Index+j] == s2Ptr[j] ; j++ )
-			{}
-		if( j == s2Len )
-			return Index + s1start;
+		ssize_t	Index;
+
+		s1Ptr	= S_ConstCStr( s1, s1start );
+		s2Ptr	= S_ConstCStr( s2, s2start );
+
+		for( Index = 0; Index <= s1Len - s2Len ; Index++ )
+			{
+			size_t	j;
+
+			for( j = 0; j < s2Len && s1Ptr[Index+j] == s2Ptr[j] ; j++ )
+				{}
+			if( j == s2Len )
+				{
+				Result	= Index + s1start;
+				break;
+				}
+			}
 		}
 
-	return -1;
+	if( LockStatus > 0 )
+		S_StrUnlock2( s1, s2, LockStatus );
+
+	return Result;
 	}
 /*============================================================================*/
 ssize_t s_strstr_c( const s_string_t *s1, ssize_t s1start, const char *s2 )
@@ -2983,25 +3565,23 @@ ssize_t s_strstr_c( const s_string_t *s1, ssize_t s1start, const char *s2 )
 	ssize_t		s1Len, s2Len;
 	ssize_t		Index;
 	const char	*s1Ptr;
+	int			Result	= -1, LockStatus	= 0;
 
 	/* At least one of the strings is a NULL pointer... */
 	if( s1 == NULL || !S_Validate( s1 ) || s2 == NULL )
 		/* ...no search is possible. */
 		return -1;
 
+	if( s1->Type >= 8 && ( LockStatus = S_StrLock( s1 )) < 0 )
+		return -1;
+
 	/* If 's2' is an empty string it will not be found inside 's1'... */
-	if(( s2Len = strlen( s2 )) == 0 )
+	if(( s2Len = strlen( s2 )) == 0 || ( s1Len = S_StrLen( s1 )) == 0 || s1start < -s1Len || s1start > s1Len )
+		{
+		if( LockStatus == 1 )
+			S_StrUnlock( s1 );
 		return -1;
-
-	/* 's1' is an empty string... */
-	if(( s1Len = S_StrLen( s1 )) == 0 )
-		/* ...nothing can be found inside it. */
-		return -1;
-
-	/* 's1start' points outside of the string 's1'... */
-	if( s1start < -s1Len || s1start > s1Len )
-		/* ...there's nothing to search in. */
-		return -1;
+		}
 
 	/* 's1start' is negative... */
 	if( s1start < 0 )
@@ -3012,23 +3592,28 @@ ssize_t s_strstr_c( const s_string_t *s1, ssize_t s1start, const char *s2 )
 	s1Len -= s1start;
 
 	/* The string to be searched is longer than the string to search in... */
-	if( s2Len > s1Len )
-		/* ...it will never be found. */
-		return -1;
-
-	s1Ptr	= S_ConstCStr( s1, s1start );
-
-
-	for( Index = 0; Index <= s1Len - s2Len ; Index++ )
+	if( s2Len <= s1Len )
 		{
-		size_t	j;
-		for( j = 0; j < s2Len && s1Ptr[Index+j] == s2[j] ; j++ )
-			{}
-		if( j == s2Len )
-			return Index + s1start;
+		s1Ptr	= S_ConstCStr( s1, s1start );
+
+
+		for( Index = 0; Index <= s1Len - s2Len ; Index++ )
+			{
+			size_t	j;
+			for( j = 0; j < s2Len && s1Ptr[Index+j] == s2[j] ; j++ )
+				{}
+			if( j == s2Len )
+				{
+				Result	= Index + s1start;
+				break;
+				}
+			}
 		}
 
-	return -1;
+	if( LockStatus == 1 )
+		S_StrUnlock( s1 );
+
+	return Result;
 	}
 /*============================================================================*/
 ssize_t c_strstr_s( const char *s1, const s_string_t *s2, ssize_t s2start )
@@ -3036,21 +3621,24 @@ ssize_t c_strstr_s( const char *s1, const s_string_t *s2, ssize_t s2start )
 	ssize_t		s1Len, s2Len;
 	ssize_t		Index;
 	const char	*s2Ptr;
+	int			Result	= -1, LockStatus	= 0;
 
 	/* At least one of the strings is a NULL pointer... */
 	if( s1 == NULL || s2 == NULL || !S_Validate( s2 ))
 		/* ...no search is possible. */
 		return -1;
 
-	/* 's2' is an empty string... */
-	if(( s2Len = S_StrLen( s2 )) == 0 )
-		/* ...it will never be found inside 's1'. */
+	if( s2->Type >= 8 && ( LockStatus = S_StrLock( s2 )) < 0 )
 		return -1;
 
-	/* 's2start' points outside of the string 'source'... */
-	if( s2start < -s2Len || s2start > s2Len )
-		/* ...nothing to be searched. */
+	/* 's2' is an empty string... */
+	if(( s1Len = strlen( s1 )) == 0 || ( s2Len = S_StrLen( s2 )) == 0 || s2start < -s2Len || s2start > s2Len )
+		/* ...it will never be found inside 's1'. */
+		{
+		if( LockStatus == 1 )
+			S_StrUnlock( s2 );
 		return -1;
+		}
 
 	/* 's2start' is negative... */
 	if( s2start < 0 )
@@ -3060,49 +3648,52 @@ ssize_t c_strstr_s( const char *s1, const s_string_t *s2, ssize_t s2start )
 	/* Calculate the effective length of the string to be searched. */
 	s2Len -= s2start;
 
-	if(( s1Len = strlen( s1 )) == 0 )
-		return -1;
-
 	/* The string to be searched is longer than the string to search in... */
-	if( s2Len > s1Len )
-		/* ...it will never be found. */
-		return -1;
-
-
-	s2Ptr	= S_ConstCStr( s2, s2start );
-
-	for( Index = 0; Index <= s1Len - s2Len ; Index++ )
+	if( s2Len <= s1Len )
 		{
-		size_t	j;
-		for( j = 0; j < s2Len && s1[Index+j] == s2Ptr[j] ; j++ )
-			{}
-		if( j == s2Len )
-			return Index;
+		s2Ptr	= S_ConstCStr( s2, s2start );
+
+		for( Index = 0; Index <= s1Len - s2Len ; Index++ )
+			{
+			size_t	j;
+			for( j = 0; j < s2Len && s1[Index+j] == s2Ptr[j] ; j++ )
+				{}
+			if( j == s2Len )
+				{
+				Result	= Index;
+				break;
+				}
+			}
 		}
 
-	return -1;
+	if( LockStatus == 1 )
+		S_StrUnlock( s2 );
+
+	return Result;
 	}
 /*============================================================================*/
 ssize_t s_stristr( const s_string_t *s1, ssize_t s1start, const s_string_t *s2, ssize_t s2start )
 	{
 	ssize_t		s1Len, s2Len;
-	ssize_t		Index;
 	const char	*s1Ptr, *s2Ptr;
+	int			Result	= -1, LockStatus	= 0;
 
 	/* At least one of the strings is a NULL pointer... */
 	if( s1 == NULL || !S_Validate( s1 ) || s2 == NULL || !S_Validate( s2 ))
 		/* ...no search is possible. */
 		return -1;
 
-	/* 's2' is an empty string... */
-	if(( s2Len = S_StrLen( s2 )) == 0 )
-		/* ...it will never be found inside 's1'. */
+	if(( s1->Type >= 8 || s2->Type >= 8 ) && ( LockStatus = S_StrLock2( s1, s2 )) < 0 )
 		return -1;
 
-	/* 's2start' points outside of the string 'source'... */
-	if( s2start < -s2Len || s2start > s2Len )
-		/* ...nothing to be searched. */
+	/* 's2' is an empty string... */
+	if(( s2Len = S_StrLen( s2 )) == 0 || s2start < -s2Len || s2start > s2Len )
+		/* ...it will never be found inside 's1'. */
+		{
+		if( LockStatus > 0 )
+			S_StrUnlock2( s1, s2, LockStatus );
 		return -1;
+		}
 
 	/* 's2start' is negative... */
 	if( s2start < 0 )
@@ -3112,15 +3703,14 @@ ssize_t s_stristr( const s_string_t *s1, ssize_t s1start, const s_string_t *s2, 
 	/* Calculate the effective length of the string to be searched. */
 	s2Len -= s2start;
 
-	/* 's1' is an empty string... */
-	if(( s1Len = S_StrLen( s1 )) == 0 )
+	/* 's1' is an empty string or 's1start' points outside of the string 's1'... */
+	if(( s1Len = S_StrLen( s1 )) == 0 || s1start < -s1Len || s1start > s1Len )
 		/* ...nothing can be found inside it. */
+		{
+		if( LockStatus > 0 )
+			S_StrUnlock2( s1, s2, LockStatus );
 		return -1;
-
-	/* 's1start' points outside of the string 's1'... */
-	if( s1start < -s1Len || s1start > s1Len )
-		/* ...there's nothing to search in. */
-		return -1;
+		}
 
 	/* 's1start' is negative... */
 	if( s1start < 0 )
@@ -3131,49 +3721,53 @@ ssize_t s_stristr( const s_string_t *s1, ssize_t s1start, const s_string_t *s2, 
 	s1Len -= s1start;
 
 	/* The string to be searched is longer than the string to search in... */
-	if( s2Len > s1Len )
-		/* ...it will never be found. */
-		return -1;
-
-	s1Ptr	= S_ConstCStr( s1, s1start );
-	s2Ptr	= S_ConstCStr( s2, s2start );
-
-	for( Index = 0; Index <= s1Len - s2Len ; Index++ )
+	if( s2Len <= s1Len )
 		{
-		size_t	j;
-		for( j = 0; j < s2Len && toupper( s1Ptr[Index+j] ) == toupper( s2Ptr[j] ); j++ )
-			{}
-		if( j == s2Len )
-			return Index + s1start;
+		ssize_t		Index;
+
+		s1Ptr	= S_ConstCStr( s1, s1start );
+		s2Ptr	= S_ConstCStr( s2, s2start );
+
+		for( Index = 0; Index <= s1Len - s2Len ; Index++ )
+			{
+			size_t	j;
+			for( j = 0; j < s2Len && toupper( s1Ptr[Index+j] ) == toupper( s2Ptr[j] ); j++ )
+				{}
+			if( j == s2Len )
+				{
+				Result	= Index + s1start;
+				break;
+				}
+			}
 		}
 
-	return -1;
+	if( LockStatus > 0 )
+		S_StrUnlock2( s1, s2, LockStatus );
+
+	return Result;
 	}
 /*============================================================================*/
 ssize_t s_stristr_c( const s_string_t *s1, ssize_t s1start, const char *s2 )
 	{
 	ssize_t		s1Len, s2Len;
-	ssize_t		Index;
 	const char	*s1Ptr;
+	int			Result	= -1, LockStatus	= 0;
 
 	/* At least one of the strings is a NULL pointer... */
 	if( s1 == NULL || !S_Validate( s1 ) || s2 == NULL )
 		/* ...no search is possible. */
 		return -1;
 
+	if( s1->Type >= 8 && ( LockStatus = S_StrLock( s1 )) < 0 )
+		return -1;
+
 	/* If 's2' is an empty string it will not be found inside 's1'... */
-	if(( s2Len = strlen( s2 )) == 0 )
+	if(( s2Len = strlen( s2 )) == 0 || ( s1Len = S_StrLen( s1 )) == 0 || s1start < -s1Len || s1start > s1Len )
+		{
+		if( LockStatus == 1 )
+			S_StrUnlock( s1 );
 		return -1;
-
-	/* 's1' is an empty string... */
-	if(( s1Len = S_StrLen( s1 )) == 0 )
-		/* ...nothing can be found inside it. */
-		return -1;
-
-	/* 's1start' points outside of the string 's1'... */
-	if( s1start < -s1Len || s1start > s1Len )
-		/* ...there's nothing to search in. */
-		return -1;
+		}
 
 	/* 's1start' is negative... */
 	if( s1start < 0 )
@@ -3184,45 +3778,53 @@ ssize_t s_stristr_c( const s_string_t *s1, ssize_t s1start, const char *s2 )
 	s1Len -= s1start;
 
 	/* The string to be searched is longer than the string to search in... */
-	if( s2Len > s1Len )
-		/* ...it will never be found. */
-		return -1;
-
-	s1Ptr	= S_ConstCStr( s1, s1start );
-
-
-	for( Index = 0; Index <= s1Len - s2Len ; Index++ )
+	if( s2Len <= s1Len )
 		{
-		size_t	j;
-		for( j = 0; j < s2Len && toupper( s1Ptr[Index+j] ) == toupper( s2[j] ); j++ )
-			{}
-		if( j == s2Len )
-			return Index + s1start;
+		ssize_t		Index;
+
+		s1Ptr	= S_ConstCStr( s1, s1start );
+
+		for( Index = 0; Index <= s1Len - s2Len ; Index++ )
+			{
+			size_t	j;
+			for( j = 0; j < s2Len && toupper( s1Ptr[Index+j] ) == toupper( s2[j] ); j++ )
+				{}
+			if( j == s2Len )
+				{
+				Result	= Index + s1start;
+				break;
+				}
+			}
 		}
 
-	return -1;
+	if( LockStatus == 1 )
+		S_StrUnlock( s1 );
+
+	return Result;
 	}
 /*============================================================================*/
 ssize_t c_stristr_s( const char *s1, const s_string_t *s2, ssize_t s2start )
 	{
 	ssize_t		s1Len, s2Len;
-	ssize_t		Index;
 	const char	*s2Ptr;
+	int			Result	= -1, LockStatus	= 0;
 
 	/* At least one of the strings is a NULL pointer... */
 	if( s1 == NULL || s2 == NULL || !S_Validate( s2 ))
 		/* ...no search is possible. */
 		return -1;
 
-	/* 's2' is an empty string... */
-	if(( s2Len = S_StrLen( s2 )) == 0 )
-		/* ...it will never be found inside 's1'. */
+	if( s2->Type >= 8 && ( LockStatus = S_StrLock( s2 )) < 0 )
 		return -1;
 
-	/* 's2start' points outside of the string 'source'... */
-	if( s2start < -s2Len || s2start > s2Len )
-		/* ...nothing to be searched. */
+	/* 's2' is an empty string or 's2start' points outside of the string 'source'... */
+	if(( s2Len = S_StrLen( s2 )) == 0 || s2start < -s2Len || s2start > s2Len )
+		/* ...it will never be found inside 's1'. */
+		{
+		if( LockStatus == 1 )
+			S_StrUnlock( s2 );
 		return -1;
+		}
 
 	/* 's2start' is negative... */
 	if( s2start < 0 )
@@ -3232,27 +3834,30 @@ ssize_t c_stristr_s( const char *s1, const s_string_t *s2, ssize_t s2start )
 	/* Calculate the effective length of the string to be searched. */
 	s2Len -= s2start;
 
-	if(( s1Len = strlen( s1 )) == 0 )
-		return -1;
-
 	/* The string to be searched is longer than the string to search in... */
-	if( s2Len > s1Len )
-		/* ...it will never be found. */
-		return -1;
-
-
-	s2Ptr	= S_ConstCStr( s2, s2start );
-
-	for( Index = 0; Index <= s1Len - s2Len ; Index++ )
+	if(( s1Len = strlen( s1 )) > 0 && s2Len <= s1Len )
 		{
-		size_t	j;
-		for( j = 0; j < s2Len && toupper( s1[Index+j] ) == toupper( s2Ptr[j] ); j++ )
-			{}
-		if( j == s2Len )
-			return Index;
+		ssize_t		Index;
+
+		s2Ptr	= S_ConstCStr( s2, s2start );
+
+		for( Index = 0; Index <= s1Len - s2Len ; Index++ )
+			{
+			size_t	j;
+			for( j = 0; j < s2Len && toupper( s1[Index+j] ) == toupper( s2Ptr[j] ); j++ )
+				{}
+			if( j == s2Len )
+				{
+				Result	= Index;
+				break;
+				}
+			}
 		}
 
-	return -1;
+	if( LockStatus == 1 )
+		S_StrUnlock( s2 );
+
+	return Result;
 	}
 /*============================================================================*/
 ssize_t s_strpbrk( const s_string_t * restrict str, ssize_t start, const s_string_t * restrict charset, ssize_t charsetstart )
@@ -3260,6 +3865,7 @@ ssize_t s_strpbrk( const s_string_t * restrict str, ssize_t start, const s_strin
 	ssize_t		StrLen, CharSetLen;
 	ssize_t		Index, j;
 	const char	*StrPtr, *CharSetPtr;
+	int			LockStatus	= 0;
 
 	if( str == NULL || !S_Validate( str ) || charset == NULL || !S_Validate( charset ))
 		return -1;
@@ -3268,33 +3874,37 @@ ssize_t s_strpbrk( const s_string_t * restrict str, ssize_t start, const s_strin
 	if( str == charset )
 		return -1;
 
+	if(( str->Type >= 8 || charset->Type >= 8 ) && ( LockStatus = S_StrLock2( str, charset )) < 0 )
+		return -1;
+
 	/* 'charset' is an empty string... */
-	if(( CharSetLen = S_StrLen( charset )) == 0 )
-		return -1;
+	if(( CharSetLen = S_StrLen( charset )) > 0 && charsetstart >= -CharSetLen && start < CharSetLen )
+		{
+		if( start < 0 )
+			charsetstart  += CharSetLen;
 
-	if( charsetstart < -CharSetLen || start >= CharSetLen )
-		return -1;
+		/* 'str' is an empty string... */
+		if(( StrLen = S_StrLen( str )) > 0 && start >= -StrLen && start < StrLen )
+			{
+			if( start < 0 )
+				start  += StrLen;
 
-	if( start < 0 )
-		charsetstart  += CharSetLen;
+			StrPtr		= S_ConstCStr( str, 0 );
+			CharSetPtr	= S_ConstCStr( charset, 0 );
 
-	/* 'str' is an empty string... */
-	if(( StrLen = S_StrLen( str )) == 0 )
-		return -1;
+			for( Index = start; Index < StrLen; Index++ )
+				for( j = charsetstart; j < CharSetLen; j++ )
+					if( StrPtr[Index] == CharSetPtr[j] )
+						{
+						if( LockStatus > 0 )
+							S_StrUnlock2( str, charset, LockStatus );
+						return Index;
+						}
+			}
+		}
 
-	if( start < -StrLen || start >= StrLen )
-		return -1;
-
-	if( start < 0 )
-		start  += StrLen;
-
-	StrPtr		= S_ConstCStr( str, 0 );
-	CharSetPtr	= S_ConstCStr( charset, 0 );
-
-	for( Index = start; Index < StrLen; Index++ )
-		for( j = charsetstart; j < CharSetLen; j++ )
-			if( StrPtr[Index] == CharSetPtr[j] )
-				return Index;
+	if( LockStatus > 0 )
+		S_StrUnlock2( str, charset, LockStatus );
 
 	return -1;
 	}
@@ -3302,32 +3912,37 @@ ssize_t s_strpbrk( const s_string_t * restrict str, ssize_t start, const s_strin
 ssize_t s_strpbrk_c( const s_string_t * restrict str, ssize_t start, const char * restrict charset )
 	{
 	ssize_t		StrLen, CharSetLen;
-	ssize_t		Index, j;
 	const char	*StrPtr;
+	int			LockStatus	= 0;
 
 	if( str == NULL || !S_Validate( str ) || charset == NULL )
 		return -1;
 
-	/* 'charset' is an empty string... */
-	if(( CharSetLen = strlen( charset )) == 0 )
+	if( str->Type >= 8 && ( LockStatus = S_StrLock( str )) < 0 )
 		return -1;
 
-	/* 'str' is an empty string... */
-	if(( StrLen = S_StrLen( str )) == 0 )
-		return -1;
+	/* 'charset' is an empty string or 'str' is an empty string... */
+	if(( CharSetLen = strlen( charset )) > 0 && ( StrLen = S_StrLen( str )) > 0 && start >= -StrLen && start < StrLen )
+		{
+		ssize_t	Index, j;
 
-	if( start < -StrLen || start >= StrLen )
-		return -1;
+		if( start < 0 )
+			start  += StrLen;
 
-	if( start < 0 )
-		start  += StrLen;
+		StrPtr		= S_ConstCStr( str, 0 );
 
-	StrPtr		= S_ConstCStr( str, 0 );
+		for( Index = start; Index < StrLen; Index++ )
+			for( j = 0; j < CharSetLen; j++ )
+				if( StrPtr[Index] == charset[j] )
+					{
+					if( LockStatus == 1 )
+						S_StrUnlock( str );
+					return Index;
+					}
+		}
 
-	for( Index = start; Index < StrLen; Index++ )
-		for( j = 0; j < CharSetLen; j++ )
-			if( StrPtr[Index] == charset[j] )
-				return Index;
+	if( LockStatus == 1 )
+		S_StrUnlock( str );
 
 	return -1;
 	}
@@ -3337,8 +3952,12 @@ ssize_t s_strcpbrk( const s_string_t * restrict str, ssize_t start, const s_stri
 	ssize_t		StrLen, CharSetLen;
 	ssize_t		Index, j;
 	const char	*StrPtr, *CharSetPtr;
+	int			Result	= -1, LockStatus	= 0;
 
 	if( str == NULL || !S_Validate( str ) || charset == NULL || !S_Validate( charset ))
+		return -1;
+
+	if(( str->Type >= 8 || charset->Type >= 8 ) && ( LockStatus = S_StrLock2( str, charset )) < 0 )
 		return -1;
 
 	/* 'restrict' is not enough, damn compiler just emits a warning... */
@@ -3346,37 +3965,37 @@ ssize_t s_strcpbrk( const s_string_t * restrict str, ssize_t start, const s_stri
 		return -1;
 
 	/* 'charset' is an empty string... */
-	if(( CharSetLen = S_StrLen( charset )) == 0 )
-		return -1;
-
-	if( charsetstart < -CharSetLen || start >= CharSetLen )
-		return -1;
-
-	if( start < 0 )
-		charsetstart  += CharSetLen;
-
-	/* 'str' is an empty string... */
-	if(( StrLen = S_StrLen( str )) == 0 )
-		return -1;
-
-	if( start < -StrLen || start >= StrLen )
-		return -1;
-
-	if( start < 0 )
-		start  += StrLen;
-
-	StrPtr		= S_ConstCStr( str, 0 );
-	CharSetPtr	= S_ConstCStr( charset, 0 );
-
-	for( Index = start; Index < StrLen; Index++ )
+	if(( CharSetLen = S_StrLen( charset )) > 0 && charsetstart >= -CharSetLen && charsetstart < CharSetLen )
 		{
-		for( j = charsetstart; j < CharSetLen && StrPtr[Index] != CharSetPtr[j]; j++ )
-			{}
-		if( j >= CharSetLen )
-			return Index;
+		if( start < 0 )
+			charsetstart  += CharSetLen;
+
+		/* 'str' is an empty string... */
+		if(( StrLen = S_StrLen( str )) > 0 && start >= -StrLen && start < StrLen )
+			{
+			if( start < 0 )
+				start  += StrLen;
+
+			StrPtr		= S_ConstCStr( str, 0 );
+			CharSetPtr	= S_ConstCStr( charset, 0 );
+
+			for( Index = start; Index < StrLen; Index++ )
+				{
+				for( j = charsetstart; j < CharSetLen && StrPtr[Index] != CharSetPtr[j]; j++ )
+					{}
+				if( j >= CharSetLen )
+					{
+					Result	= Index;
+					break;
+					}
+				}
+			}
 		}
 
-	return -1;
+	if( LockStatus > 0 )
+		S_StrUnlock2( str, charset, LockStatus );
+
+	return Result;
 	}
 /*============================================================================*/
 ssize_t s_strcpbrk_c( const s_string_t * restrict str, ssize_t start, const char * restrict charset )
@@ -3384,65 +4003,70 @@ ssize_t s_strcpbrk_c( const s_string_t * restrict str, ssize_t start, const char
 	ssize_t		StrLen, CharSetLen;
 	ssize_t		Index, j;
 	const char	*StrPtr;
+	int			Result	= -1, LockStatus	= 0;
 
 	if( str == NULL || !S_Validate( str ) || charset == NULL )
 		return -1;
 
+	if( str->Type >= 8 && ( LockStatus = S_StrLock( str )) < 0 )
+		return -1;
+
 	/* 'charset' is an empty string... */
-	if(( CharSetLen = strlen( charset )) == 0 )
-		return -1;
-
-	/* 'str' is an empty string... */
-	if(( StrLen = S_StrLen( str )) == 0 )
-		return -1;
-
-	if( start < -StrLen || start >= StrLen )
-		return -1;
-
-	if( start < 0 )
-		start  += StrLen;
-
-	StrPtr		= S_ConstCStr( str, 0 );
-
-	for( Index = start; Index < StrLen; Index++ )
+	if(( CharSetLen = strlen( charset )) > 0 && ( StrLen = S_StrLen( str )) > 0 && start >= -StrLen && start < StrLen )
 		{
-		for( j = 0; j < CharSetLen && StrPtr[Index] != charset[j]; j++ )
-			{}
-		if( j >= CharSetLen )
-			return Index;
+		if( start < 0 )
+			start  += StrLen;
+
+		StrPtr		= S_ConstCStr( str, 0 );
+
+		for( Index = start; Index < StrLen; Index++ )
+			{
+			for( j = 0; j < CharSetLen && StrPtr[Index] != charset[j]; j++ )
+				{}
+			if( j >= CharSetLen )
+				{
+				Result	= Index;
+				break;
+				}
+			}
 		}
 
-	return -1;
+	if( LockStatus == 1 )
+		S_StrUnlock( str );
+
+	return Result;
 	}
 /*============================================================================*/
 s_string_t *s_strdup( const s_string_t * restrict src, ssize_t srcstart )
 	{
 	ssize_t		SrcLen;
 	ssize_t		Size;
-	s_string_t	*Str;
+	s_string_t	*Str	= NULL;
+	int			LockStatus	= 0;
 
 	if( src == NULL || !S_Validate( src ))
 		return NULL;
 
+	if( src->Type >= 8 && ( LockStatus = S_StrLock( src )) < 0 )
+		return NULL;
+
 	SrcLen	= S_StrLen( src );
 
-	if( SrcLen == 0 )
-		return NULL;
+	if( SrcLen > 0 && srcstart >= -SrcLen && srcstart < SrcLen )
+		{
+		if( srcstart < 0 )
+			srcstart  += SrcLen;
 
-	if( srcstart < -SrcLen || srcstart >= SrcLen )
-		return NULL;
+		SrcLen -= srcstart;
 
-	if( srcstart < 0 )
-		srcstart  += SrcLen;
+		Size	= _s_calcsize( 3, SrcLen );
 
-	SrcLen -= srcstart;
+		if(( Str = malloc( Size )) != NULL )
+			_s_string_init( Str, 3, SrcLen, AREA_HEAP, s_constcstr( src, srcstart ), NULL );
+		}
 
-	Size	= _s_calcsize( 3, SrcLen );
-
-	if(( Str = malloc( Size )) == NULL )
-		return NULL;
-
-	_s_string_init( Str, 3, SrcLen, AREA_HEAP, s_constcstr( src, srcstart ), NULL );
+	if( LockStatus == 1 )
+		S_StrUnlock( src );
 
 	return Str;
 	}
@@ -3477,32 +4101,35 @@ s_string_t *s_strldup( const s_string_t * restrict src, ssize_t srcstart, ssize_
 	{
 	ssize_t		SrcLen;
 	ssize_t		Size;
-	s_string_t	*Str;
+	s_string_t	*Str	= NULL;
+	int			LockStatus	= 0;
 
-	if( src == NULL || !S_Validate( src ) || len <= 0 )
+	if( len <= 0 || src == NULL || !S_Validate( src ) )
 		return NULL;
 
-	if(( SrcLen	= S_StrLen( src )) == 0 )
+	if( src->Type >= 8 && ( LockStatus = S_StrLock( src )) < 0 )
 		return NULL;
 
-	if( srcstart < -SrcLen || srcstart > SrcLen )
-		return NULL;
+	if(( SrcLen	= S_StrLen( src )) > 0 && srcstart >= -SrcLen && srcstart < SrcLen )
+		{
+		if( srcstart < 0 )
+			srcstart += SrcLen;
 
-	if( srcstart < 0 )
-		srcstart += SrcLen;
+		SrcLen -= srcstart;
 
-	SrcLen -= srcstart;
+		SrcLen	= ssmin( len, SrcLen );
 
-	SrcLen	= ssmin( len, SrcLen );
+		Size	= _s_calcsize( 3, SrcLen );
 
-	Size	= _s_calcsize( 3, SrcLen );
+		if(( Str = malloc( Size )) != NULL )
+			{
+			_s_string_init( Str, 3, SrcLen, AREA_HEAP, s_constcstr( src, srcstart ), NULL );
+			s_strcpy( Str, src, srcstart );
+			}
+		}
 
-	if(( Str = malloc( Size )) == NULL )
-		return NULL;
-
-	_s_string_init( Str, 3, SrcLen, AREA_HEAP, s_constcstr( src, srcstart ), NULL );
-
-	s_strcpy( Str, src, srcstart );
+	if( LockStatus == 1 )
+		S_StrUnlock( src );
 
 	return Str;
 	}
@@ -3511,22 +4138,20 @@ s_string_t *s_strldup_c( const char * restrict src, ssize_t len )
 	{
 	ssize_t		SrcLen;
 	ssize_t		Size;
-	s_string_t	*Str;
+	s_string_t	*Str	= NULL;
 
 	if( src == NULL || len <= 0 )
 		return NULL;
 
 	SrcLen	= ssmin( len, strlen( src ));
 
-	if( SrcLen == 0 )
-		return NULL;
+	if( SrcLen > 0 )
+		{
+		Size	= _s_calcsize( 3, SrcLen );
 
-	Size	= _s_calcsize( 3, SrcLen );
-
-	if(( Str = malloc( Size )) == NULL )
-		return NULL;
-
-	_s_string_init( Str, 3, SrcLen, AREA_HEAP, src, NULL );
+		if(( Str = malloc( Size )) != NULL )
+			_s_string_init( Str, 3, SrcLen, AREA_HEAP, src, NULL );
+		}
 
 	return Str;
 	}
@@ -3535,64 +4160,65 @@ s_string_t *s_strndup( const s_string_t * restrict src, ssize_t srcstart, ssize_
 	{
 	ssize_t		SrcLen, DstLen;
 	ssize_t		Size;
-	s_string_t	*Dst;
+	s_string_t	*Str	= NULL;
+	int			LockStatus	= 0;
 
-/*
-	if( src == NULL || src->MustBeZero != 0 )
+	if( src == NULL || !S_Validate( src ))
 		return NULL;
-*/
+
+	if( src->Type >= 8 && ( LockStatus = S_StrLock( src )) < 0 )
+		return NULL;
 
 	SrcLen	= S_StrLen( src );
 
-	if( srcstart < -SrcLen || srcstart > SrcLen )
-		return NULL;
+	if( srcstart >= -SrcLen )
+		{
+		if( len > LARGE_LIMIT )
+			len	= LARGE_LIMIT;
 
-	if( srcstart < 0 )
-		srcstart  += SrcLen;
+		if( srcstart > SrcLen )
+			srcstart	= SrcLen;
+		else if( srcstart < 0 )
+			srcstart   += SrcLen;
 
-	SrcLen -= srcstart;
+		SrcLen -= srcstart;
 
-	if( SrcLen == 0 && len <= 0 )
-		return NULL;
+		if( SrcLen > 0 || len > 0 )
+			{
+			DstLen	= ssmax( len, SrcLen );
 
-	DstLen	= ssmax( len, SrcLen );
+			Size	= _s_calcsize( 3, DstLen );
 
-	Size	= _s_calcsize( 3, DstLen );
+			if(( Str = malloc( Size )) != NULL )
+				_s_string_init( Str, 3, DstLen, AREA_HEAP, s_constcstr( src, srcstart ), NULL );
+			}
+		}
 
-	if(( Dst = malloc( Size )) == NULL )
-		return NULL;
+	if( LockStatus == 1 )
+		S_StrUnlock( src );
 
-	_s_string_init( Dst, 3, DstLen, AREA_HEAP, s_constcstr( src, srcstart ), NULL );
-
-	return Dst;
+	return Str;
 	}
 /*============================================================================*/
 s_string_t *s_strndup_c( const char * restrict src, ssize_t len )
 	{
 	ssize_t		SrcLen, DstLen;
 	ssize_t		Size;
-	s_string_t	*Dst;
+	s_string_t	*Str	= NULL;
 
-	if( src == NULL )
-		SrcLen	= 0;
-	else
-		SrcLen	= strlen( src );
+	SrcLen	= src == NULL ? 0 : strlen( src );
 
-	if( SrcLen == 0 && len <= 0 )
-		return NULL;
+	if( SrcLen > 0 || len > 0 )
+		{
+		len		= len <= LARGE_LIMIT ? len : LARGE_LIMIT;
+		DstLen	= ssmax( len, SrcLen );
+		Size	= _s_calcsize( 3, DstLen );
 
-	DstLen	= ssmax( len, SrcLen );
+		if(( Str = malloc( Size )) != NULL )
+			_s_string_init( Str, 3, DstLen, AREA_HEAP, src, NULL );
+		}
 
-	Size	= _s_calcsize( 3, DstLen );
-
-	Dst		= malloc( Size );
-
-	if( Dst == NULL )
-		return NULL;
-
-	_s_string_init( Dst, 3, DstLen, AREA_HEAP, src, NULL );
-
-	return Dst;
+	return Str;
 	}
 /*============================================================================*/
 s_string_t *s_newstring_d( ssize_t len )
@@ -3621,40 +4247,60 @@ s_string_t *s_newstring_d( ssize_t len )
 /*============================================================================*/
 int s_deletestring( s_string_t *str )
 	{
-	header2_t	*Ptr;
+	int			Result	= -1, LockStatus	= 0;
 
-	if( str == NULL || !S_Validate( str ))
+	if( str == NULL || !S_ValidateForWrite( str ))
 		return -1;
 
-	if( str->Type == 4 && ( Ptr = str->Type4.Payload ) != NULL && Ptr->Area == AREA_HEAP )
+	if( str->Type >= 8 && ( LockStatus = S_StrLock( str )) < 0 )
+		return -1;
+
+	if( str->Type == 8 )
 		{
-		if( Ptr->Type < 5 || Ptr->Type > 7 )
-			free( Ptr );
-		else
+		header8_t	*Ptr;
+
+		if(( Ptr = str->Type8.Payload ) != NULL && Ptr->Area == AREA_HEAP )
 			{
-			if( Ptr->RefCount > 1 )
-				Ptr->RefCount--;
+			Ptr->DummyHeader	= 0;
+			free( Ptr );
+			}
+		}
+	else if( str->Type == 4 )
+		{
+		header4_t	*Ptr;
+
+		if(( Ptr = str->Type4.Payload ) != NULL && Ptr->Area == AREA_HEAP )
+			{
+			if( Ptr->Type < 5 || Ptr->Type > 7 )
+				free( Ptr );
 			else
 				{
-				/* Clean the information necessary to validade the object. */
-				Ptr->DummyHeader	= 0;
-				Ptr->RefCount		= 0;
-				free( Ptr );
+				if( Ptr->RefCount > 1 )
+					Ptr->RefCount--;
+				else
+					{
+					/* Clean the information necessary to validade the object. */
+					Ptr->DummyHeader	= 0;
+					Ptr->RefCount		= 0;
+					free( Ptr );
+					}
 				}
+			str->Type4.Payload	= NULL;
 			}
-		str->Type4.Payload	= NULL;
 		}
 
-	if( str->Area != AREA_HEAP )
-		return -1;
+	if( str->Area == AREA_HEAP )
+		{
+		/* Clean the information necessary to validade the object. */
+		str->DummyHeader	= 0;
 
-	/* Clean the information necessary to validade the object. */
-	str->DummyHeader	= 0;
+		/* Free the memory. */
+		free( str );
 
-	/* Free the memory. */
-	free( str );
+		Result	= 1;
+		}
 
-	return 1;
+	return Result;
 	}
 /*=========================================================================*//**
 s_strtok Tested OK!!!
@@ -6788,24 +7434,26 @@ ssize_t _s_calcsize( int flags, ssize_t len )
 		{
 		default:
 			return 0;
-		case 0:
+		case  0:
 			return sizeof( type0_t );
-		case 1:
+		case  1:
 			return sizeof( type1_t ) + len + 1;
-		case 2:
+		case  2:
 			return sizeof( type2_t ) + len + 1;
 #if			__SIZEOF_POINTER__ > 2
-		case 3:
+		case  3:
 			return sizeof( type3_t ) + len + 1;
 #endif	/*	__SIZEOF_POINTER__ > 2 */
-		case 4:
+		case  4:
 			return sizeof( type4_t );
-		case 5:
+		case  8:
+			return sizeof( type8_t );
+		case  5:
 			return sizeof( type5_t ) + len + 1;
-		case 6:
+		case  6:
 			return sizeof( type6_t ) + len + 1;
 #if			__SIZEOF_POINTER__ > 2
-		case 7:
+		case  7:
 			return sizeof( type7_t ) + len + 1;
 #endif	/*	__SIZEOF_POINTER__ > 2 */
 		}
@@ -6825,61 +7473,62 @@ void _s_string_init( s_string_t *str, int flags, ssize_t len, int area, const ch
 		{
 		default:
 			return;
-		case 0:
+		case  0:
 			str->Type0.Type			= Type;
 			str->Type0.Area			= area;
 			str->Type0.Magic		= MAGIC_NUMBER_T0;
 			str->Type0.Payload		= (uint8_t*)val;
 			return;
-		case 1:
+		case  1:
 			str->Type1.Type			= Type;
 			str->Type1.Area			= area;
-			str->Type1.Magic		= MAGIC_NUMBER_T1_T2;
+			str->Type1.Magic		= MAGIC_NUMBER_T1_T2_T5_T6;
 			str->Type1.MaxLength	= len;
 			str->Type1.Length		= ValLen;
 			str->Type1.Payload[0]	= '\0';
 			Ptr						= (char*)str->Type1.Payload;
 			break;
-		case 2:
+		case  2:
 			str->Type2.Type			= Type;
 			str->Type2.Area			= area;
-			str->Type2.Magic		= MAGIC_NUMBER_T1_T2;
+			str->Type2.Magic		= MAGIC_NUMBER_T1_T2_T5_T6;
 			str->Type2.MaxLength	= len;
 			str->Type2.Length		= ValLen;
 			str->Type2.Payload[0]	= '\0';
 			Ptr						= (char*)str->Type2.Payload;
 			break;
 #if			__SIZEOF_POINTER__ > 2
-		case 3:
+		case  3:
 			str->Type3.Type			= Type;
 			str->Type3.Area			= area;
-			str->Type3.Magic		= MAGIC_NUMBER_T3;
+			str->Type3.Magic		= MAGIC_NUMBER_T3_T7;
 			str->Type3.MaxLength	= len;
 			str->Type3.Length		= ValLen;
 			str->Type3.Payload[0]	= '\0';
 			Ptr						= (char*)str->Type3.Payload;
 			break;
 #endif	/*	__SIZEOF_POINTER__ > 2 */
-		case 4:
+		case  4:
 			str->Type4.Type			= Type;
 			str->Type4.Area			= area;
 			str->Type4.Magic		= MAGIC_NUMBER_T4;
 			str->Type4.Payload		= payload;
 			return;
-		case 5:
+#if 0
+		case  5:
 			str->Type5.Type			= Type;
 			str->Type5.Area			= area;
-			str->Type5.Magic		= MAGIC_NUMBER_T1_T2;
+			str->Type5.Magic		= MAGIC_NUMBER_T1_T2_T5_T6;
 			str->Type5.RefCount		= 0;
 			str->Type5.MaxLength	= len;
 			str->Type5.Length		= ValLen;
 			str->Type5.Payload[0]	= '\0';
 			Ptr						= (char*)str->Type5.Payload;
 			break;
-		case 6:
+		case  6:
 			str->Type6.Type			= Type;
 			str->Type6.Area			= area;
-			str->Type6.Magic		= MAGIC_NUMBER_T1_T2;
+			str->Type6.Magic		= MAGIC_NUMBER_T1_T2_T5_T6;
 			str->Type5.RefCount		= 0;
 			str->Type6.MaxLength	= len;
 			str->Type6.Length		= ValLen;
@@ -6887,10 +7536,10 @@ void _s_string_init( s_string_t *str, int flags, ssize_t len, int area, const ch
 			Ptr						= (char*)str->Type6.Payload;
 			break;
 #if			__SIZEOF_POINTER__ > 2
-		case 7:
+		case  7:
 			str->Type7.Type			= Type;
 			str->Type7.Area			= area;
-			str->Type7.Magic		= MAGIC_NUMBER_T3;
+			str->Type7.Magic		= MAGIC_NUMBER_T3_T7;
 			str->Type5.RefCount		= 0;
 			str->Type7.MaxLength	= len;
 			str->Type7.Length		= ValLen;
@@ -6898,6 +7547,7 @@ void _s_string_init( s_string_t *str, int flags, ssize_t len, int area, const ch
 			Ptr						= (char*)str->Type7.Payload;
 			break;
 #endif	/*	__SIZEOF_POINTER__ > 2 */
+#endif
 		}
 
 	if( val == NULL || ValLen == 0 )
@@ -6954,12 +7604,153 @@ section "s_string_init". If the section doesn't exist, this symbol will not be
 created, resulting in a linker error. */
 extern const void *__stop_s_string_init;
 /*============================================================================*/
+static void Type1Init( type1_t *Str, ssize_t Length, const char *Initial )
+	{
+	Str->Type		= 1;
+	Str->Area		= 1;
+	Str->Magic		= MAGIC_NUMBER_T1_T2_T5_T6;
+	Str->MaxLength	= Length;
+
+	if( Initial == NULL )
+		{
+		Str->Length	= 0;
+		Str->Payload[0]	= '\0';
+		}
+	else
+		{
+		Str->Length	= Length = ssmin( Length, strlen( Initial ));
+		memcpy( Str->Payload, Initial, Length );
+		Str->Payload[Length]	= '\0';
+		}
+	}
+/*============================================================================*/
+static void Type2Init( type2_t *Str, ssize_t Length, const char *Initial )
+	{
+	Str->Type		= 2;
+	Str->Area		= 1;
+	Str->Magic		= MAGIC_NUMBER_T1_T2_T5_T6;
+	Str->MaxLength	= Length;
+
+	if( Initial == NULL )
+		{
+		Str->Length	= 0;
+		Str->Payload[0]	= '\0';
+		}
+	else
+		{
+		Str->Length	= Length = ssmin( Length, strlen( Initial ));
+		memcpy( Str->Payload, Initial, Length );
+		Str->Payload[Length]	= '\0';
+		}
+	}
+/*============================================================================*/
+#if			__SIZEOF_POINTER__ > 2
+static void Type3Init( type3_t *Str, ssize_t Length, const char *Initial )
+	{
+	Str->Type		= 3;
+	Str->Area		= 1;
+	Str->Magic		= MAGIC_NUMBER_T3_T7;
+	Str->MaxLength	= Length;
+
+	if( Initial == NULL )
+		{
+		Str->Length	= 0;
+		Str->Payload[0]	= '\0';
+		}
+	else
+		{
+		Str->Length	= Length = ssmin( Length, strlen( Initial ));
+		memcpy( Str->Payload, Initial, Length );
+		Str->Payload[Length]	= '\0';
+		}
+	}
+#endif	/*	__SIZEOF_POINTER__ > 2 */
+/*============================================================================*/
+static void Type4Init( type4_t *Str, header4_t *Initial )
+	{
+	Str->Type		= 4;
+	Str->Area		= 1;
+	Str->Counting	= 0;
+	Str->Magic		= MAGIC_NUMBER_T4;
+	Str->Payload	= Initial;
+	}
+/*============================================================================*/
+static void Type8Init( type8_t *Str, header8_t *Initial )
+	{
+	Str->Type		= 8;
+	Str->Area		= 1;
+	Str->Magic		= MAGIC_NUMBER_T8;
+	Str->Mutex		= PTHREAD_ERRORCHECK_MUTEX_INITIALIZER;
+	Str->Payload	= Initial;
+	}
+/*============================================================================*/
+static void Type10Init( type10_t *Str, ssize_t Length, const char *Initial )
+	{
+	Str->Type		= 10;
+	Str->Area		= 1;
+	Str->Magic		= MAGIC_NUMBER_T10_T11;
+	Str->MaxLength	= Length;
+	Str->Mutex		= PTHREAD_ERRORCHECK_MUTEX_INITIALIZER;
+	if( Initial == NULL )
+		{
+		Str->Length		= Length = 0;
+		Str->Payload[0]	= '\0';
+		}
+	else
+		{
+		Str->Length	= Length = ssmin( Length, strlen( Initial ));
+		memcpy( Str->Payload, Initial, Length );
+		Str->Payload[Length]	= '\0';
+		}
+	}
+/*============================================================================*/
+#if			__SIZEOF_POINTER__ > 2
+static void Type11Init( type11_t *Str, ssize_t Length, const char *Initial )
+	{
+	Str->Type		= 11;
+	Str->Area		= 1;
+	Str->Magic		= MAGIC_NUMBER_T10_T11;
+	Str->MaxLength	= Length;
+	Str->Mutex		= PTHREAD_ERRORCHECK_MUTEX_INITIALIZER;
+	if( Initial == NULL )
+		{
+		Str->Length		= Length = 0;
+		Str->Payload[0]	= '\0';
+		}
+	else
+		{
+		Str->Length	= Length = ssmin( Length, strlen( Initial ));
+		memcpy( Str->Payload, Initial, Length );
+		Str->Payload[Length]	= '\0';
+		}
+	}
+#endif	/*	__SIZEOF_POINTER__ > 2 */
+/*============================================================================*/
+int _s_string_init_field( s_string_t **Ptr, s_string_t *Str, ssize_t Size, const char *Initial )
+	{
+	if( Ptr == NULL || Str == NULL )
+		return -1;
+
+	*Ptr	= Str;
+
+	if( Size > sizeof( type2_t ) + SMALL_LIMIT + 1 )
+		Type3Init( &Str->Type3, Size - sizeof( type3_t ) - 1, Initial );
+	else if( Size > sizeof( type1_t ) + TINY_LIMIT + 1 )
+		Type2Init( &Str->Type2, Size - sizeof( type2_t ) - 1, Initial );
+	else if( Size > sizeof( type1_t ) + 1 + 1 )
+		Type1Init( &Str->Type1, Size - sizeof( type1_t ) - 1, Initial );
+	else
+		return -1;
+
+	return 1;
+	}
+/*============================================================================*/
 /* This function will be called before function 'main', to initialize all static
 s_string objects. */
 
 __attribute__((constructor)) void __s_string_global_init( void )
 	{
-	const void	**p;
+	const void	**p, *Ptr1, *Ptr2;
 
 	for( p = &__start_s_string_init; p < &__stop_s_string_init; p++ )
 		{
@@ -6978,90 +7769,319 @@ __attribute__((constructor)) void __s_string_global_init( void )
 			{
 			default:
 				break;
-
+			/*----------------------------------------------------------------*/
+			/* Initialization of statically allocated normal s_strings.  */
+			/*----------------------------------------------------------------*/
 				if( 0 )
 					{
 			case 0x01:
-			case 0x05:
-					Length	= Length > TINY_LIMIT ? TINY_LIMIT : Length;
+					Ptr1	= *++p;
+					Ptr2	= NULL;
 					}
 				else if( 0 )
-					{
-			case 0x02:
-			case 0x06:
-					Length	= Length > SMALL_LIMIT ? SMALL_LIMIT : Length;
-					}
-#if			__SIZEOF_POINTER__ > 2
-				else if( 0 )
-					{
-			case 0x03:
-			case 0x07:
-					Length	= Length > LARGE_LIMIT ? LARGE_LIMIT : Length;
-					}
-#endif	/*	__SIZEOF_POINTER__ > 2 */
-				{
-				s_string_t	*Str	= (s_string_t*)*++p;
-				_s_string_init( Str, ( Temp >> 6 ) & 7, Length, ( Temp >> 4 ) & 3, NULL, NULL );
-				break;
-				}
-
-				if( 0 )
 					{
 			case 0x41:
-			case 0x45:
-					Length	= Length > TINY_LIMIT ? TINY_LIMIT : Length;
+					Ptr1	= *++p;
+					Ptr2	= *++p;
 					}
-				else if( 0 )
+
+				Length	= ssmin( Length, LARGE_LIMIT );
+
+				if( Length <= TINY_LIMIT )
+					Type1Init( (type1_t*)Ptr1, Length, Ptr2 );
+				else if( Length <= SMALL_LIMIT )
+					Type2Init( (type2_t*)Ptr1, Length, Ptr2 );
+#if			__SIZEOF_POINTER__ > 2
+				else
+					Type3Init( (type3_t*)Ptr1, Length, Ptr2 );
+#endif	/*	__SIZEOF_POINTER__ > 2 */
+				break;
+			/*----------------------------------------------------------------*/
+			/* Initialization of statically allocated arrays of normal s_strings.  */
+			/*----------------------------------------------------------------*/
+			case 0x81:
+				{
+				int					i;
+				uint8_t				*Buffer;
+				s_string_t			**Array;
+				ssize_t				Count;
+				ssize_t				SizeOfElement;
+
+				Buffer				= (uint8_t*)*++p;
+				Array				= (s_string_t**)*++p;
+				Count				= (ssize_t)*++p;
+
+				Length				= ssmin( Length, LARGE_LIMIT );
+
+				if( Length <= TINY_LIMIT )
 					{
-			case 0x42:
-			case 0x46:
-					Length	= Length > SMALL_LIMIT - 1 ? SMALL_LIMIT - 1 : Length;
+					SizeOfElement	= ( sizeof( type1_t ) + Length + 1 + 1 ) & ~1;
+
+					for( i = 0; i < Count; i++ )
+						{
+						Array[i]	= (s_string_t*)( Buffer + i * SizeOfElement );
+						Type1Init( &Array[i]->Type1, Length, NULL );
+						}
+					}
+				else if( Length <= SMALL_LIMIT )
+					{
+					SizeOfElement	= ( sizeof( type1_t ) + Length + 1 + 1 ) & ~1;
+
+					for( i = 0; i < Count; i++ )
+						{
+						Array[i]	= (s_string_t*)( Buffer + i * SizeOfElement );
+						Type2Init( &Array[i]->Type2, Length, NULL );
+						}
 					}
 #if			__SIZEOF_POINTER__ > 2
-				else if( 0 )
+				else
 					{
-			case 0x43:
-			case 0x47:
-					Length	= Length > LARGE_LIMIT ? LARGE_LIMIT : Length;
+					SizeOfElement	= ( sizeof( type1_t ) + Length + 1 + 3 ) & ~3;
+
+					for( i = 0; i < Count; i++ )
+						{
+						Array[i]	= (s_string_t*)( Buffer + i * SizeOfElement );
+						Type3Init( &Array[i]->Type3, Length, NULL );
+						}
 					}
 #endif	/*	__SIZEOF_POINTER__ > 2 */
-				{
-				s_string_t	*Str	= (s_string_t*)*++p;
-				_s_string_init( Str, ( Temp >> 6 ) & 7, Length, ( Temp >> 4 ) & 3, *++p, NULL );
 				break;
 				}
+			/*----------------------------------------------------------------*/
+			/* Initialization of statically allocated dynamic s_strings.  */
+			/*----------------------------------------------------------------*/
+			case 0x04:
+				Type4Init( (type4_t*)*++p, NULL );
+				break;
+			case 0x44:
+				Ptr1	= *++p;
+				Ptr2	= *++p;
+				Type4Init( (type4_t*)Ptr1, (header4_t*)Ptr2 );
+				break;
+			/*----------------------------------------------------------------*/
+			/* Initialization of statically allocated arrays of dynamic s_strings.  */
+			/*----------------------------------------------------------------*/
+			case 0x84:
+				{
+				type4_t			**Arr;
+				uint8_t			*Buffer;
+				ssize_t			Count, i;
 
+				Buffer			= (uint8_t*)*++p;
+				Arr				= (type4_t**)*++p;
+				Count			= (ssize_t)*++p;
+
+				for( i = 0; i < Count; i++ )
+					{
+					Arr[i]		= (type4_t*)( Buffer + i * sizeof( type4_t ));
+					Type4Init( Arr[i], NULL );
+					}
+				break;
+				}
+			/*----------------------------------------------------------------*/
+			/* Initialization of statically allocated dynamic s_strings.  */
+			/*----------------------------------------------------------------*/
+			case 0x08:
+				Type8Init( (type8_t*)*++p, NULL );
+				break;
+			case 0x48:
+				Ptr1	= *++p;
+				Ptr2	= *++p;
+				Type8Init( (type8_t*)Ptr1, (header8_t*)Ptr2 );
+				break;
+			/*----------------------------------------------------------------*/
+			/* Initialization of statically allocated arrays of dynamic s_strings.  */
+			/*----------------------------------------------------------------*/
+			case 0x88:
+				{
+				type8_t			**Arr;
+				uint8_t			*Buffer;
+				ssize_t			Count, i;
+
+				Buffer			= (uint8_t*)*++p;
+				Arr				= (type8_t**)*++p;
+				Count			= (ssize_t)*++p;
+
+				for( i = 0; i < Count; i++ )
+					{
+					Arr[i]		= (type8_t*)( Buffer + i * sizeof( type8_t ));
+					Type8Init( Arr[i], NULL );
+					}
+				break;
+				}
+			/*----------------------------------------------------------------*/
+			/* Initialization of statically allocated thread-safe s_strings.  */
+			/*----------------------------------------------------------------*/
 				if( 0 )
 					{
-			case 0x81:
-			case 0x85:
-					Length	= Length > TINY_LIMIT ? TINY_LIMIT : Length;
+			case 0x0a:
+					Ptr1	= *++p;
+					Ptr2	= NULL;
 					}
 				else if( 0 )
 					{
-			case 0x82:
-			case 0x86:
-					Length	= Length > SMALL_LIMIT ? SMALL_LIMIT : Length;
+			case 0x4a:
+					Ptr1	= *++p;
+					Ptr2	= *++p;
+					}
+				Length	= ssmin( Length, LARGE_LIMIT );
+
+				if( Length <= SMALL_LIMIT )
+					Type10Init( (type10_t*)Ptr1, Length, Ptr2 );
+#if			__SIZEOF_POINTER__ > 2
+				else
+					Type11Init( (type11_t*)Ptr1, Length, Ptr2 );
+#endif	/*	__SIZEOF_POINTER__ > 2 */
+				break;
+			/*----------------------------------------------------------------*/
+			/* Initialization of statically allocated arrays of thread-safe s_strings.  */
+			/*----------------------------------------------------------------*/
+			case 0x8a:
+				{
+				ssize_t			Count, i, SizeOfElement;
+				s_string_t		**Arr;
+				uint8_t			*Buffer;
+
+				Buffer			= (uint8_t*)*++p;
+				Arr				= (s_string_t**)*++p;
+				Count			= (ssize_t)*++p;
+
+				Length			= ssmin( Length, LARGE_LIMIT );
+				SizeOfElement	= ( sizeof( type10_t ) + Length + 1 + sizeof( pthread_mutex_t ) - 1 ) & ~( sizeof( pthread_mutex_t ) - 1 );
+
+				if( Length <= SMALL_LIMIT )
+					{
+					for( i = 0; i < Count; i++ )
+						{
+						Arr[i]	= (s_string_t*)( Buffer + i * SizeOfElement );
+						Type10Init( &Arr[i]->Type10, Length, NULL );
+						}
 					}
 #if			__SIZEOF_POINTER__ > 2
-				else if( 0 )
+				else
 					{
-			case 0x83:
-			case 0x87:
-					Length	= Length > LARGE_LIMIT ? LARGE_LIMIT : Length;
+					Arr			= (s_string_t**)*++p;
+					Count		= (ssize_t)*++p;
+
+					for( i = 0; i < Count; i++ )
+						{
+						Arr[i]	= (s_string_t*)Buffer + i * SizeOfElement;
+						Type11Init( &Arr[i]->Type11, Length, NULL );
+						}
 					}
 #endif	/*	__SIZEOF_POINTER__ > 2 */
-				{
-				uint8_t		*Buffer	= (uint8_t*)*++p;
-				s_string_t	**Array	= (s_string_t**)*++p;
-				ssize_t		Count	= (ssize_t)*++p;
-
-				_s_string_array_init( Array, Buffer, Count, ( Temp >> 6 ) & 7, Length, ( Temp >> 4 ) & 3 );
-				break;
 				}
+				break;
 			}
 		}
 	}
 /*============================================================================*/
 #endif	/*	!defined DOXYGEN */
+/*============================================================================*/
+#include <stdio.h>
+void PrintStructure( void )
+	{
+	printf( "\n\n\t\tOffs   Size\ns_string_t:\t%4u", sizeof( s_string_t ));
+	printf( "\n  Type0:\t%4u %6u" , offsetof( s_string_t, Type0  ), sizeof(( (s_string_t*)0)->Type0  ));
+	printf( "\n  Type1:\t%4u %6u" , offsetof( s_string_t, Type1  ), sizeof(( (s_string_t*)0)->Type1  ));
+	printf( "\n  Type2:\t%4u %6u" , offsetof( s_string_t, Type2  ), sizeof(( (s_string_t*)0)->Type2  ));
+	printf( "\n  Type3:\t%4u %6u" , offsetof( s_string_t, Type3  ), sizeof(( (s_string_t*)0)->Type3  ));
+	printf( "\n  Type4:\t%4u %6u" , offsetof( s_string_t, Type4  ), sizeof(( (s_string_t*)0)->Type4  ));
+	printf( "\n  Type8:\t%4u %6u" , offsetof( s_string_t, Type8  ), sizeof(( (s_string_t*)0)->Type8  ));
+	printf( "\n  Type10:\t%4u %6u", offsetof( s_string_t, Type10 ), sizeof(( (s_string_t*)0)->Type10 ));
+	printf( "\n  Type11:\t%4u %6u", offsetof( s_string_t, Type11 ), sizeof(( (s_string_t*)0)->Type11 ));
+
+	printf( "\n\n\t\tOffs   Size\nheader4_t:\t%4u", sizeof( header4_t ));
+	printf( "\n  Type1:\t%4u %6u" , offsetof( header4_t, Type1  ), sizeof(( (header4_t*)0)->Type1  ));
+	printf( "\n  Type2:\t%4u %6u" , offsetof( header4_t, Type2  ), sizeof(( (header4_t*)0)->Type2  ));
+	printf( "\n  Type3:\t%4u %6u" , offsetof( header4_t, Type3  ), sizeof(( (header4_t*)0)->Type3  ));
+	printf( "\n  Type5:\t%4u %6u" , offsetof( header4_t, Type5  ), sizeof(( (header4_t*)0)->Type5  ));
+	printf( "\n  Type6:\t%4u %6u" , offsetof( header4_t, Type6  ), sizeof(( (header4_t*)0)->Type6  ));
+	printf( "\n  Type7:\t%4u %6u" , offsetof( header4_t, Type7  ), sizeof(( (header4_t*)0)->Type7  ));
+
+	printf( "\n\n\t\tOffs   Size\nheader8_t:\t%4u", sizeof( header8_t ));
+	printf( "\n  Type1:\t%4u %6u", offsetof( header8_t, Type1  ), sizeof(( (header8_t*)0)->Type1  ));
+	printf( "\n  Type2:\t%4u %6u", offsetof( header8_t, Type2  ), sizeof(( (header8_t*)0)->Type2  ));
+	printf( "\n  Type3:\t%4u %6u", offsetof( header8_t, Type3  ), sizeof(( (header8_t*)0)->Type3  ));
+
+	printf( "\n\n\t\tOffs   Size\ntype0_t:" );
+	printf( "\n  Header:\t   0 %6u", offsetof( type0_t, Payload ));
+	printf( "\n  Payload:\t%4u %6u", offsetof( type0_t, Payload ), sizeof(( (type0_t*)0)->Payload ));
+	printf( "\n  Length:\t%4u %6u" , offsetof( type0_t, Length  ), sizeof(( (type0_t*)0)->Length  ));
+	printf( "\n\t\t%4u", sizeof( type0_t ));
+
+	printf( "\n\n\t\tOffs   Size\ntype1_t:" );
+	printf( "\n  Header:\t   0 %6u", offsetof( type1_t, MaxLength ));
+	printf( "\n  MaxLen:\t%4u %6u", offsetof( type1_t, MaxLength ), sizeof(( (type1_t*)0)->MaxLength ));
+	printf( "\n  Length:\t%4u %6u", offsetof( type1_t, Length ),    sizeof(( (type1_t*)0)->Length )   );
+	printf( "\n  Payload:\t%4u      -", offsetof( type1_t, Payload  ));
+	printf( "\n\t\t%4u", sizeof( type1_t ));
+
+	printf( "\n\n\t\tOffs   Size\ntype2_t:" );
+	printf( "\n  Header:\t   0 %6u", offsetof( type2_t, MaxLength ));
+	printf( "\n  MaxLen:\t%4u %6u", offsetof( type2_t, MaxLength ), sizeof(( (type2_t*)0)->MaxLength ));
+	printf( "\n  Length:\t%4u %6u", offsetof( type2_t, Length  )  , sizeof(( (type2_t*)0)->Length )   );
+	printf( "\n  Payload:\t%4u      -", offsetof( type2_t, Payload  ));
+	printf( "\n\t\t%4u", sizeof( type2_t ));
+
+	printf( "\n\n\t\tOffs   Size\ntype3_t:" );
+	printf( "\n  Header:\t   0 %6u", offsetof( type3_t, MaxLength ));
+	printf( "\n  MaxLen:\t%4u %6u", offsetof( type3_t, MaxLength ), sizeof(( (type3_t*)0)->MaxLength ));
+	printf( "\n  Length:\t%4u %6u", offsetof( type3_t, Length  )  , sizeof(( (type3_t*)0)->Length )   );
+	printf( "\n  Payload:\t%4u      -", offsetof( type3_t, Payload  ));
+	printf( "\n\t\t%4u", sizeof( type3_t ));
+
+	printf( "\n\n\t\tOffs   Size\ntype4_t:" );
+	printf( "\n  Header:\t   0 %6u", offsetof( type4_t, Payload ));
+	printf( "\n  Payload:\t%4u %6u", offsetof( type4_t, Payload ), sizeof(( (type4_t*)0)->Payload ));
+	printf( "\n\t\t%4u", sizeof( type4_t ));
+
+	printf( "\n\n\t\tOffs   Size\ntype5_t:" );
+	printf( "\n  Header:\t   0 %6u", offsetof( type5_t, MaxLength ));
+	printf( "\n  MaxLen:\t%4u %6u"  , offsetof( type5_t, MaxLength ), sizeof(( (type5_t*)0)->MaxLength ));
+	printf( "\n  Length:\t%4u %6u"  , offsetof( type5_t, Length  )  , sizeof(( (type5_t*)0)->Length )   );
+	printf( "\n  RefCount:\t%4u %6u", offsetof( type5_t, RefCount ) , sizeof(( (type5_t*)0)->RefCount ) );
+	printf( "\n  Payload:\t%4u      -", offsetof( type5_t, Payload  ));
+	printf( "\n\t\t%4u", sizeof( type5_t ));
+
+	printf( "\n\n\t\tOffs   Size\ntype6_t:" );
+	printf( "\n  Header:\t   0 %6u", offsetof( type6_t, MaxLength ));
+	printf( "\n  MaxLen:\t%4u %6u"  , offsetof( type6_t, MaxLength ), sizeof(( (type6_t*)0)->MaxLength ));
+	printf( "\n  RefCount:\t%4u %6u", offsetof( type6_t, RefCount ) , sizeof(( (type6_t*)0)->RefCount ) );
+	printf( "\n  Length:\t%4u %6u"  , offsetof( type6_t, Length  )  , sizeof(( (type6_t*)0)->Length )   );
+	printf( "\n  Payload:\t%4u      -", offsetof( type6_t, Payload  ));
+	printf( "\n\t\t%4u", sizeof( type6_t ));
+
+	printf( "\n\n\t\tOffs   Size\ntype7_t:" );
+	printf( "\n  Header:\t   0 %6u", offsetof( type7_t, RefCount ));
+	printf( "\n  RefCount:\t%4u %6u", offsetof( type7_t, RefCount ) , sizeof(( (type7_t*)0)->RefCount ) );
+	printf( "\n  MaxLen:\t%4u %6u"  , offsetof( type7_t, MaxLength ), sizeof(( (type7_t*)0)->MaxLength ));
+	printf( "\n  Length:\t%4u %6u"  , offsetof( type7_t, Length  )  , sizeof(( (type7_t*)0)->Length )   );
+	printf( "\n  Payload:\t%4u      -", offsetof( type7_t, Payload  ));
+	printf( "\n\t\t%4u", sizeof( type7_t ));
+
+	printf( "\n\n\t\tOffs   Size\ntype8_t:" );
+	printf( "\n  Header:\t   0 %6u", offsetof( type8_t, Payload ));
+	printf( "\n  Payload:\t%4u %6u", offsetof( type8_t, Payload ), sizeof(( (type8_t*)0)->Payload ));
+	printf( "\n  Mutex:\t%4u %6u"  , offsetof( type8_t, Mutex  ) , sizeof(( (type8_t*)0)->Mutex )  );
+	printf( "\n\t\t%4u", sizeof( type8_t ));
+
+	printf( "\n\n\t\tOffs   Size\ntype10_t:" );
+	printf( "\n  Header:\t   0 %6u", offsetof( type10_t, MaxLength ));
+	printf( "\n  MaxLen:\t%4u %6u", offsetof( type10_t, MaxLength ), sizeof(( (type10_t*)0)->MaxLength ));
+	printf( "\n  Length:\t%4u %6u", offsetof( type10_t, Length  )  , sizeof(( (type10_t*)0)->Length )   );
+	printf( "\n  Mutex:\t%4u %6u" , offsetof( type10_t, Mutex )    , sizeof(( (type10_t*)0)->Mutex )    );
+	printf( "\n  Payload:\t%4u      -", offsetof( type10_t, Payload  ));
+	printf( "\n\t\t%4u", sizeof( type10_t ));
+
+	printf( "\n\n\t\tOffs   Size\ntype11_t:" );
+	printf( "\n  Header:\t   0 %6u", offsetof( type11_t, MaxLength ));
+	printf( "\n  MaxLen:\t%4u %6u", offsetof( type11_t, MaxLength ), sizeof(( (type11_t*)0)->MaxLength ));
+	printf( "\n  Mutex:\t%4u %6u" , offsetof( type11_t, Mutex )    , sizeof(( (type11_t*)0)->Mutex )    );
+	printf( "\n  Length:\t%4u %6u", offsetof( type11_t, Length  )  , sizeof(( (type11_t*)0)->Length )   );
+	printf( "\n  Payload:\t%4u      -", offsetof( type11_t, Payload  ));
+	printf( "\n\t\t%4u", sizeof( type11_t ));
+
+	printf( "\n\n" );
+	}
 /*============================================================================*/

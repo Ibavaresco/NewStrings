@@ -61,6 +61,8 @@ static void Show( s_string_t *s )
 	printf( "\ns: %9u %5u %5u #%s#", s_strmaxlen( s ), s_stralloclen( s ), s_strlen( s ), s_constcstr( s, 0 ));
 	}
 /*============================================================================*/
+void PrintStructure( void );
+/*============================================================================*/
 int main( int ArgC, char *ArgV[] )
 	{
 	FILE	*f;
@@ -71,6 +73,8 @@ int main( int ArgC, char *ArgV[] )
 	int		n		= 0;
 	int		N		= 0;
 	ssize_t	Start;
+
+	PrintStructure();
 
 	s_string_t	*p, *q;
 	auto_s_string_c( r, 35, "1234, 1.234, XYZW ,s 1" );

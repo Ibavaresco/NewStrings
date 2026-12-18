@@ -50,7 +50,7 @@
 			<Add option="-static" />
 			<Add option="-m32" />
 		</Linker>
-		<Unit filename="Tests.c">
+		<Unit filename="Tests2.c">
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="s_string.c">

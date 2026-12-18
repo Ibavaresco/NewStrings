@@ -735,7 +735,7 @@ literal:
 				break;
 #endif
 
-			case 'S':
+			case 'N':
 				c = CT_S_STRING;
 				break;
 
