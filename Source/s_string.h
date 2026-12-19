@@ -66,7 +66,7 @@
 typedef struct s_string s_string_t;
 /*=========================================================================*//**
 \brief			Creates on the stack an automatic local variable of type s_string
-				capable of holding up to \a <b>'maxsize'</b> characters. Can only be used
+				capable of holding up to \a '<b>maxsize</b>' characters. Can only be used
 				inside a function. The resulting s_string starts empty.
 
 \param	name	Name of the variable.
@@ -84,8 +84,8 @@ typedef struct s_string s_string_t;
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
 \brief			Creates on the stack an automatic local variable of type s_string
-				capable of holding up to \a <b>'maxsize'</b> characters, with
-				initial value \a <b>'val'</b>. Can only be used inside a function.
+				capable of holding up to \a '<b>maxsize</b>' characters, with
+				initial value \a '<b>val</b>'. Can only be used inside a function.
 
 \param	name	Name of the variable.
 
@@ -105,8 +105,8 @@ typedef struct s_string s_string_t;
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
 \brief			Creates on the stack an automatic local array of s_string objects,
-				capable of storing up to \a <b>'count'</b> such objects, each with a
-				capacity for up to \a <b>'maxsize'</b> characters. It can only be used
+				capable of storing up to \a '<b>count</b>' such objects, each with a
+				capacity for up to \a '<b>maxsize</b>' characters. It can only be used
 				within a function. The resulting s_string objects start empty.
 
 \param	name	Name of the variable.
@@ -125,12 +125,8 @@ typedef struct s_string s_string_t;
 			_s_string_array_init(name,(uint8_t*)_##name##_buffer,count,3,maxsize,3,NULL)
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
-\brief			Creates a constant global variable of type s_string capable of
-				holding up to \a <b>'maxsize'</b> characters. \a <b>'maxsize'
-				</b> can be at most 4294967295 characters on 64-bit systems,
-				2147483648 characters on 32-bit systems and 32767 characters on
-				16-bit systems, initialized with \a <b>'val'</b>. Cannot be used
-				inside a function.
+\brief			Creates a constant global variable of type s_string with value
+				'<b>val</b>'. Cannot be used inside a function.
 
 \param	name	Name of the variable.
 
@@ -171,11 +167,8 @@ typedef struct s_string s_string_t;
 #endif	/*	__SIZEOF_POINTER__ > 4 */
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
-\brief			Creates a static local or file scope variable of type s_string
-				capable of holding up to \a <b>'maxsize'</b> characters. \a <b>
-				'maxsize'</b> can be at most 4294967295 characters on 64-bit
-				systems, 2147483648 characters on 32-bit systems and 32767
-				characters on 16-bit systems, initialized with \a <b>'val'</b>.
+\brief			Creates a constant static local or file scope variable of type
+				s_string with value '<b>val</b>'.
 
 \param	name	Name of the variable.
 
@@ -217,9 +210,10 @@ typedef struct s_string s_string_t;
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
 \brief			Creates a static local or file scope variable of type s_string
-				capable of holding up to \a <b>'maxsize'</b> characters. \a <b>
-				'maxsize'</b> can be at most 255 characters. The resulting string
-				starts empty.
+				capable of holding up to \a '<b>maxsize</b>' characters. \a
+				'<b>maxsize</b>' can be at most 4294967295 characters on 64-bit
+				systems, 2147483647 characters on 32-bit systems and 32767
+				characters on 16-bit systems. The resulting string starts empty.
 
 \param	name	Name of the variable.
 
@@ -262,9 +256,11 @@ typedef struct s_string s_string_t;
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
 \brief			Creates a static local or file scope variable of type s_string
-				capable of holding up to \a <b>'maxsize'</b> characters. \a <b>
-				'maxsize'</b> can be at most 255 characters. The resulting string
-				is initialized with constant \a <b>'val'</b>.
+				capable of holding up to \a '<b>maxsize</b>' characters. \a
+				'<b>maxsize</b>' can be at most 4294967295 characters on 64-bit
+				systems, 2147483647 characters on 32-bit systems and 32767
+				characters on 16-bit systems. The resulting string is initialized
+				with constant \a '<b>val</b>'.
 
 \param	name	Name of the variable.
 
@@ -313,8 +309,10 @@ typedef struct s_string s_string_t;
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
 \brief			Creates a static local or file scope array of s_string objects
-				capable of holding up to \a <b>'count'</b> elements of up to \a <b>'maxsize'</b>
-				characters. \a <b>'maxsize'</b> can be at most 255 characters. The resulting
+				with \a '<b>count</b>' elements of up to \a '<b>maxsize</b>'
+				characters each. \a '<b>maxsize</b>' can be at most 4294967295
+				characters on 64-bit systems, 2147483647 characters on 32-bit
+				systems and 32767 characters on 16-bit systems. The resulting
 				strings start empty.
 
 \param	name	Name of the variable.
@@ -366,14 +364,16 @@ typedef struct s_string s_string_t;
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
 \brief			Creates a static local or file scope variable of type dynamic
-				s_string capable of holding up to \a <b>'maxsize'</b> characters
-				at first. \a <b>'maxsize'</b> can be at most ? characters. The
+				s_string capable of holding up to \a '<b>initialsize</b>'
+				characters at first. \a '<b>initialsize</b>' can be at most
+				4294967295 characters on 64-bit systems, 2147483647 characters
+				on 32-bit systems and 32767 characters on 16-bit systems. The
 				resulting string starts empty.
 
 \param	name	Name of the variable.
 
-\param	maxsize	Maximum number of characters that the object will be able to
-				store. If it is more that 255 it will be truncated to 255.
+\param	initialsize	Maximum number of characters that the object will be able to
+				store at first.
 *//*==========================================================================*/
 #if			defined DOXYGEN
 #define static_dynamic_s_string( name, initialsize )
@@ -411,14 +411,16 @@ typedef struct s_string s_string_t;
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
 \brief			Creates a global variable of type dynamic s_string capable of
-				holding up to \a <b>'maxsize'</b> characters at first. \a <b>
-				'maxsize'</b> can be at most ? characters. The resulting string
-				starts empty.
+				holding up to \a '<b>initialsize</b>' characters at first. \a
+				'<b>initialsize</b>' can be at most 4294967295 characters on
+				64-bit systems, 2147483647 characters on 32-bit systems and
+				32767 characters on 16-bit systems. The resulting string starts
+				empty. Cannot be used inside a function.
 
 \param	name	Name of the variable.
 
-\param	maxsize	Maximum number of characters that the object will be able to
-				store. If it is more that 255 it will be truncated to 255.
+\param	initialsize	Maximum number of characters that the object will be able to
+				store at first.
 *//*==========================================================================*/
 #if			defined DOXYGEN
 #define global_dynamic_s_string( name, initialsize )
@@ -455,10 +457,11 @@ typedef struct s_string s_string_t;
 #endif	/*	__SIZEOF_POINTER__ > 4 */
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
-\brief			Creates a static local or file scope variable of type dynamic
-				s_string capable of holding up to \a <b>'maxsize'</b> characters
-				at first. \a <b>'maxsize'</b> can be at most ? characters. The
-				resulting string starts empty.
+\brief			Creates a thread-safe static local or file scope variable of type
+				s_string capable of holding up to \a '<b>maxsize</b>' characters.
+				\a '<b>maxsize</b>' can be at most 4294967295 characters on 64-bit
+				systems, 2147483647 characters on 32-bit systems and 32767
+				characters on 16-bit systems. The resulting string starts empty.
 
 \param	name	Name of the variable.
 
@@ -500,15 +503,20 @@ typedef struct s_string s_string_t;
 #endif	/*	__SIZEOF_POINTER__ > 4 */
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
-\brief			Creates a static local or file scope variable of type dynamic
-				s_string capable of holding up to \a <b>'maxsize'</b> characters
-				at first. \a <b>'maxsize'</b> can be at most ? characters. The
-				resulting string starts empty.
+\brief			Creates a thread-safe static local or file scope variable of type
+				s_string capable of holding up to \a '<b>maxsize</b>' characters
+				at first. \a '<b>maxsize</b>' can be at most 4294967295 characters
+				on 64-bit systems, 2147483647 characters on 32-bit systems and
+				32767 characters on 16-bit systems. The resulting string starts
+				with initial value \a '<b>val</b>'.
 
 \param	name	Name of the variable.
 
 \param	maxsize	Maximum number of characters that the object will be able to
 				store. If it is more that 255 it will be truncated to 255.
+
+\param	val		A C-string (null-terminated array of characters) that will be
+				the initial value of the s_string.
 *//*==========================================================================*/
 #if			defined DOXYGEN
 #define static_threadsafe_s_string_c( name, maxsize, val )
@@ -548,10 +556,12 @@ typedef struct s_string s_string_t;
 #endif	/*	__SIZEOF_POINTER__ > 4 */
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
-\brief			Creates a static local or file scope variable of type dynamic
-				s_string capable of holding up to \a <b>'maxsize'</b> characters
-				at first. \a <b>'maxsize'</b> can be at most ? characters. The
-				resulting string starts empty.
+\brief			Creates a thread-safe static local or file scope variable of type
+				s_string capable of holding up to \a '<b>maxsize</b>' characters
+				at first. \a '<b>maxsize</b>' can be at most 4294967295 characters
+				on 64-bit systems, 2147483647 characters on 32-bit systems and
+				32767 characters on 16-bit systems. The resulting string starts
+				empty.
 
 \param	name	Name of the variable.
 
@@ -593,15 +603,20 @@ typedef struct s_string s_string_t;
 #endif	/*	__SIZEOF_POINTER__ > 4 */
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
-\brief			Creates a static local or file scope variable of type dynamic
-				s_string capable of holding up to \a <b>'maxsize'</b> characters
-				at first. \a <b>'maxsize'</b> can be at most ? characters. The
-				resulting string starts empty.
+\brief			Creates a thread-safe static local or file scope variable of type
+				s_string capable of holding up to \a '<b>maxsize</b>' characters
+				at first. \a '<b>maxsize</b>' can be at most 4294967295 characters
+				on 64-bit systems, 2147483647 characters on 32-bit systems and
+				32767 characters on 16-bit systems. The resulting string starts
+				with initial value \a '<b>val</b>'.
 
 \param	name	Name of the variable.
 
 \param	maxsize	Maximum number of characters that the object will be able to
 				store. If it is more that 255 it will be truncated to 255.
+
+\param	val		A C-string (null-terminated array of characters) that will be
+				the initial value of the s_string.
 *//*==========================================================================*/
 #if			defined DOXYGEN
 #define global_threadsafe_s_string_c( name, maxsize, val )
@@ -641,9 +656,11 @@ typedef struct s_string s_string_t;
 #endif	/*	__SIZEOF_POINTER__ > 4 */
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
-\brief			Creates a global file scope s_string variable capable of holding
-				up to \a <b>'maxsize'</b> characters. \a <b>'maxsize'</b> can be at most 255
-				characters. The resulting string starts empty.
+\brief			Creates a global s_string variable capable of holding up to \a
+				'<b>maxsize</b>' characters. \a '<b>maxsize</b>' can be at most
+				4294967295 characters on 64-bit systems, 2147483647 characters on
+				32-bit systems and 32767 characters on 16-bit systems. The
+				resulting string starts empty. Cannot be used inside a function.
 
 \param	name	Name of the variable.
 
@@ -685,10 +702,11 @@ typedef struct s_string s_string_t;
 #endif	/*	__SIZEOF_POINTER__ > 4 */
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
-\brief			Creates a global file scope s_string variable capable of holding
-				up to \a <b>'maxsize'</b> characters. \a <b>'maxsize'</b> can be at most 255
-				characters. The resulting string is initialized with constant \a
-				<b>'val'</b>.
+\brief			Creates a global s_string variable capable of holding up to \a
+				'<b>maxsize</b>' characters. \a '<b>maxsize</b>' can be at most
+				4294967295 characters on 64-bit systems, 2147483647 characters on
+				32-bit systems and 32767 characters on 16-bit systems. The
+				resulting string is initialized with constant \a '<b>val</b>'.
 
 \param	name	Name of the variable.
 
@@ -736,12 +754,15 @@ typedef struct s_string s_string_t;
 #endif	/*	__SIZEOF_POINTER__ > 4 */
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
-\brief			Creates a global file scope array of s_string objects capable of
-				holding up to \a <b>'count'</b> elements of up to \a <b>'maxsize'</b> characters.
-				\a <b>'maxsize'</b> can be at most 255 characters. The resulting strings
-				starts empty.
+\brief			Creates a global array of s_string objects with \a '<b>count</b>'
+				elements of up to \a '<b>maxsize</b>' characters. \a '<b>maxsize</b>'
+				can be at most 4294967295 characters on 64-bit systems, 2147483647
+				characters on 32-bit systems and 32767 characters on 16-bit systems.
+				The resulting strings starts empty. Cannot be used inside a function.
 
 \param	name	Name of the variable.
+
+\param	count	Number of elements of the array.
 
 \param	maxsize	The maximum number of characters that the object will be able to
 				store.
@@ -787,9 +808,11 @@ typedef struct s_string s_string_t;
 #endif	/*	__SIZEOF_POINTER__ > 4 */
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
-\brief			Creates a structure field of type s_string capable of holding
-				up to \a <b>'maxsize'</b> characters. \a <b>'maxsize'</b> can be at most 65535
-				characters.
+\brief			Declares a structure field of type s_string capable of holding
+				up to \a '<b>maxsize</b>' characters. \a '<b>maxsize</b>' can be
+				at most 4294967295 characters on 64-bit systems, 2147483647
+				characters on 32-bit systems and 32767 characters on 16-bit
+				systems.
 
 \param	name	Name of the field.
 
@@ -804,7 +827,7 @@ typedef struct s_string s_string_t;
 			const uint8_t _##name##_buffer[2+1+1+(maxsize>TINY_LIMIT?2:0)+(maxsize>SMALL_LIMIT?6:0)+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1]
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
-\brief			Initialize an s_string field in a structure.
+\brief			Initialize an s_string field in a structure-type variable.
 
 \param	var		Name of the structure variable. If it is a pointer it must
 				be dereferenced.
@@ -819,12 +842,15 @@ int _s_string_init_field( s_string_t **Ptr, s_string_t *Str, ssize_t Size, const
 	_s_string_init_field(&(var).field,(s_string_t*)(var)._##field##_buffer,sizeof((var)._##field##_buffer), NULL )
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
-\brief			Initialize an s_string field in a structure with an initial value.
+\brief			Initialize an s_string field in a structure-type variable with
+				an initial value.
 
 \param	var		Name of the structure variable. If it is a pointer it must
 				be dereferenced.
 
 \param	field	Name of the s_string field to be initialized.
+
+\param	val		Initial value of the s_string.
 *//*==========================================================================*/
 #if			defined DOXYGEN
 #define field_s_string_init_c( var, field, val )
@@ -858,7 +884,7 @@ static inline ssize_t __attribute__((always_inline)) ssmax( ssize_t a, ssize_t b
 #if			!defined DOXYGEN
 /*=========================================================================*//**
 \brief			Calculates the size in bytes required to hold an s_string object
-				capable of storing up to \a <b>'len'</b> characters. This function is not
+				capable of storing up to \a '<b>len</b>' characters. This function is not
 				intended to be called directly by the programmer's code.
 
 \param	flags	Format of the s_string object.
@@ -887,14 +913,104 @@ void		 _s_string_init			(		s_string_t * restrict str, int flags, ssize_t len, in
 void		 _s_string_array_init	(		s_string_t * const str[], uint8_t *buffer, ssize_t count, int flags, ssize_t len, int area );
 /*============================================================================*/
 #endif	/*	!defined DOXYGEN */
-/*============================================================================*/
-int			 s_strlock		( const s_string_t *str );
-int			 s_strunlock	( const s_string_t *str, int status );
-int			 s_strlock2		( const s_string_t * restrict str1, const s_string_t * restrict str2 );
-int			 s_strunlock2	( const s_string_t * restrict str1, const s_string_t * restrict str2, int status );
-
 /*=========================================================================*//**
-\brief			Returns non-zero if the s_string \a <b>'str'</b> cannot be changed.
+\brief			Locks a thread-safe s_string so it can be manipulated safely by
+				the calling thread.
+
+				If a thread wants to perform a series of operations on a thread-
+				safe s_string and there is the risk of another thread operating
+				on the same s_string at the same time, the s_string must be
+				locked prior to the first operation and unlocked when the sequence
+				is finished.
+
+\param	str		Pointer to the s_string to be locked.
+
+\returns		A status value that must be passed to function \a '<b>s_strunlock
+				</b>' when unlocking the s_string. Its value is negative if an
+				error occured, zero if the s_string is not thread-safe and does
+				not require/support locking, one if the s_string was locked
+				successfully or two if the s_string was already locked by the same
+				thread.
+*//*==========================================================================*/
+int			 s_strlock		( const s_string_t *str );
+/*=========================================================================*//**
+\brief			Unlocks a thread-safe s_string that is locked by a previous call
+				to function '<b>s_strlock</b>'.
+
+				If a thread wants to perform a series of operations on a thread-
+				safe s_string and there is the risk of another thread operating
+				on the same s_string at the same time, the s_string must be
+				locked prior to the first operation and unlocked when the sequence
+				is finished.
+
+\param	str		Pointer to the s_string to be unlocked.
+
+\param	status	The return value of the function '<b>s_strlock</b>' that caused
+				the s_string to be locked.
+
+\returns		A negative value if an error occured, zero if the s_string is not
+				thread-safe and does not require/support locking, one in case of
+				success.
+*//*==========================================================================*/
+int			 s_strunlock	( const s_string_t *str, int status );
+/*=========================================================================*//**
+\brief			Locks simultaneously two thread-safe s_strings so they can be
+				manipulated safely by the calling thread.
+
+				If a thread wants to perform a series of operations on one or
+				more thread-safe s_strings and there is the risk of another thread
+				operating on the same s_strings at the same time, the s_strings
+				must be locked prior to the first operation and unlocked when the
+				sequence is finished. Locking two objects simultaneously can lead
+				to a deadlock if not performed correctly (the "Dining Philosophers
+				Problem"). This function performs such locking in a safe way.
+				ATTENTION: Deadlock can still happen if one or more other thread-
+				safe s_strings are already locked by the threads.
+
+\param	str1	Pointer to one of the s_strings to be locked.
+
+\param	str2	Pointer to the other s_string to be locked.
+
+\returns		A status value that must be passed to function \a '<b>s_strunlock2
+				</b>' when unlocking the s_strings. Its value is negative if an
+				error occured, zero if the s_string is not thread-safe and does
+				not require/support locking, one if the s_string was locked
+				successfully or two if the s_string was already locked by the same
+				thread.
+*//*==========================================================================*/
+int			 s_strlock2		( const s_string_t * restrict str1, const s_string_t * restrict str2 );
+/*=========================================================================*//**
+\brief			Unlocks two thread-safe s_strings that are locked by a previous
+				call to function '<b>s_strlock2</b>'.
+
+				If a thread wants to perform a series of operations on a thread-
+				safe s_string and there is the risk of another thread operating
+				on the same s_string at the same time, the s_string must be
+				locked prior to the first operation and unlocked when the sequence
+				is finished.
+
+\param	str1	Pointer to one of to the s_strings to be unlocked.
+
+\param	str2	Pointer the other s_string to be unlocked.
+
+\param	status	The return value of the function '<b>s_strlock</b>' that caused
+				the s_string to be locked.
+
+\returns		A negative value if an error occured, zero if both s_strings are
+				not thread-safe and do not require/support locking, one in case
+				of success.
+*//*==========================================================================*/
+int			 s_strunlock2	( const s_string_t * restrict str1, const s_string_t * restrict str2, int status );
+/*=========================================================================*//**
+\brief			Returns non-zero if \a '<b>str</b>' points to a valid s_string.
+
+\param	str		Pointer to the s_string.
+
+\returns		Zero if '<b>str</b>' is NULL or does not point to a valid s_string.
+*//*==========================================================================*/
+int			 s_isvalid		( const s_string_t *str );
+/*=========================================================================*//**
+\brief			Returns non-zero if the s_string \a '<b>str</b>' cannot be changed.
 
 \param	str		Pointer to the s_string.
 
@@ -902,57 +1018,89 @@ int			 s_strunlock2	( const s_string_t * restrict str1, const s_string_t * restr
 				cannot be changed and a negative value if there is an error (it
 				is a NULL pointer, for instance).
 *//*==========================================================================*/
-int			 s_isvalid		( const s_string_t *str );
 int			 s_isreadonly	( const s_string_t *str );
+/*=========================================================================*//**
+\brief			Returns non-zero if the s_string \a '<b>str</b>' is dynamic and
+				can be reallocated if more storage space is needed.
+
+\param	str		Pointer to the s_string.
+
+\returns		Non-zero if the s_string is dynamic.
+*//*==========================================================================*/
 int			 s_isdynamic	( const s_string_t *str );
+/*=========================================================================*//**
+\brief			Returns non-zero if the s_string \a '<b>str</b>' is thread-safe,
+				that is, it can be used by more than one thread.
+
+\param	str		Pointer to the s_string.
+
+\returns		Non-zero if the s_string is thread-safe.
+*//*==========================================================================*/
 int			 s_isthreadsafe	( const s_string_t *str );
 /*=========================================================================*//**
 \brief			Returns the maximum number of characters that the s_string \a
-				<b>'str'</b> can hold.
+				'<b>str</b>' can hold.
+
+				For non-dynamic s_strings it returns the same value as function
+				'<b>s_stralloclen</b>'. For dynamic s_strings it does not indicate
+				how much storage space is currently allocated, but how large it
+				can grow if necessary.
 
 \param	str		Pointer to the s_string.
 
-\returns		The maximum length of s_string \a <b>'str'</b>.
+\returns		The maximum length of s_string \a '<b>str</b>'.
 *//*==========================================================================*/
 ssize_t		 s_strmaxlen	( const s_string_t *str );
-ssize_t		 s_stralloclen	( const s_string_t *str );
 /*=========================================================================*//**
-\brief			Returns the number of characters that the s_string \a <b>'str'</b> is
-				holding.
+\brief			Returns the maximum number of characters that the s_string \a
+				'<b>str</b>' can hold.
+
+				For non-dynamic s_strings it returns the same value as function
+				'<b>s_strmaxlen</b>'. For dynamic s_strings it indicates how much
+				storage space is currently allocated to it.
 
 \param	str		Pointer to the s_string.
 
-\returns		The length of the s_string \a <b>'str'</b>.
+\returns		The maximum length of s_string \a '<b>str</b>'.
+*//*==========================================================================*/
+ssize_t		 s_stralloclen	( const s_string_t *str );
+/*=========================================================================*//**
+\brief			Returns the number of characters that the s_string \a '<b>str</b>'
+				is currently holding.
+
+\param	str		Pointer to the s_string.
+
+\returns		The length of the s_string \a '<b>str</b>'.
 *//*==========================================================================*/
 ssize_t		 s_strlen		( const s_string_t *str );
 /*=========================================================================*//**
-\brief			Returns the lesser between \a <b>'max'</b> and the number of characters
-				that the s_string \a <b>'str'</b> is holding.
+\brief			Returns the lesser between \a '<b>max</b>' and the number of characters
+				that the s_string \a '<b>str</b>' is holding.
 
 \param	str		Pointer to the s_string.
 
 \param	max		The maximum value that the function must return, in case the
-				length of \a <b>'str'</b> is longer.
+				length of \a '<b>str</b>' is longer.
 
-\returns		The lesser of \a <b>'max'</b> and the length of s_string \a <b>'str'</b>.
+\returns		The lesser of \a '<b>max</b>' and the length of s_string \a '<b>str</b>'.
 *//*==========================================================================*/
 ssize_t		 s_strllen		( const s_string_t * restrict str, ssize_t max );
 /*=========================================================================*//**
-\brief			Returns the greater between \a <b>'min'</b> and the number of characters
-				that the s_string \a <b>'str'</b> is holding.
+\brief			Returns the greater between \a '<b>min</b>' and the number of characters
+				that the s_string \a '<b>str</b>' is holding.
 
 \param	str		Pointer to the s_string.
 
 \param	min		The minimum value that the function must return, in case the
-				length of \a <b>'str'</b> is shorter.
+				length of \a '<b>str</b>' is shorter.
 
-\returns		The greater of \a <b>'min'</b> and the length of s_string \a <b>'str'</b>.
+\returns		The greater of \a '<b>min</b>' and the length of s_string \a '<b>str</b>'.
 *//*==========================================================================*/
 ssize_t		 s_strnlen		( const s_string_t * restrict str, ssize_t min );
 /*=========================================================================*//**
-\brief			Finds the first occurrence of character \a <b>'c'</b> in the s_string \a
-				<b>'str'</b> starting from the position \a <b>'start'</b> towards the end of the
-				string (forward search).
+\brief			Finds the first occurrence of character \a '<b>c</b>' in the
+				s_string \a '<b>str</b>' starting from the position \a '<b>
+				start</b>' towards the end of the string (forward search).
 
 \param	str		Pointer to the s_string.
 
@@ -960,14 +1108,14 @@ ssize_t		 s_strnlen		( const s_string_t * restrict str, ssize_t min );
 
 \param	c		The value of the character to be searched.
 
-\returns		The index of the first occurrence of character \a <b>'c'</b> if found, or
-				-1 if the character is not present in the string.
+\returns		The index of the first occurrence of character \a '<b>c</b>' if
+				found, or -1 if the character is not present in the string.
 *//*==========================================================================*/
 ssize_t		 s_strchr		( const s_string_t * restrict str, ssize_t start, int c );
 /*=========================================================================*//**
-\brief			Finds the first occurrence of character \a <b>'c'</b> in the s_string \a
-				<b>'str'</b> starting from the position \a <b>'start'</b> towards the beginning of
-				the string (backwards search).
+\brief			Finds the first occurrence of character \a '<b>c</b>' in the
+				s_string \a '<b>str</b>' starting from the position \a '<b>start
+				</b>' towards the beginning of the string (backwards search).
 
 \param	str		Pointer to the s_string.
 
@@ -975,14 +1123,15 @@ ssize_t		 s_strchr		( const s_string_t * restrict str, ssize_t start, int c );
 
 \param	c		The value of the character to be searched.
 
-\returns		The index of the first occurrence of character \a <b>'c'</b> if found, or
-				-1 if the character is not present in the string.
+\returns		The index of the first occurrence of character \a '<b>c</b>' if
+				found, or -1 if the character is not present in the string.
 *//*==========================================================================*/
 ssize_t		 s_strrchr		( const s_string_t * restrict str, ssize_t start, int c );
 /*=========================================================================*//**
-\brief			Finds the first occurrence of character \a <b>'c'</b> in the s_string \a
-				<b>'str'</b> starting from the position \a <b>'start'</b> towards the end of the
-				string (forward search), ignoring the case.
+\brief			Finds the first occurrence of character \a '<b>c</b>' in the
+				s_string \a '<b>str</b>' starting from the position \a '<b>start
+				</b>' towards the end of the string (forward search), ignoring
+				the case.
 
 \param	str		Pointer to the s_string.
 
@@ -990,14 +1139,15 @@ ssize_t		 s_strrchr		( const s_string_t * restrict str, ssize_t start, int c );
 
 \param	c		The value of the character to be searched.
 
-\returns		The index of the first occurrence of character \a <b>'c'</b> if found, or
+\returns		The index of the first occurrence of character \a '<b>c</b>' if found, or
 				-1 if the character is not present in the string.
 *//*==========================================================================*/
 ssize_t		 s_strichr		( const s_string_t * restrict str, ssize_t start, int c );
 /*=========================================================================*//**
-\brief			Finds the first occurrence of character \a <b>'c'</b> in the s_string \a
-				<b>'str'</b> starting from the position \a <b>'start'</b> towards the beginning of
-				the string (backwards search), ignoring the case.
+\brief			Finds the first occurrence of character \a '<b>c</b>' in the
+				s_string \a '<b>str</b>' starting from the position \a '<b>start
+				</b>' towards the beginning of the string (backwards search),
+				ignoring the case.
 
 \param	str		Pointer to the s_string.
 
@@ -1005,67 +1155,67 @@ ssize_t		 s_strichr		( const s_string_t * restrict str, ssize_t start, int c );
 
 \param	c		The value of the character to be searched.
 
-\returns		The index of the first occurrence of character \a <b>'c'</b> if found, or
-				-1 if the character is not present in the string.
+\returns		The index of the first occurrence of character \a '<b>c</b>' if
+				found, or -1 if the character is not present in the string.
 *//*==========================================================================*/
 ssize_t		 s_strrichr		( const s_string_t * restrict str, ssize_t start, int c );
 /*=========================================================================*//**
-\brief			Finds the first occurrence of the portion of s_string \a <b>'s2'</b>
-				starting at index \a <b>'s2start'</b> in the s_string \a <b>'s1'</b> starting
-				search from the position \a <b>'start'</b> towards the end of \a <b>'s1'</b>
-				 (forward search).
+\brief			Finds the first occurrence of the portion of s_string \a '<b>s2
+				</b>' starting at index \a '<b>s2start</b>' in the s_string \a
+				'<b>s1</b>' starting search from the position \a '<b>s1start</b>'
+				towards the end of \a '<b>s1</b>' (forward search).
 
-\param	s1		Pointer to the s_string that will be scanned to find \a <b>'s2'</b>.
+\param	s1		Pointer to the s_string that will be scanned to find \a '<b>s2</b>'.
 
-\param	s1start	The index at which the search is to begin in \a <b>'s1'</b>.
+\param	s1start	The index at which the search is to begin in \a '<b>s1</b>'.
 
 \param	s2		Pointer to the s_string that will be looked for.
 
-\param	s2start	The index of the beginning of the portion of \a <b>'s2'</b> that will
-				be looked for.
+\param	s2start	The index of the beginning of the portion of \a '<b>s2</b>' that
+				will be looked for.
 
-\returns		The index of the start of first occurrence of \a <b>'s2'</b> if found,
-				or -1 if \a <b>'s2'</b> is not present in the string.
+\returns		The index of the start of first occurrence of \a '<b>s2</b>' if
+				found, or -1 if \a '<b>s2</b>' is not present in the string.
 *//*==========================================================================*/
 ssize_t		 s_strstr		( const s_string_t *s1,  ssize_t s1start, const s_string_t *s2, ssize_t s2start );
 /*=========================================================================*//**
-\brief			Finds the first occurrence of C-string \a <b>'s2'</b> in the s_string
-				\a <b>'s1'</b> starting from the position \a <b>'s1start'</b> towards the end of
-				\a <b>'s1'</b> (forward search).
+\brief			Finds the first occurrence of C-string \a '<b>s2</b>' in the
+				s_string \a '<b>s1</b>' starting from the position \a '<b>s1start
+				</b>' towards the end of \a '<b>s1</b>' (forward search).
 
-\param	s1		Pointer to the s_string that will be scanned to find \a <b>'s2'</b>.
+\param	s1		Pointer to the s_string that will be scanned to find \a '<b>s2</b>'.
 
-\param	s1start	The index at which the search is to begin in \a <b>'s1'</b>.
+\param	s1start	The index at which the search is to begin in \a '<b>s1</b>'.
 
 \param	s2		Pointer to the s_string that will be looked for.
 
-\returns		The index of the s1start of first occurrence of \a <b>'s2'</b> if found,
-				or -1 if \a <b>'s2'</b> is not present in the string.
+\returns		The index of the s1start of first occurrence of \a '<b>s2</b>' if
+				found, or -1 if \a '<b>s2</b>' is not present in the string.
 *//*==========================================================================*/
 ssize_t		 s_strstr_c		( const s_string_t *s1,  ssize_t s1start, const char		 *s2 );
 /*=========================================================================*//**
-\brief			Finds the first occurrence of sub-string \a <b>'s2'</b> (s_string) in
-				the s_string \a <b>'s1'</b> starting from the position \a <b>'s1start'</b> towards
-				the end of \a <b>'s1'</b> (forward search), ignoring the case of the
-				characters.
+\brief			Finds the first occurrence of sub-string \a '<b>s2</b>' (s_string)
+				in the s_string \a '<b>s1</b>' starting from the position \a '<b>
+				s1start</b>' towards the end of \a '<b>s1</b>' (forward search),
+				ignoring the case of the characters.
 
-\param	s1		Pointer to the s_string that will be scanned to find \a <b>'s2'</b>.
+\param	s1		Pointer to the s_string that will be scanned to find \a '<b>s2</b>'.
 
 \param	s2		Pointer to the s_string that will be looked for.
 
 \param	s2start	The index at which the search is to begin.
 
-\returns		The index of the s1start of first occurrence of \a <b>'s2'</b> if found,
-				or -1 if \a <b>'s2'</b> is not present in the string.
+\returns		The index of the s1start of first occurrence of \a '<b>s2</b>' if
+				found, or -1 if \a '<b>s2</b>' is not present in the string.
 *//*==========================================================================*/
 ssize_t		 c_strstr_s		( const char	   *s1,  const s_string_t *s2, ssize_t s2start );
 /*=========================================================================*//**
-\brief			Finds the first occurrence of sub-string \a <b>'s2'</b> (s_string) in
-				the s_string \a <b>'s1'</b> starting from the position \a <b>'start'</b> towards
-				the end of \a <b>'s1'</b> (forward search), ignoring the case of the
-				characters.
+\brief			Finds the first occurrence of sub-string \a '<b>s2</b>' (s_string)
+				in the s_string \a '<b>s1</b>' starting from the position \a '<b>
+				start</b>' towards the end of \a '<b>s1</b>' (forward search),
+				ignoring the case of the characters.
 
-\param	s1		Pointer to the s_string that will be scanned to find \a <b>'s2'</b>.
+\param	s1		Pointer to the s_string that will be scanned to find \a '<b>s2</b>'.
 
 \param	s1start	The index at which the search is to begin.
 
@@ -1073,131 +1223,142 @@ ssize_t		 c_strstr_s		( const char	   *s1,  const s_string_t *s2, ssize_t s2star
 
 \param	s2start	The index at which the search is to begin.
 
-\returns		The index of the start of first occurrence of \a <b>'s2'</b> if found,
-				or -1 if \a <b>'s2'</b> is not present in the string.
+\returns		The index of the start of first occurrence of \a '<b>s2</b>' if
+				found, or -1 if \a '<b>s2</b>' is not present in the string.
 *//*==========================================================================*/
 ssize_t		 s_stristr		( const s_string_t *s1,  ssize_t s1start, const s_string_t *s2, ssize_t s2start );
 /*=========================================================================*//**
-\brief			Finds the first occurrence of sub-string \a <b>'s2'</b> (C-string) in
-				the s_string \a <b>'s1'</b> starting from the position \a <b>'s1start'</b> towards
-				the end of \a <b>'s1'</b> (forward search), ignoring the case of the
-				characters.
+\brief			Finds the first occurrence of sub-string \a '<b>s2</b>' (C-string)
+				in the s_string \a '<b>s1</b>' starting from the position \a '<b>
+				s1start</b>' towards the end of \a '<b>s1</b>' (forward search),
+				ignoring the case of the characters.
 
-\param	s1		Pointer to the s_string that will be scanned to find \a <b>'s2'</b>.
+\param	s1		Pointer to the s_string that will be scanned to find \a '<b>s2</b>'.
 
 \param	s1start	The index at which the search is to begin.
 
 \param	s2		Pointer to the s_string that will be looked for.
 
-\returns		The index of the s1start of first occurrence of \a <b>'s2'</b> if found,
-				or -1 if \a <b>'s2'</b> is not present in the string.
+\returns		The index of the s1start of first occurrence of \a '<b>s2</b>' if
+				found, or -1 if \a '<b>s2</b>' is not present in the string.
 *//*==========================================================================*/
 ssize_t		 s_stristr_c	( const s_string_t *s1,  ssize_t s1start, const char		 *s2 );
 /*=========================================================================*//**
-\brief			Finds the first occurrence of sub-string \a <b>'s2'</b> (s_string) in
-				the C-string \a <b>'s1'</b> starting from the position \a <b>'s1start'</b> towards
-				the end of \a <b>'s1'</b> (forward search), ignoring the case of the
-				characters.
+\brief			Finds the first occurrence of sub-string \a '<b>s2</b>' (s_string)
+				in the C-string \a '<b>s1</b>' starting from the position \a '<b>
+				s1start</b>' towards the end of \a '<b>s1</b>' (forward search),
+				ignoring the case of the characters.
 
-\param	s1		Pointer to the C-string that will be scanned to find \a <b>'s2'</b>.
+\param	s1		Pointer to the C-string that will be scanned to find \a '<b>s2</b>'.
 
 \param	s2		Pointer to the s_string that will be looked for.
 
 \param	s2start	The index at which the search is to begin.
 
-\returns		The index of the s1start of first occurrence of \a <b>'s2'</b> if found,
-				or -1 if \a <b>'s2'</b> is not present in the string.
+\returns		The index of the s1start of first occurrence of \a '<b>s2</b>' if
+				found, or -1 if \a '<b>s2</b>' is not present in the string.
 *//*==========================================================================*/
 ssize_t		 c_stristr_s	( const char	   *s1,  const s_string_t *s2, ssize_t s2start );
 /*=========================================================================*//**
 \brief			Finds the position of the first character of the s_string \a
-				<b>'str'</b> that belongs to the s_string \a <b>'charset'</b>.
+				'<b>str</b>' that belongs to the s_string \a '<b>charset</b>'.
 
 \param	str		Pointer to the s_string that will be scanned to find any
-				characters from \a <b>'charset'</b>.
+				characters from \a '<b>charset</b>'.
 
 \param	start	The index at which the search is to begin.
 
 \param	charset  Pointer to the s_string that contains the set of characters to
-				be found in \a <b>'str'</b>.
+				be found in \a '<b>str</b>'.
 
-\returns		The index of the first character of \a <b>'str'</b> that does not belong
-				to \a <b>'charset'</b>, or -1 the two strings have no characters in common.
+\param charsetstart The index of the first character in '<b>charset</b>' that
+				belongs to the set of characters.
+
+\returns		The index of the first character of \a '<b>str</b>' that does not
+				belong to \a '<b>charset</b>', or -1 the two strings have no
+				characters in common.
 *//*==========================================================================*/
 ssize_t		 s_strpbrk		( const s_string_t * restrict str, ssize_t start, const s_string_t * restrict charset, ssize_t charsetstart );
 /*=========================================================================*//**
 \brief			Finds the position of the first character of the s_string \a
-				<b>'str'</b> that belongs to the C-string \a <b>'charset'</b>.
+				'<b>str</b>' that belongs to the C-string \a '<b>charset</b>'.
 
 \param	str		Pointer to the s_string that will be scanned to find any
-				characters from \a <b>'charset'</b>.
+				characters from \a '<b>charset</b>'.
 
 \param	start	The index at which the search is to begin.
 
 \param	charset  Pointer to the C-string that contains the set of characters to
-				be found in \a <b>'str'</b>.
+				be found in \a '<b>str</b>'.
 
-\returns		The index of the first character of \a <b>'str'</b> that does not belong
-				to \a <b>'charset'</b>, or -1 the two strings have no characters in common.
+\returns		The index of the first character of \a '<b>str</b>' that does not belong
+				to \a '<b>charset</b>', or -1 the two strings have no characters in common.
 *//*==========================================================================*/
 ssize_t		 s_strpbrk_c	( const s_string_t * restrict str, ssize_t start, const char	   * restrict charset );
 /*=========================================================================*//**
 \brief			Finds the position of the first character of the s_string \a
-				<b>'str'</b> that does not belong to the s_string \a <b>'charset'</b>.
+				'<b>str</b>' that does not belong to the s_string \a '<b>charset</b>'.
 
 \param	str		Pointer to the s_string that will be scanned to find any
-				characters from \a <b>'charset'</b>.
+				characters from \a '<b>charset</b>'.
 
 \param	start	The index at which the search is to begin.
 
 \param	charset  Pointer to the s_string that contains the set of characters to
-				be found in  \a <b>'str'</b>.
+				be found in \a '<b>str</b>'.
 
-\returns		The index of first character of \a <b>'str'</b> that doesn't belong to \a
-				<b>'charset'</b>, or -1 if all characters of \a <b>'str'</b> are present in \a
-				<b>'charset'</b>.
+\returns		The index of first character of \a '<b>str</b>' that doesn't belong to \a
+				'<b>charset</b>', or -1 if all characters of \a '<b>str</b>' are present in \a
+				'<b>charset</b>'.
 *//*==========================================================================*/
 ssize_t		 s_strcpbrk		( const s_string_t * restrict str, ssize_t start, const s_string_t * restrict charset, ssize_t charsetstart );
 /*=========================================================================*//**
-\brief			Finds the position of the first character of the s_string  \a
-				<b>'str'</b> that does not belong to the C-string  \a <b>'charset'</b>.
+\brief			Finds the position of the first character of the s_string \a
+				'<b>str</b>' that does not belong to the C-string \a '<b>charset
+				</b>'.
 
 \param	str		Pointer to the s_string that will be scanned to find any
-				characters from  \a <b>'charset'</b>.
+				characters from \a '<b>charset</b>'.
 
 \param	start	The index at which the search is to begin.
 
 \param	charset  Pointer to the C-string that contains the set of characters to
-				be found in  \a <b>'str'</b>.
+				be found in \a '<b>str</b>'.
 
-\returns		The index of first character of \a <b>'str'</b> that doesn't belong to  \a
-				<b>'charset'</b>, or -1 if all characters of \a <b>'str'</b> are present in  \a
-				<b>'charset'</b>.
+\returns		The index of first character of \a '<b>str</b>' that doesn't belong
+				to \a '<b>charset</b>', or -1 if all characters of \a '<b>str</b>'
+				are present in \a '<b>charset</b>'.
 *//*==========================================================================*/
 ssize_t		 s_strcpbrk_c	( const s_string_t * restrict str, ssize_t start, const char	   * restrict charset );
 /*=========================================================================*//**
-\brief			Returns the value of the character at position \a <b>'index'</b> of
-				s_string  \a <b>'str'</b>.
+\brief			Returns the value of the character at position \a '<b>index</b>'
+				of s_string \a '<b>str</b>'.
 
 \param	str		Pointer to the s_string.
 
-\param	index	The position of the character to be read from  \a <b>'str'</b>. If  \a
-				<b>'index'</b> is negative, it is counted from the end of the string
-				towards the beginning. -1 is the index of the last character of
-				 \a <b>'str'</b>.
+\param	index	The position of the character to be read from \a '<b>str</b>'. If
+				\a '<b>index</b>' is negative, it is counted from the end of the
+				string towards the beginning. -1 is the index of the last character
+				of \a '<b>str</b>'.
 
-\returns		The value of the character at position  \a <b>'index'</b>, or '\0' if
-				\a <b>'index'</b> is invalid or an error occurred.
+\returns		The value of the character at position \a '<b>index</b>', or '\0'
+				if \a '<b>index</b>' is invalid or an error occurred.
 *//*==========================================================================*/
 int			 s_charat		( const s_string_t * restrict str, ssize_t index );
 /*=========================================================================*//**
-\brief			Returns a 'const char*' to the C-string that holds the characters
-				in s_string  \a <b>'str'</b>, starting at index  \a <b>'start'</b>. This pointer
-				can be passed to the standard C library functions.
+\brief			Returns a 'const char*' pointer to the C-string that holds the
+				characters in s_string \a '<b>str</b>', starting at index \a
+				'<b>start</b>'. This pointer can be passed to the standard C
+				library functions.
+
+				If '<b>str</b>' is a thread-safe s_string, then it must be locked
+				prior to the call to '<b>s_constcstr</b>', otherwise the function
+				will return a pointer to an empty string.
 
 \param	str		Pointer to the s_string.
 
-\param	start	Index of the first characters of \a <b>'str'</b> that the pointer will point.
+\param	start	Index of the first characters of \a '<b>str</b>' that the pointer
+				will point.
 
 \returns		Pointer to the C-string. It will never be NULL. In case the result
 				would be a NULL pointer, the function returns a pointer to a
@@ -1205,21 +1366,21 @@ int			 s_charat		( const s_string_t * restrict str, ssize_t index );
 *//*==========================================================================*/
 const char  *s_constcstr	( const s_string_t * restrict str, ssize_t start );
 /*=========================================================================*//**
-\brief			Replaces a single character of s_string \a <b>'str'</b> at position  \a
-				<b>'index'</b> with the character in  \a <b>'value'</b>.
+\brief			Replaces a single character of s_string \a '<b>str</b>' at
+				position \a '<b>index</b>' with the character in \a '<b>value</b>'.
 
 \param	str		Pointer to the s_string to be changed.
 
-\param	index	Position of the character that will be replaced. \a <b>'index'</b> can
-				point to a character beyond the current length of the string,
-				but it must not be beyond the maximum length the string can
-				hold. If \a <b>'index'</b> is beyond the current length, the bytes
+\param	index	Position of the character that will be replaced. \a '<b>index</b>'
+				can point to a character beyond the current length of the string,
+				but it must not be beyond the maximum length the string can hold.
+				If \a '<b>index</b>' is beyond the current length, the bytes
 				between the current end of the string and the newly inserted
-				character are filled with  \a <b>'filler'</b>. \a <b>'index'</b> can be negative,
-				in which case it is counted back from the end. index -1 is the
-				last character of the string.
+				character are filled with \a '<b>filler</b>'. \a '<b>index</b>'
+				can be negative, in which case it is counted back from the end.
+				index -1 is the last character of the string.
 
-\param	value	Character to be inserted into  \a <b>'str'</b>.
+\param	value	Character to be inserted into \a '<b>str</b>'.
 
 \param	filler	Character used to fill any extra space created by inserting a
 				character beyond the current length of the string.
@@ -1229,21 +1390,22 @@ const char  *s_constcstr	( const s_string_t * restrict str, ssize_t start );
 *//*==========================================================================*/
 ssize_t		 s_setcharat	(		s_string_t * restrict str, ssize_t index, int value, int filler );
 /*=========================================================================*//**
-\brief			Appends a single character to the end of string  \a <b>'str'</b>. If  \a
-				<b>'str'</b> is already at its maximum length, the operation will be
-				ignored.
+\brief			Appends a single character to the end of string \a '<b>str</b>'.
+				If \a '<b>str</b>' is already at its maximum length, the operation
+				will be ignored.
 
-\param	str		Pointer to the s_string to receive the character in  \a <b>'value'</b>.
+\param	str		Pointer to the s_string to receive the character in \a '<b>value
+				</b>'.
 
-\param	value	Character to be appended to  \a <b>'str'</b>.
+\param	value	Character to be appended to \a '<b>str</b>'.
 
-\returns		The new length of \a <b>'str'</b> after the character \a <b>'value'</b> is
-				appended or a negative value if an error occurred.
+\returns		The new length of \a '<b>str</b>' after the character \a '<b>value
+				</b>' is appended or a negative value if an error occurred.
 *//*==========================================================================*/
 ssize_t		 s_appendchar	(		s_string_t * restrict str, int value );
 /*=========================================================================*//**
-\brief			Deletes a portion of s_string \a <b>'str'</b> between indexes \a <b>'start'</b> and
-				 \a <b>'end'</b>, inclusive.
+\brief			Deletes a portion of s_string \a '<b>str</b>' between indexes \a
+				'<b>start</b>' and \a '<b>end</b>', inclusive.
 
 \param	str		Pointer to the s_string to have characters deleted.
 
@@ -1256,8 +1418,8 @@ ssize_t		 s_appendchar	(		s_string_t * restrict str, int value );
 *//*==========================================================================*/
 ssize_t		 s_delete_e		(		s_string_t * restrict str, ssize_t start, ssize_t end );
 /*=========================================================================*//**
-\brief			Deletes a portion of s_string \a <b>'str'</b> starting at index  \a <b>'start'</b>
-				and with length  \a <b>'len'</b>.
+\brief			Deletes a portion of s_string \a '<b>str</b>' starting at index
+				\a '<b>start</b>' and with length \a '<b>len</b>'.
 
 \param	str		Pointer to the s_string to have characters deleted.
 
@@ -1270,13 +1432,13 @@ ssize_t		 s_delete_e		(		s_string_t * restrict str, ssize_t start, ssize_t end )
 *//*==========================================================================*/
 ssize_t		 s_delete_l		(		s_string_t * restrict str, ssize_t start, ssize_t len );
 /*=========================================================================*//**
-\brief			Truncates the length of string \a <b>'str'</b> to at most  \a <b>'len'</b>
-				characters.
+\brief			Truncates the length of string \a '<b>str</b>' to at most \a '
+				<b>len</b>' characters.
 
 \param	str		Pointer to the s_string to be truncated.
 
-\param	len		The new length of s_string  \a <b>'str'</b>, or if it is negative, how
-				many characters are to be removed.
+\param	len		The new length of s_string \a '<b>str</b>', or if it is negative,
+				how many characters are to be removed.
 
 \returns		How many characters were removed or a negative value if an error
 				occurred.
@@ -1284,11 +1446,12 @@ ssize_t		 s_delete_l		(		s_string_t * restrict str, ssize_t start, ssize_t len )
 ssize_t		 s_truncate		(		s_string_t * restrict str, ssize_t len );
 ssize_t		 s_strfit		( s_string_t *str, ssize_t length );
 /*=========================================================================*//**
-\brief			Appends the contents of the portion of s_string pointed to by  \a
-				<b>'src'</b> starting at \a <b>'srcstart'</b> to the end of the s_string pointed
-				to by  \a <b>'dst'</b>. In case the resulting string would be longer than
-				the maximum length \a <b>'dst'</b> can hold, only enough characters to
-				fill \a <b>'dst'</b> will be copied.
+\brief			Appends the contents of the portion of s_string pointed to by \a
+				'<b>src</b>' starting at \a '<b>srcstart</b>' to the end of the
+				s_string pointed to by \a '<b>dst</b>'. In case the resulting
+				string would be longer than the maximum length \a '<b>dst</b>'
+				can hold, only enough characters to fill \a '<b>dst</b>' will be
+				copied.
 
 \param	dst		Pointer to the destination s_string.
 
@@ -1296,232 +1459,249 @@ ssize_t		 s_strfit		( s_string_t *str, ssize_t length );
 
 \param	srcstart
 
-\returns		The new length of \a <b>'dst'</b> after the appending or a negative value
-				if an error occurred.
+\returns		The new length of \a '<b>dst</b>' after the appending or a
+				negative value if an error occurred.
 *//*==========================================================================*/
 ssize_t		 s_strcat		(		s_string_t *dst, const s_string_t *src, ssize_t srcstart );
 /*=========================================================================*//**
-\brief			Appends the contents of the C-string pointed to by \a <b>'src'</b> to the
-				end of the s_string pointed to by  \a <b>'dst'</b>. In case the resulting
-				string would be longer than the maximum length \a <b>'dst'</b> can hold,
-				only enough characters to fill \a <b>'dst'</b> will be copied.
+\brief			Appends the contents of the C-string pointed to by \a '<b>src</b>'
+				to the end of the s_string pointed to by \a '<b>dst</b>'. In case
+				the resulting string would be longer than the maximum length \a
+				'<b>dst</b>' can hold, only enough characters to fill \a '<b>dst
+				</b>' will be copied.
 
 \param	dst		Pointer to the destination s_string.
 
 \param	src		Pointer to the source C-string.
 
-\returns		The new length of \a <b>'dst'</b> after the appending or a negative value
-				if an error occurred.
+\returns		The new length of \a '<b>dst</b>' after the appending or a
+				negative value if an error occurred.
 *//*==========================================================================*/
 ssize_t		 s_strcat_c		(		s_string_t *dst, const char		*src );
 /*=========================================================================*//**
 \brief			Appends characters from the beginning of the s_string pointed to
-				by \a <b>'src'</b> to the end of the s_string pointed to by \a <b>'dst'</b> to
-				make \a <b>'dst'</b> up to \a <b>'len'</b> characters long. If \a <b>'dst'</b> is already  \a
-				<b>'len'</b> characters long or more, no characters will be copied. If  \a
-				<b>'src'</b> does not contain enough characters then \a <b>'dst'</b> will not
-				reach length  \a <b>'len'</b>.
+				by \a '<b>src</b>' to the end of the s_string pointed to by \a
+				'<b>dst</b>' to make \a '<b>dst</b>' up to \a '<b>len</b>'
+				characters long. If \a '<b>dst</b>' is already \a '<b>len</b>'
+				characters long or more, no characters will be copied. If \a
+				'<b>src</b>' does not contain enough characters then \a '<b>dst
+				</b>' will not reach length \a '<b>len</b>'.
 
 \param	dst		Pointer to the destination s_string.
 
 \param	src		Pointer to the source s_string.
 
-\param	len		The length \a <b>'dst'</b> should have after the append.
+\param	len		The length \a '<b>dst</b>' should have after the append.
 
-\returns		The number of characters stored in \a <b>'dst'</b> or a negative number
-				in case of error.
+\returns		The number of characters stored in \a '<b>dst</b>' or a
+				negative number in case of error.
 *//*==========================================================================*/
 ssize_t		 s_strlcat		(		s_string_t *dst, const s_string_t *src, ssize_t srcstart, ssize_t len );
 /*=========================================================================*//**
 \brief			Appends characters from the beginning of the C-string pointed to
-				by \a <b>'src'</b> to the end of the s_string pointed to by \a <b>'dst'</b> to
-				make \a <b>'dst'</b> up to \a <b>'len'</b> characters long. If \a <b>'dst'</b> is alredy  \a
-				<b>'len'</b> characters long or more, no characters will be copied. If  \a
-				<b>'src'</b> does not contain enough characters then \a <b>'dst'</b> will not
-				reach length  \a <b>'len'</b>.
+				by \a '<b>src</b>' to the end of the s_string pointed to by \a
+				'<b>dst</b>' to make \a '<b>dst</b>' up to \a '<b>len</b>'
+				characters long. If \a '<b>dst</b>' is alredy \a '<b>len</b>'
+				characters long or more, no characters will be copied. If \a
+				'<b>src</b>' does not contain enough characters then \a '<b>dst
+				</b>' will not reach length \a '<b>len</b>'.
 
 \param	dst		Pointer to the destination s_string.
 
 \param	src		Pointer to the source C-string.
 
-\param	len		The length \a <b>'dst'</b> should have after the append.
+\param	len		The length \a '<b>dst</b>' should have after the append.
 
-\returns		The number of characters stored in \a <b>'dst'</b> or a negative number
-				in case of error.
+\returns		The number of characters stored in \a '<b>dst</b>' or a negative
+				number in case of error.
 *//*==========================================================================*/
 ssize_t		 s_strlcat_c	(		s_string_t *dst, const char		*src, ssize_t len );
 /*=========================================================================*//**
-\brief			Appends up to \a <b>'len'</b> characters from the beginning of the
-				s_string pointed to by \a <b>'src'</b> to the end of the s_string pointed
-				to by  \a <b>'dst'</b>.
+\brief			Appends up to \a '<b>len</b>' characters from the beginning of
+				the s_string pointed to by \a '<b>src</b>' to the end of the
+				s_string pointed to by \a '<b>dst</b>'.
 
 \param	dst		Pointer to the destination s_string.
 
 \param	src		Pointer to the source s_string.
 
-\param	len		The maximum number of characters to copy from \a <b>'src'</b> to  \a <b>'dst'</b>.
+\param	len		The maximum number of characters to copy from \a '<b>src</b>' to
+				\a '<b>dst</b>'.
 
-\returns		The number of characters stored in \a <b>'dst'</b> or a negative number
-				in case of error.
+\returns		The number of characters stored in \a '<b>dst</b>' or a negative
+				number in case of error.
 *//*==========================================================================*/
 ssize_t		 s_strncat		(		s_string_t *dst, const s_string_t *src, ssize_t srcstart, ssize_t len );
 /*=========================================================================*//**
-\brief			Appends up to \a <b>'len'</b> characters from the beginning of the
-				C-string pointed to by \a <b>'src'</b> to the end of the s_string pointed
-				to by  \a <b>'dst'</b>.
+\brief			Appends up to \a '<b>len</b>' characters from the beginning of
+				the C-string pointed to by \a '<b>src</b>' to the end of the
+				s_string pointed to by \a '<b>dst</b>'.
 
 \param	dst		Pointer to the destination s_string.
 
 \param	src		Pointer to the source C-string.
 
-\param	len		The maximum number of characters to copy from \a <b>'src'</b> to  \a <b>'dst'</b>.
+\param	len		The maximum number of characters to copy from \a '<b>src</b>' to
+				\a '<b>dst</b>'.
 
-\returns		The number of characters stored in \a <b>'dst'</b> or a negative number
-				in case of error.
+\returns		The number of characters stored in \a '<b>dst</b>' or a negative
+				number in case of error.
 *//*==========================================================================*/
 ssize_t		 s_strncat_c	(		s_string_t *dst, const char		*src, ssize_t len );
 /*=========================================================================*//**
-\brief			Copies the contents of the s_string pointed to by \a <b>'src'</b> into
-				the s_string pointed to by  \a <b>'dst'</b>. The previous content of  \a
-				<b>'dst'</b> is lost.
+\brief			Copies the contents of the s_string pointed to by \a '<b>src</b>'
+				into the s_string pointed to by \a '<b>dst</b>'. The previous
+				content of \a '<b>dst</b>' is lost.
 
 \param	dst		Pointer to the destination s_string.
 
 \param	src		Pointer to the source s_string.
 
-\returns		The number of characters stored in \a <b>'dst'</b> or a negative number
-				in case of error.
+\returns		The number of characters stored in \a '<b>dst</b>' or a negative
+				number in case of error.
 *//*==========================================================================*/
 ssize_t		 s_strcpy		(		s_string_t * restrict dst, const s_string_t * restrict src, ssize_t srcstart );
 /*=========================================================================*//**
-\brief			Copies the contents of the C-string pointed to by \a <b>'src'</b> into
-				the s_string pointed to by  \a <b>'dst'</b>. The previous content of  \a
-				<b>'dst'</b> is lost.
+\brief			Copies the contents of the C-string pointed to by \a '<b>src</b>'
+				into the s_string pointed to by \a '<b>dst</b>'. The previous
+				content of \a '<b>dst</b>' is lost.
 
 \param	dst		Pointer to the destination s_string.
 
 \param	src		Pointer to the source C-string (null character terminated).
 
-\returns		The number of characters stored in \a <b>'dst'</b> or a negative number
-				in case of error.
+\returns		The number of characters stored in \a '<b>dst</b>' or a negative
+				number in case of error.
 *//*==========================================================================*/
 ssize_t		 s_strcpy_c		(		s_string_t * restrict dst, const char		* restrict src );
 /*=========================================================================*//**
-\brief			Copies up to \a <b>'len'</b> characters of the contents of the s_string
-				pointed to by \a <b>'src'</b> into the s_string pointed to by  \a <b>'dst'</b>. The
-				previous content of \a <b>'dst'</b> is lost.
+\brief			Copies up to \a '<b>len</b>' characters of the contents of the
+				s_string pointed to by \a '<b>src</b>' into the s_string pointed
+				to by \a '<b>dst</b>'. The previous content of \a '<b>dst</b>' is
+				lost.
 
 \param	dst		Pointer to the destination s_string.
 
 \param	src		Pointer to the source s_string.
 
-\param	len		The maximum number of characters to copy from \a <b>'src'</b> to  \a <b>'dst'</b>.
+\param	len		The maximum number of characters to copy from \a '<b>src</b>' to
+				\a '<b>dst</b>'.
 
-\returns		The number of characters stored in \a <b>'dst'</b> or a negative number
-				in case of error.
+\returns		The number of characters stored in \a '<b>dst</b>' or a negative
+				number in case of error.
 *//*==========================================================================*/
 ssize_t		 s_strlcpy		(		s_string_t * restrict dst, const s_string_t * restrict src, ssize_t srcstart, ssize_t len );
 /*=========================================================================*//**
-\brief			Copies up to \a <b>'len'</b> characters of the contents of the C-string
-				pointed to by \a <b>'src'</b> into the s_string pointed to by  \a <b>'dst'</b>. The
-				previous content of \a <b>'dst'</b> is lost.
+\brief			Copies up to \a '<b>len</b>' characters of the contents of the
+				C-string pointed to by \a '<b>src</b>' into the s_string pointed
+				to by \a '<b>dst</b>'. The previous content of \a '<b>dst</b>'
+				is lost.
 
 \param	dst		Pointer to the destination s_string.
 
 \param	src		Pointer to the source C-string.
 
-\param	len		The maximum number of characters to copy from \a <b>'src'</b> to  \a <b>'dst'</b>.
+\param	len		The maximum number of characters to copy from \a '<b>src</b>' to
+				\a '<b>dst</b>'.
 
-\returns		The number of characters stored in \a <b>'dst'</b> or a negative number
-				in case of error.
+\returns		The number of characters stored in \a '<b>dst</b>' or a negative
+				number in case of error.
 *//*==========================================================================*/
 ssize_t		 s_strlcpy_c	(		s_string_t * restrict dst, const char		* restrict src, ssize_t len );
 /*=========================================================================*//**
-\brief			Compares two s_strings \a <b>'s1'</b> and \a <b>'s2'</b> character by character.
+\brief			Compares two s_strings \a '<b>s1</b>' and \a '<b>s2</b>' character
+				by character.
 
 \param	s1		The first s_string to be compared.
 
 \param	s2		The second s_string to be compared.
 
-\returns		A negative value if \a <b>'s1'</b> is lexicographically before  \a <b>'s2'</b>,
-				zero if both are equal and positive if \a <b>'s1'</b> is
-				lexicographically after  \a <b>'s2'</b>. When the value is not zero, its
-				modulus is the index where the difference was found plus one.
+\returns		A negative value if \a '<b>s1</b>' is lexicographically before \a
+				'<b>s2</b>', zero if both are equal and positive if \a '<b>s1</b>'
+				is  lexicographically after \a '<b>s2</b>'. When the value is not
+				zero, its modulus is the index where the difference was found plus
+				one.
 *//*==========================================================================*/
 int			 s_strcmp		( const s_string_t *s1,  ssize_t s1start, const s_string_t *s2, ssize_t s2start );
 /*=========================================================================*//**
-\brief			Compares the s_string \a <b>'s1'</b> and the C-string \a <b>'s2'</b> character
-				by character.
+\brief			Compares the s_string \a '<b>s1</b>' and the C-string \a '<b>s2
+				</b>' character by character.
 
 \param	s1		The first string to be compared.
 
 \param	s2		The second string to be compared.
 
-\returns		A negative value if \a <b>'s1'</b> is lexicographically before  \a <b>'s2'</b>,
-				zero if both are equal and positive if \a <b>'s1'</b> is
-				lexicographically after  \a <b>'s2'</b>. When the value is not zero, its
-				modulus is the index where the difference was found plus one.
+\returns		A negative value if \a '<b>s1</b>' is lexicographically before \a
+				'<b>s2</b>', zero if both are equal and positive if \a '<b>s1</b>'
+				is  lexicographically after \a '<b>s2</b>'. When the value is not
+				zero, its modulus is the index where the difference was found plus
+				one.
 *//*==========================================================================*/
 int			 s_strcmp_c		( const s_string_t *s1,  ssize_t s1start, const char		 *s2 				    );
 /*=========================================================================*//**
-\brief			Compares the C-string \a <b>'s1'</b> and the s_string \a <b>'s2'</b> character
-				by character.
+\brief			Compares the C-string \a '<b>s1</b>' and the s_string \a '<b>s2
+				</b>' character by character.
 
 \param	s1		The first string to be compared.
 
 \param	s2		The second string to be compared.
 
-\returns		A negative value if \a <b>'s1'</b> is lexicographically before  \a <b>'s2'</b>,
-				zero if both are equal and positive if \a <b>'s1'</b> is
-				lexicographically after  \a <b>'s2'</b>. When the value is not zero, its
-				modulus is the index where the difference was found plus one.
+\returns		A negative value if \a '<b>s1</b>' is lexicographically before
+				\a '<b>s2</b>', zero if both are equal and positive if \a '<b>
+				s1</b>' is lexicographically after \a '<b>s2</b>'. When the
+				value is not zero, its modulus is the index where the difference
+				was found plus one.
 *//*==========================================================================*/
 int			 c_strcmp_s		( const char	   *s1,					const s_string_t *s2, ssize_t s2start );
 /*=========================================================================*//**
-\brief			Compares two s_strings \a <b>'s1'</b> and \a <b>'s2'</b> character by character
-				ignoring the case.
+\brief			Compares two s_strings \a '<b>s1</b>' and \a '<b>s2</b>' character
+				by character ignoring the case.
 
 \param	s1		The first s_string to be compared.
 
 \param	s2		The second s_string to be compared.
 
-\returns		A negative value if \a <b>'s1'</b> is lexicographically before  \a <b>'s2'</b>,
-				zero if both are equal and positive if \a <b>'s1'</b> is
-				lexicographically after  \a <b>'s2'</b>. When the value is not zero, its
-				modulus is the index where the difference was found plus one.
+\returns		A negative value if \a '<b>s1</b>' is lexicographically before \a
+				'<b>s2</b>', zero if both are equal and positive if \a '<b>s1</b>'
+				is lexicographically after \a '<b>s2</b>'. When the value is not
+				zero, its modulus is the index where the difference was found plus
+				one.
 *//*==========================================================================*/
 int			 s_stricmp		( const s_string_t *s1,  ssize_t s1start, const s_string_t *s2, ssize_t s2start );
 /*=========================================================================*//**
-\brief			Compares the s_string \a <b>'s1'</b> and the C-string \a <b>'s2'</b> character
-				by character ignoring the case.
+\brief			Compares the s_string \a '<b>s1</b>' and the C-string \a '<b>s2
+				</b>' character by character ignoring the case.
 
 \param	s1		The first string to be compared.
 
 \param	s2		The second string to be compared.
 
-\returns		A negative value if \a <b>'s1'</b> is lexicographically before  \a <b>'s2'</b>,
-				zero if both are equal and positive if \a <b>'s1'</b> is
-				lexicographically after  \a <b>'s2'</b>. When the value is not zero, its
-				modulus is the index where the difference was found plus one.
+\returns		A negative value if \a '<b>s1</b>' is lexicographically before \a
+				'<b>s2</b>', zero if both are equal and positive if \a '<b>s1</b>'
+				is lexicographically after \a '<b>s2</b>'. When the value is not
+				zero, its modulus is the index where the difference was found plus
+				one.
 *//*==========================================================================*/
 int			 s_stricmp_c	( const s_string_t *s1,  ssize_t s1start, const char		 *s2				    );
 /*=========================================================================*//**
-\brief			Compares the C-string \a <b>'s1'</b> and the s_string \a <b>'s2'</b> character
-				by character ignoring the case.
+\brief			Compares the C-string \a '<b>s1</b>' and the s_string \a '<b>s2
+				</b>' character by character ignoring the case.
 
 \param	s1		The first string to be compared.
 
 \param	s2		The second string to be compared.
 
-\returns		A negative value if \a <b>'s1'</b> is lexicographically before  \a <b>'s2'</b>,
-				zero if both are equal and positive if \a <b>'s1'</b> is
-				lexicographically after  \a <b>'s2'</b>. When the value is not zero, its
-				modulus is the index where the difference was found plus one.
+\returns		A negative value if \a '<b>s1</b>' is lexicographically before \a
+				'<b>s2</b>',
+				zero if both are equal and positive if \a '<b>s1</b>' is
+				lexicographically after \a '<b>s2</b>'. When the value is not
+				zero, its modulus is the index where the difference was found
+				plus one.
 *//*==========================================================================*/
 int			 c_stricmp_s	( const char	   *s1,					const s_string_t *s2, ssize_t s2start );
 /*=========================================================================*//**
-\brief			Compares up to \a <b>'len'</b> characters of two s_strings \a <b>'s1'</b> and  \a
-				<b>'s2'</b> character by character.
+\brief			Compares up to \a '<b>len</b>' characters of two s_strings \a
+				'<b>s1</b>' and \a '<b>s2</b>' character by character.
 
 \param	s1		The first s_string to be compared.
 
@@ -1529,15 +1709,16 @@ int			 c_stricmp_s	( const char	   *s1,					const s_string_t *s2, ssize_t s2star
 
 \param	len		The maximum number of characters to compare.
 
-\returns		A negative value if \a <b>'s1'</b> is lexicographically before  \a <b>'s2'</b>,
-				zero if both are equal and positive if \a <b>'s1'</b> is
-				lexicographically after  \a <b>'s2'</b>. When the value is not zero, its
-				modulus is the index where the difference was found plus one.
+\returns		A negative value if \a '<b>s1</b>' is lexicographically before
+				\a '<b>s2</b>', zero if both are equal and positive if \a '<b>
+				s1</b>' is lexicographically after \a '<b>s2</b>'. When the
+				value is not zero, its modulus is the index where the difference
+				was found plus one.
 *//*==========================================================================*/
 int			 s_strncmp		( const s_string_t *s1,  ssize_t s1start, const s_string_t *s2, ssize_t s2start, ssize_t len );
 /*=========================================================================*//**
-\brief			Compares up to \a <b>'len'</b> characters of an s_string \a <b>'s1'</b> and a
-				C-string \a <b>'s2'</b> character by character.
+\brief			Compares up to \a '<b>len</b>' characters of an s_string \a '<b>
+				s1</b>' and a C-string \a '<b>s2</b>' character by character.
 
 \param	s1		The first string to be compared.
 
@@ -1545,15 +1726,16 @@ int			 s_strncmp		( const s_string_t *s1,  ssize_t s1start, const s_string_t *s2
 
 \param	len		The maximum number of characters to compare.
 
-\returns		A negative value if \a <b>'s1'</b> is lexicographically before  \a <b>'s2'</b>,
-				zero if both are equal, and positive if \a <b>'s1'</b> is
-				lexicographically after  \a <b>'s2'</b>. When the value is not zero, its
-				modulus is the index where the difference was found plus one.
+\returns		A negative value if \a '<b>s1</b>' is lexicographically before \a
+				'<b>s2</b>', zero if both are equal, and positive if \a '<b>s1
+				</b>' is lexicographically after \a '<b>s2</b>'. When the value
+				is not zero, its modulus is the index where the difference was
+				found plus one.
 *//*==========================================================================*/
 int			 s_strncmp_c	( const s_string_t *s1,  ssize_t s1start, const char		 *s2,					 ssize_t len );
 /*=========================================================================*//**
-\brief			Compares up to \a <b>'len'</b> characters of a C-_string \a <b>'s1'</b> and an
-				s_string \a <b>'s2'</b> character by character.
+\brief			Compares up to \a '<b>len</b>' characters of a C-_string \a '<b>
+				s1</b>' and an s_string \a '<b>s2</b>' character by character.
 
 \param	s1		The first string to be compared.
 
@@ -1561,15 +1743,17 @@ int			 s_strncmp_c	( const s_string_t *s1,  ssize_t s1start, const char		 *s2,		
 
 \param	len		The maximum number of characters to compare.
 
-\returns		A negative value if \a <b>'s1'</b> is lexicographically before  \a <b>'s2'</b>,
-				zero if both are equal, and positive if \a <b>'s1'</b> is
-				lexicographically after  \a <b>'s2'</b>. When the value is not zero, its
-				modulus is the index where the difference was found plus one.
+\returns		A negative value if \a '<b>s1</b>' is lexicographically before
+				\a '<b>s2</b>', zero if both are equal, and positive if \a '<b>
+				s1</b>' is lexicographically after \a '<b>s2</b>'. When the
+				value is not zero, its modulus is the index where the difference
+				was found plus one.
 *//*==========================================================================*/
 int			 c_strncmp_s	( const char	   *s1,					const s_string_t *s2, ssize_t s2start, ssize_t len );
 /*=========================================================================*//**
-\brief			Compares up to \a <b>'len'</b> characters of two s_strings \a <b>'s1'</b> and  \a
-				<b>'s2'</b> character by character ignoring the case.
+\brief			Compares up to \a '<b>len</b>' characters of two s_strings \a '
+				<b>s1</b>' and \a '<b>s2</b>' character by character ignoring the
+				case.
 
 \param	s1		The first s_string to be compared.
 
@@ -1577,15 +1761,17 @@ int			 c_strncmp_s	( const char	   *s1,					const s_string_t *s2, ssize_t s2star
 
 \param	len		The maximum number of characters to compare.
 
-\returns		A negative value if \a <b>'s1'</b> is lexicographically before  \a <b>'s2'</b>,
-				zero if both are equal and positive if \a <b>'s1'</b> is
-				lexicographically after  \a <b>'s2'</b>. When the value is not zero, its
-				modulus is the index where the difference was found plus one.
+\returns		A negative value if \a '<b>s1</b>' is lexicographically before \a
+				'<b>s2</b>', zero if both are equal and positive if \a '<b>s1</b>'
+				is lexicographically after \a '<b>s2</b>'. When the value is not
+				zero, its modulus is the index where the difference was found plus
+				one.
 *//*==========================================================================*/
 int			 s_strnicmp		( const s_string_t *s1,  ssize_t s1start, const s_string_t *s2, ssize_t s2start, ssize_t len );
 /*=========================================================================*//**
-\brief			Compares up to \a <b>'len'</b> characters of an s_string \a <b>'s1'</b> and a
-				C-string \a <b>'s2'</b> character by character ignoring the case.
+\brief			Compares up to \a '<b>len</b>' characters of an s_string \a '<b>
+				s1</b>' and a C-string \a '<b>s2</b>' character by character
+				ignoring the case.
 
 \param	s1		The first string to be compared.
 
@@ -1593,15 +1779,17 @@ int			 s_strnicmp		( const s_string_t *s1,  ssize_t s1start, const s_string_t *s
 
 \param	len		The maximum number of characters to compare.
 
-\returns		A negative value if \a <b>'s1'</b> is lexicographically before  \a <b>'s2'</b>,
-				zero if both are equal, and positive if \a <b>'s1'</b> is
-				lexicographically after  \a <b>'s2'</b>. When the value is not zero, its
-				modulus is the index where the difference was found plus one.
+\returns		A negative value if \a '<b>s1</b>' is lexicographically before
+				\a '<b>s2</b>', zero if both are equal, and positive if \a '<b>
+				s1</b>' is lexicographically after \a '<b>s2</b>'. When the
+				value is not zero, its modulus is the index where the difference
+				was found plus one.
 *//*==========================================================================*/
 int			 s_strnicmp_c	( const s_string_t *s1,  ssize_t s1start, const char		 *s2,					 ssize_t len );
 /*=========================================================================*//**
-\brief			Compares up to \a <b>'len'</b> characters of a C-string \a <b>'s1'</b> and an
-				s_string \a <b>'s2'</b> character by character ignoring the case.
+\brief			Compares up to \a '<b>len</b>' characters of a C-string \a '<b>s1
+				</b>' and an s_string \a '<b>s2</b>' character by character
+				ignoring the case.
 
 \param	s1		The first string to be compared.
 
@@ -1609,94 +1797,96 @@ int			 s_strnicmp_c	( const s_string_t *s1,  ssize_t s1start, const char		 *s2,	
 
 \param	len		The maximum number of characters to compare.
 
-\returns		A negative value if \a <b>'s1'</b> is lexicographically before  \a <b>'s2'</b>,
-				zero if both are equal, and positive if \a <b>'s1'</b> is
-				lexicographically after  \a <b>'s2'</b>. When the value is not zero, its
-				modulus is the index where the difference was found plus one.
+\returns		A negative value if \a '<b>s1</b>' is lexicographically before
+				\a '<b>s2</b>', zero if both are equal, and positive if \a '<b>
+				s1</b>' is lexicographically after \a '<b>s2</b>'. When the
+				value is not zero, its modulus is the index where the difference
+				was found plus one.
 *//*==========================================================================*/
 int			 c_strnicmp_s	( const char	   *s1,					const s_string_t *s2, ssize_t s2start, ssize_t len );
 /*=========================================================================*//**
-\brief			Returns the length of the portion of s_string \a <b>'str'</b> beginning
-				at index \a <b>'start'</b> that is comprised only of characters belonging
-				to the portion of s_string \a <b>'charset'</b> beginning at index  \a <b>'csstart'</b>.
+\brief			Returns the length of the portion of s_string \a '<b>str</b>'
+				beginning at index \a '<b>start</b>' that is comprised only of
+				characters belonging to the portion of s_string \a '<b>charset
+				</b>' beginning at index \a '<b>csstart</b>'.
 
-\param	str		Pointer to the s_string that will be scanned to find any characters
-				from  \a <b>'charset'</b>.
+\param	str		Pointer to the s_string that will be scanned to find any
+				characters from \a '<b>charset</b>'.
 
 \param	start	The index at which the search is to begin.
 
 \param	charset	Pointer to the s_string that contains the set of characters to
-				be found in  \a <b>'str'</b>.
+				be found in \a '<b>str</b>'.
 
-\param	csstart	The index of the first character of \a <b>'charset'</b> that is to be
-				searched for. That character and all the others until the end of
-				\a <b>'charset'</b> will be included in the searched.
+\param	csstart	The index of the first character of \a '<b>charset</b>' that is
+				to be searched for. That character and all the others until the
+				end of \a '<b>charset</b>' will be included in the searched.
 
-\returns		The length of the portion at the beginning of \a <b>'str'</b> that is
-				comprised only of characters in  \a <b>'charset'</b>, or a negative value
-				if there is an error.
+\returns		The length of the portion at the beginning of \a '<b>str</b>'
+				that is comprised only of characters in \a '<b>charset</b>',
+				or a negative value if there is an error.
 *//*==========================================================================*/
 ssize_t		 s_strspn		( const s_string_t * restrict str, ssize_t start, const s_string_t * restrict charset, ssize_t csstart );
 /*=========================================================================*//**
-\brief			Returns the length of the portion of s_string \a <b>'str'</b> beginning
-				at index \a <b>'start'</b> that is comprised only of characters belonging
-				to C-string  \a <b>'charset'</b>.
+\brief			Returns the length of the portion of s_string \a '<b>str</b>'
+				beginning at index \a '<b>start</b>' that is comprised only of
+				characters belonging to C-string \a '<b>charset</b>'.
 
 \param	str		Pointer to the s_string that will be scanned to find any
-				characters from  \a <b>'charset'</b>.
+				characters from \a '<b>charset</b>'.
 
 \param	charset	Pointer to the C-string that contains the set of characters to
-				be found in  \a <b>'str'</b>.
+				be found in \a '<b>str</b>'.
 
 \param	start	The index at which the search is to begin.
 
-\returns		The length of the portion at the beginning of \a <b>'str'</b> that is
-				comprised only of characters in  \a <b>'charset'</b>, or a negative value
-				if there is an error.
+\returns		The length of the portion at the beginning of \a '<b>str</b>'
+				that is comprised only of characters in \a '<b>charset</b>',
+				or a negative value if there is an error.
 *//*==========================================================================*/
 ssize_t		 s_strspn_c		( const s_string_t * restrict str, ssize_t start, const char	   * restrict charset );
 /*=========================================================================*//**
-\brief			Returns the length of the portion of s_string \a <b>'str'</b> beginning
-				at index \a <b>'start'</b> that is comprised only of characters NOT
-				belonging to s_string  \a <b>'charset'</b>.
+\brief			Returns the length of the portion of s_string \a '<b>str</b>'
+				beginning at index \a '<b>start</b>' that is comprised only of
+				characters NOT belonging to s_string \a '<b>charset</b>'.
 
 \param	str		Pointer to the s_string that will be scanned to find any
-				characters from  \a <b>'charset'</b>.
+				characters from \a '<b>charset</b>'.
 
 \param	start	The index at which the search is to begin.
 
 \param	charset	Pointer to the s_string that contains the set of characters to
-				be found in  \a <b>'str'</b>.
+				be found in \a '<b>str</b>'.
 
 \param	csstart	.
 
-\returns		The length of the portion at the beginning of \a <b>'str'</b> that has
-				none of the characters in  \a <b>'charset'</b>, or a negative value if
-				there is an error.
+\returns		The length of the portion at the beginning of \a '<b>str</b>'
+				that has none of the characters in \a '<b>charset</b>', or a
+				negative value if there is an error.
 *//*==========================================================================*/
 ssize_t		 s_strcspn		( const s_string_t * restrict str, ssize_t start, const s_string_t * restrict charset, ssize_t csstart );
 /*=========================================================================*//**
-\brief			Returns the length of the portion of s_string \a <b>'str'</b> beginning
-				at index \a <b>'start'</b> that is comprised only of characters NOT
-				belonging to C-string  \a <b>'charset'</b>.
+\brief			Returns the length of the portion of s_string \a '<b>str</b>'
+				beginning at index \a '<b>start</b>' that is comprised only of
+				characters NOT belonging to C-string \a '<b>charset</b>'.
 
 \param	str		Pointer to the s_string that will be scanned to find any
-				characters from  \a <b>'charset'</b>.
+				characters from \a '<b>charset</b>'.
 
 \param	charset	Pointer to the C-string that contains the set of characters to
-				be found in  \a <b>'str'</b>.
+				be found in \a '<b>str</b>'.
 
 \param	start	The index at which the search is to start.
 
-\returns		The length of the portion at the beginning of \a <b>'str'</b> that has
-				none of the characters in  \a <b>'charset'</b>, or a negative value if
-				there is an error.
+\returns		The length of the portion at the beginning of \a '<b>str</b>'
+				that has none of the characters in \a '<b>charset</b>', or a
+				negative value if there is an error.
 *//*==========================================================================*/
 ssize_t		 s_strcspn_c	( const s_string_t * restrict str, ssize_t start, const char	   * restrict charset );
 /*=========================================================================*//**
-\brief			Finds the next token in s_string \a <b>'str'</b> delimited by characters
-				from s_string  \a <b>'delim'</b>, starting the search from the position
-				 \a <b>'start'</b>.
+\brief			Finds the next token in s_string \a '<b>str</b>' delimited by
+				characters from s_string \a '<b>delim</b>', starting the search
+				from the position \a '<b>start</b>'.
 
 \param	str		Pointer to the s_string that will be scanned to find the token.
 
@@ -1711,21 +1901,21 @@ ssize_t		 s_strcspn_c	( const s_string_t * restrict str, ssize_t start, const ch
 				be used as delimiters. The set of delimiters can vary from one
 				call to another.
 
-\param	delimstart	Index of the first character in \a <b>'charset'</b> that belongs to the
-				delimiters set.
+\param	delimstart	Index of the first character in \a '<b>charset</b>' that
+				belongs to the delimiters set.
 
 \param	length	Pointer to an ssize_t variable to receive the length of the
 				token just found. It can be NULL, in which case the length will
 				not be provided.
 
-\returns		The index of the character in \a <b>'str'</b> where the token begins, or
-				-1 if no token was found.
+\returns		The index of the character in \a '<b>str</b>' where the token
+				begins, or -1 if no token was found.
 *//*==========================================================================*/
 ssize_t		 s_strtok		( const s_string_t * restrict str, ssize_t * restrict start, const s_string_t * restrict delim, ssize_t delimstart, ssize_t * restrict length );
 /*=========================================================================*//**
-\brief			Finds the next token in the s_string \a <b>'str'</b> delimited by
-				characters from the C-string  \a <b>'delim'</b>, starting the search from
-				the position  \a <b>'start'</b>.
+\brief			Finds the next token in the s_string \a '<b>str</b>' delimited by
+				characters from the C-string \a '<b>delim</b>', starting the
+				search from the position \a '<b>start</b>'.
 
 \param	str		Pointer to the s_string that will be scanned to find the token.
 
@@ -1738,22 +1928,22 @@ ssize_t		 s_strtok		( const s_string_t * restrict str, ssize_t * restrict start,
 				be used as delimiters. The set of delimiters can vary from one
 				call to another.
 
-\param	delimstart	Index of the first character in \a <b>'charset'</b> that belongs to the
-				delimiters set.
+\param	delimstart	Index of the first character in \a '<b>charset</b>' that
+				belongs to the delimiters set.
 
 \param	length	Pointer to an ssize_t variable to receive the length of the
 				token just found. It can be NULL, in which case the length will
 				not be provided.
 
-\returns		The index of the character in \a <b>'str'</b> where the token begins, or
-				-1 if no token was found.
+\returns		The index of the character in \a '<b>str</b>' where the token
+				begins, or -1 if no token was found.
 *//*==========================================================================*/
 ssize_t		 s_strtok_c		( const s_string_t * restrict str, ssize_t * restrict start, const char		  * restrict delim, ssize_t * restrict length );
 /*=========================================================================*//**
-\brief			Finds the next token in the s_string \a <b>'str'</b> delimited
-				by characters from the s_string  \a <b>'delim'</b>, starting the
-				search from the position  \a <b>'start'</b>, and copies it to the
-				s_string  \a <b>'dst'</b>.
+\brief			Finds the next token in the s_string \a '<b>str</b>' delimited
+				by characters from the s_string \a '<b>delim</b>', starting the
+				search from the position \a '<b>start</b>', and copies it to the
+				s_string \a '<b>dst</b>'.
 
 \param	dst		Pointer to the s_string that will receive the token found.
 
@@ -1768,15 +1958,15 @@ ssize_t		 s_strtok_c		( const s_string_t * restrict str, ssize_t * restrict star
 				that can be used as the start for the next search, skipping the
 				token just found.
 
-\returns		The index of the character in \a <b>'str'</b> where the token
+\returns		The index of the character in \a '<b>str</b>' where the token
 				begins, or -1 if no token was found.
 *//*==========================================================================*/
 ssize_t		 s_strtok_s		(		s_string_t * restrict dst, const s_string_t * restrict str, ssize_t * restrict start, const s_string_t	  * restrict delim, ssize_t delimstart );
 /*=========================================================================*//**
-\brief			Finds the next token in the s_string \a <b>'str'</b> delimited
-				by characters from the C-string  \a <b>'delim'</b>, starting the
-				search from the position  \a <b>'start'</b>, and copies it to the
-				s_string  \a <b>'dst'</b>.
+\brief			Finds the next token in the s_string \a '<b>str</b>' delimited
+				by characters from the C-string \a '<b>delim</b>', starting the
+				search from the position \a '<b>start</b>', and copies it to the
+				s_string \a '<b>dst</b>'.
 
 \param	dst		Pointer to the s_string that will receive the token found.
 
@@ -1791,15 +1981,15 @@ ssize_t		 s_strtok_s		(		s_string_t * restrict dst, const s_string_t * restrict 
 				that can be used as the start for the next search, skipping the
 				token just found.
 
-\returns		The index of the character in \a <b>'str'</b> where the token
+\returns		The index of the character in \a '<b>str</b>' where the token
 				begins, or a -1 if no token was found.
 *//*==========================================================================*/
 ssize_t		 s_strtok_sc	(		s_string_t * restrict dst, const s_string_t * restrict str, ssize_t * restrict start, const char	  * restrict delim );
 /*=========================================================================*//**
-\brief			Finds the next token in the s_string \a <b>'str'</b> delimited by
-				characters from the s_string  \a <b>'delim'</b>, starting the search from
-				the position  \a <b>'start'</b>, and creates a new dynamically allocated
-				s_string object with the token just found.
+\brief			Finds the next token in the s_string \a '<b>str</b>' delimited
+				by characters from the s_string \a '<b>delim</b>', starting the
+				search from the position \a '<b>start</b>', and creates a new
+				dynamically allocated s_string object with the token just found.
 
 \param	str		Pointer to the s_string that will be scanned to find the token.
 
@@ -1817,10 +2007,10 @@ ssize_t		 s_strtok_sc	(		s_string_t * restrict dst, const s_string_t * restrict 
 *//*==========================================================================*/
 s_string_t	*s_strtok_m		( const s_string_t * restrict str, ssize_t * restrict start, const s_string_t * restrict delim, ssize_t delimstart );
 /*=========================================================================*//**
-\brief			Finds the next token in the s_string \a <b>'str'</b> delimited by
-				characters from the C-string  \a <b>'delim'</b>, starting the search from
-				the position  \a <b>'start'</b>, and creates a new dynamically allocated
-				s_string object with the token just found.
+\brief			Finds the next token in the s_string \a '<b>str</b>' delimited
+				by characters from the C-string \a '<b>delim</b>', starting the
+				search from the position \a '<b>start</b>', and creates a new
+				dynamically allocated s_string object with the token just found.
 
 \param	str		Pointer to the s_string that will be scanned to find the token.
 
@@ -1839,309 +2029,329 @@ s_string_t	*s_strtok_m		( const s_string_t * restrict str, ssize_t * restrict st
 s_string_t	*s_strtok_mc	( const s_string_t * restrict str, ssize_t * restrict start, const char		  * restrict delim );
 /*=========================================================================*//**
 \brief			Creates in the heap a new dynamically allocated s_string object
-				and copies to it the character sequence from the s_string  \a <b>'src'</b>
-				located between indexes \a <b>'start'</b> and  \a <b>'end'</b>, inclusive.
+				and copies to it the character sequence from the s_string \a
+				'<b>src</b>' located between indexes \a '<b>start</b>' and \a
+				'<b>end</b>', inclusive.
 
 \param	src		Pointer to the s_string that will be duplicated.
 
-\param	start	The index of the first character from \a <b>'src'</b> that will be copied
-				to the new s_string.
+\param	start	The index of the first character from \a '<b>src</b>' that will
+				be copied to the new s_string.
 
-\param	end		The index of the last character from \a <b>'src'</b> that will be copied
-				to the new s_string.
+\param	end		The index of the last character from \a '<b>src</b>' that will
+				be copied to the new s_string.
 
 \returns		A pointer to a new, dynamically allocated s_string object that
-				contains a copy of the character sequence from the s_string  \a
-				<b>'src'</b>. The new object must be freed with 'free' when not in use
-				anymore.
+				contains a copy of the character sequence from the s_string \a
+				'<b>src</b>'. The new object must be freed with 'free' when not
+				in use anymore.
 *//*==========================================================================*/
 s_string_t  *s_extract_me   ( const s_string_t * restrict src, ssize_t start, ssize_t end );
 /*=========================================================================*//**
 \brief			Creates in the heap a new dynamically allocated s_string object
-				and copies to it the character sequence from the C-string  \a <b>'src'</b>
-				located between indexes \a <b>'start'</b> and  \a <b>'end'</b>, inclusive.
+				and copies to it the character sequence from the C-string \a '<b>
+				src</b>' located between indexes \a '<b>start</b>' and \a '<b>end
+				</b>', inclusive.
 
 \param	src		Pointer to the C-string that will be duplicated.
 
-\param	start	The index of the first character from \a <b>'src'</b> that will be copied
-				to the new s_string.
+\param	start	The index of the first character from \a '<b>src</b>' that will
+				be copied to the new s_string.
 
-\param	end		The index of the last character from \a <b>'src'</b> that will be copied
-				to the new s_string.
+\param	end		The index of the last character from \a '<b>src</b>' that will
+				be copied to the new s_string.
 
 \returns		A pointer to a new, dynamically allocated s_string object that
-				contains a copy of the character sequence from the C-string  \a
-				<b>'src'</b>. The new object must be freed with 'free' when not in use
-				anymore.
+				contains a copy of the character sequence from the C-string \a
+				'<b>src</b>'. The new object must be freed with 'free' when not
+				in use anymore.
 *//*==========================================================================*/
 s_string_t  *s_extract_mec  ( const char	   * restrict src, ssize_t start, ssize_t end );
 /*=========================================================================*//**
 \brief			Creates in the heap a new dynamically allocated s_string object
-				and copies to it the character sequence from the s_string  \a
-				<b>'src'</b> starting from index \a <b>'start'</b> and with length  \a <b>'len'</b>.
+				and copies to it the character sequence from the s_string \a
+				'<b>src</b>' starting from index \a '<b>start</b>' and with
+				length \a '<b>len</b>'.
 
 \param	src		Pointer to the s_string that will be duplicated.
 
-\param	start	The index of the first character from \a <b>'src'</b> that will be copied
-				to the new s_string.
+\param	start	The index of the first character from \a '<b>src</b>' that will
+				be copied to the new s_string.
 
-\param	len		The length of the character sequence from \a <b>'src'</b> that will be
-				copied to the new s_string.
+\param	len		The length of the character sequence from \a '<b>src</b>' that
+				will be copied to the new s_string.
 
 \returns		A pointer to a new, dynamically allocated s_string object that
-				contains a copy of the character sequence from the s_string  \a
-				<b>'src'</b>. The new object must be freed with 'free' when not in use
-				anymore.
+				contains a copy of the character sequence from the s_string \a
+				'<b>src</b>'. The new object must be freed with 'free' when not
+				in use anymore.
 *//*==========================================================================*/
 s_string_t  *s_extract_ml   ( const s_string_t * restrict src, ssize_t start, ssize_t len );
 /*=========================================================================*//**
 \brief			Creates in the heap a new dynamically allocated s_string object
-				and copies to it the character sequence of length \a <b>'len'</b> from
-				the C-string  \a <b>'src'</b>.
+				and copies to it the character sequence of length \a '<b>len</b>'
+				from the C-string \a '<b>src</b>'.
 
 \param	src		Pointer to the C-string that will be duplicated.
 
-\param	start	The index of the first character from \a <b>'src'</b> that will be copied
-				to the new s_string.
+\param	start	The index of the first character from \a '<b>src</b>' that will
+				be copied to the new s_string.
 
-\param	len		The length of the character sequence from \a <b>'src'</b> that will be
-				copied to the new s_string.
+\param	len		The length of the character sequence from \a '<b>src</b>' that
+				will be copied to the new s_string.
 
 \returns		A pointer to a new, dynamically allocated s_string object that
-				contains a copy of the character sequence from the C-string  \a
-				<b>'src'</b>. The new object must be freed with 'free' when not in use
-				anymore.
+				contains a copy of the character sequence from the C-string \a
+				'<b>src</b>'. The new object must be freed with 'free' when not
+				in use anymore.
 *//*==========================================================================*/
 s_string_t  *s_extract_mlc  ( const char	   * restrict src, ssize_t start, ssize_t len );
 /*=========================================================================*//**
-\brief			Extracts a sequence of characters from the s_string  \a <b>'src'</b>
-				located between indexes \a <b>'start'</b> and  \a <b>'end'</b>, inclusive, and
-				copies it to s_string  \a <b>'dst'</b>. The original content of \a <b>'dst'</b> is
-				lost. If \a <b>'dst'</b> cannot hold all the characters, only the
-				characters that will fit in \a <b>'dst'</b> will be copied.
+\brief			Extracts a sequence of characters from the s_string \a '<b>src
+				</b>' located between indexes \a '<b>start</b>' and \a '<b>end
+				</b>', inclusive, and copies it to s_string \a '<b>dst</b>'.
+				The original content of \a '<b>dst</b>' is lost. If \a '<b>dst
+				</b>' cannot hold all the characters, only the characters that
+				will fit in \a '<b>dst</b>' will be copied.
 
 \param	dst		Pointer to the s_string that will receive the sequence of
-				characters from  \a <b>'src'</b>.
+				characters from \a '<b>src</b>'.
 
 \param	src		Pointer to the s_string that will provide the sequence of
-				characters to be copied to  \a <b>'dst'</b>.
+				characters to be copied to \a '<b>dst</b>'.
 
-\param	start	The index of the first character from \a <b>'src'</b> that will be copied
-				to  \a <b>'dst'</b>.
+\param	start	The index of the first character from \a '<b>src</b>' that will
+				be copied to \a '<b>dst</b>'.
 
-\param	end		The index of the last character from \a <b>'src'</b> that will be copied
-				to  \a <b>'dst'</b>.
+\param	end		The index of the last character from \a '<b>src</b>' that will
+				be copied to \a '<b>dst</b>'.
 
-\returns		The number of characters that were copied to \a <b>'dst'</b> or a
-				negative value in case of error.
+\returns		The number of characters that were copied to \a '<b>dst</b>' or
+				a negative value in case of error.
 *//*==========================================================================*/
 ssize_t		 s_extract_e	(		s_string_t * restrict dst, const s_string_t * restrict src, ssize_t start, ssize_t end );
 /*=========================================================================*//**
-\brief			Extracts a sequence of characters from the C-string  \a <b>'src'</b>
-				located between indexes \a <b>'start'</b> and  \a <b>'end'</b>, inclusive, and
-				copies it to s_string  \a <b>'dst'</b>. The original content of \a <b>'dst'</b> is
-				lost. If \a <b>'dst'</b> cannot hold all the characters, only the
-				characters that will fit in \a <b>'dst'</b> will be copied.
+\brief			Extracts a sequence of characters from the C-string \a '<b>src
+				</b>' located between indexes \a '<b>start</b>' and \a '<b>end
+				</b>', inclusive, and copies it to s_string \a '<b>dst</b>'.
+				The original content of \a '<b>dst</b>' is lost. If \a '<b>dst
+				</b>' cannot hold all the characters, only the characters that
+				will fit in \a '<b>dst</b>' will be copied.
 
 \param	dst		Pointer to the s_string that will receive the sequence of
-				characters from  \a <b>'src'</b>.
+				characters from \a '<b>src</b>'.
 
 \param	src		Pointer to the C-string that will provide the sequence of
-				characters to be copied to  \a <b>'dst'</b>.
+				characters to be copied to \a '<b>dst</b>'.
 
-\param	start	The index of the first character from \a <b>'src'</b> that will be copied
-				to  \a <b>'dst'</b>.
+\param	start	The index of the first character from \a '<b>src</b>' that will
+				be copied to \a '<b>dst</b>'.
 
-\param	end		The index of the last character from \a <b>'src'</b> that will be copied
-				to  \a <b>'dst'</b>.
+\param	end		The index of the last character from \a '<b>src</b>' that will
+				be copied to \a '<b>dst</b>'.
 
-\returns		The number of characters that were copied to \a <b>'dst'</b> or a
-				negative value in case of error.
+\returns		The number of characters that were copied to \a '<b>dst</b>' or
+				a negative value in case of error.
 *//*==========================================================================*/
 ssize_t		 s_extract_ec	(		s_string_t * restrict dst, const char		* restrict src, ssize_t start, ssize_t end );
 /*=========================================================================*//**
-\brief			Extracts a sequence of characters from the s_string  \a <b>'src'</b>
-				starting at index \a <b>'start'</b> and with length  \a <b>'len'</b>, and copies it
-				to s_string  \a <b>'dst'</b>. The original content of \a <b>'dst'</b> is lost. If
-				\a <b>'dst'</b> cannot hold all the characters, only the characters that
-				will fit in \a <b>'dst'</b> will be copied.
+\brief			Extracts a sequence of characters from the s_string \a '<b>src
+				</b>' starting at index \a '<b>start</b>' and with length \a
+				'<b>len</b>', and copies it to s_string \a '<b>dst</b>'.
+				The original content of \a '<b>dst</b>' is lost. If \a '<b>dst
+				</b>' cannot hold all the characters, only the characters that
+				will fit in \a '<b>dst</b>' will be copied.
 
 \param	dst		Pointer to the s_string that will receive the sequence of
-				characters from  \a <b>'src'</b>.
+				characters from \a '<b>src</b>'.
 
 \param	src		Pointer to the s_string that will provide the sequence of
-				characters to be copied to  \a <b>'dst'</b>.
+				characters to be copied to \a '<b>dst</b>'.
 
-\param	start	The index of the first character from \a <b>'src'</b> that will be copied
-				to  \a <b>'dst'</b>.
+\param	start	The index of the first character from \a '<b>src</b>' that will
+				be copied to \a '<b>dst</b>'.
 
-\param	len		The length of the character sequence from \a <b>'src'</b> that will be
-				copied to  \a <b>'dst'</b>.
+\param	len		The length of the character sequence from \a '<b>src</b>' that
+				will be copied to \a '<b>dst</b>'.
 
-\returns		The number of characters that were copied to \a <b>'dst'</b> or a
-				negative value in case of error.
+\returns		The number of characters that were copied to \a '<b>dst</b>' or
+				a negative value in case of error.
 *//*==========================================================================*/
 ssize_t		 s_extract_l	(		s_string_t * restrict dst, const s_string_t * restrict src, ssize_t start, ssize_t len );
 ssize_t		 s_extract_lc	(		s_string_t * restrict dst, const char		* restrict src, ssize_t start, ssize_t len );
 /*=========================================================================*//**
-\brief			Replaces a sequence of characters of s_string  \a <b>'dst'</b>, located
-				between indexes \a <b>'start'</b> and \a <b>'end'</b> with characters obtained from
-				the s_string \a <b>'src'</b> starting at index  \a <b>'srcstart'</b>. If there are
-				not enough characters in  \a <b>'src'</b>, only the characters available
-				will be copied. Characters beyond the current length of  \a <b>'dst'</b>
-				can be changed and will make the string to grow, but it will not
-				grow beyond its maximum length.
+\brief			Replaces a sequence of characters of s_string \a '<b>dst</b>',
+				located between indexes \a '<b>start</b>' and \a '<b>end</b>'
+				with characters obtained from the s_string \a '<b>src</b>'
+				starting at index \a '<b>srcstart</b>'. If there are not enough
+				characters in \a '<b>src</b>', only the characters available
+				will be copied. Characters beyond the current length of \a '<b>
+				dst</b>' can be changed and will make the string to grow, but it
+				will not grow beyond its maximum length.
 
 \param	dst		Pointer to the s_string that will receive the sequence of
-				characters from  \a <b>'src'</b>.
+				characters from \a '<b>src</b>'.
 
-\param	start	The index of the first character in \a <b>'dst'</b> that will be replaced
-				by the characters from  \a <b>'src'</b>. If \a <b>'start'</b> is negative it is
-				counted from the end towards the beginning. -1 maps to the last
-				character of the string.
+\param	start	The index of the first character in \a '<b>dst</b>' that will be
+				replaced by the characters from \a '<b>src</b>'. If \a '<b>start
+				</b>' is negative it is counted from the end towards the beginning.
+				-1 maps to the last character of the string.
 
-\param	end		The index of the last character in \a <b>'dst'</b> that will be replaced
-				by the characters from  \a <b>'src'</b>. If \a <b>'end'</b> is negative it is
-				counted from the end towards the beginning. -1 maps to the last
-				character of the string.
+\param	end		The index of the last character in \a '<b>dst</b>' that will be
+				replaced by the characters from \a '<b>src</b>'. If \a '<b>end
+				</b>' is negative it is counted from the end towards the beginning.
+				-1 maps to the last character of the string.
 
 \param	src		Pointer to the s_string that will provide the sequence of
-				characters to be copied to  \a <b>'dst'</b>.
+				characters to be copied to \a '<b>dst</b>'.
 
-\param	srcstart	The index of the first character of \a <b>'src'</b> that will be copied
-				to  \a <b>'dst'</b>. If \a <b>'srcstart'</b> is negative it is counted from the end
-				towards the beginning. -1 maps to the last character of the string.
+\param	srcstart	The index of the first character of \a '<b>src</b>' that
+				will be copied to \a '<b>dst</b>'. If \a '<b>srcstart</b>' is
+				negative it is counted from the end towards the beginning. -1
+				maps to the last character of the string.
 
-\param	filler  If \a <b>'filler'</b> is '\0', characters that would come from nonexistent
-				indexes in \a <b>'src'</b> (i.e. before its start if \a <b>'srcstart'</b> is negative
-				and its modulus is greater than \a <b>'src'</b> length or after the end if
-				\a <b>'srcend'</b> is greater than \a <b>'src'</b> length) will not be changed,
-				otherwise those characters will be replaced with  \a <b>'filler'</b>. Also,
-				if \a <b>'filler'</b> is not '\0', \a <b>'dststart'</b> can be beyond the current
-				length of \a <b>'dst'</b> and the gap between \a <b>'dst'</b> length and  \a <b>'dststart'</b>
-				will be filled with  \a <b>'filler'</b>, otherwise this type of operation is
-				not allowed and the string will not be changed.
+\param	filler  If \a '<b>filler</b>' is '\0', characters that would come from
+				nonexistent indexes in \a '<b>src</b>' (i.e. before its start if
+				\a '<b>srcstart</b>' is negative and its modulus is greater than
+				\a '<b>src</b>' length or after the end if \a '<b>srcend</b>' is
+				greater than \a '<b>src</b>' length) will not be changed,
+				otherwise those characters will be replaced with \a '<b>filler
+				</b>'. Also, if \a '<b>filler</b>' is not '\0', \a '<b>dststart
+				</b>' can be beyond the current length of \a '<b>dst</b>' and the
+				gap between \a '<b>dst</b>' length and \a '<b>dststart</b>' will
+				be filled with \a '<b>filler</b>', otherwise this type of
+				operation is not allowed and the string will not be changed.
 
-\returns		The number of characters of \a <b>'dst'</b> that were changed or a
-				negative value in case of error.
+\returns		The number of characters of \a '<b>dst</b>' that were changed or
+				a negative value in case of error.
 *//*==========================================================================*/
 ssize_t		 s_replace_e	(		s_string_t * restrict dst, ssize_t start, ssize_t end, const s_string_t * restrict src, ssize_t srcstart, int filler );
 /*=========================================================================*//**
-\brief			Replaces a sequence of characters of the s_string  \a <b>'dst'</b>, located
-				between indexes \a <b>'start'</b> and \a <b>'end'</b> with characters obtained from
-				the beginning of the C-string  \a <b>'src'</b>. If there are not enough
-				characters in  \a <b>'src'</b>, only the characters available will be copied.
+\brief			Replaces a sequence of characters of the s_string \a '<b>dst
+				</b>', located between indexes \a '<b>start</b>' and \a '<b>end
+				</b>' with characters obtained from the beginning of the C-string
+				\a '<b>src</b>'. If there are not enough characters in \a '<b>
+				src</b>', only the characters available will be copied.
 
 \param	dst		Pointer to the s_string that will receive the sequence of
-				characters from  \a <b>'src'</b>.
+				characters from \a '<b>src</b>'.
 
-\param	start	The index of the first character in \a <b>'dst'</b> that will be replaced
-				by the characters from  \a <b>'src'</b>.
+\param	start	The index of the first character in \a '<b>dst</b>' that will be
+				replaced by the characters from \a '<b>src</b>'.
 
 \param	src		Pointer to the C-string that will provide the sequence of
-				characters to be copied to  \a <b>'dst'</b>.
+				characters to be copied to \a '<b>dst</b>'.
 
 \param	srcstart
 
-\param	srcend	The index of the last character in \a <b>'src'</b> that will be copied
-				to  \a <b>'dst'</b>
+\param	srcend	The index of the last character in \a '<b>src</b>' that will be
+				copied to \a '<b>dst</b>'
 
-\param	filler  If \a <b>'filler'</b> is '\0', characters that would come from nonexistent
-				indexes in \a <b>'src'</b> (i.e. before its start if \a <b>'srcstart'</b> is negative
-				and its modulus is greater than \a <b>'src'</b> length or after the end if
-				\a <b>'srcend'</b> is greater than \a <b>'src'</b> length) will not be changed,
-				otherwise those characters will be replaced with  \a <b>'filler'</b>. Also,
-				if \a <b>'filler'</b> is not '\0', \a <b>'dststart'</b> can be beyond the current
-				length of \a <b>'dst'</b> and the gap between \a <b>'dst'</b> length and  \a <b>'dststart'</b>
-				will be filled with  \a <b>'filler'</b>, otherwise this type of operation is
-				not allowed and the string will not be changed.
+\param	filler  If \a '<b>filler</b>' is '\0', characters that would come from
+				nonexistent indexes in \a '<b>src</b>' (i.e. before its start if
+				\a '<b>srcstart</b>' is negative and its modulus is greater than
+				\a '<b>src</b>' length or after the end if \a '<b>srcend</b>' is
+				greater than \a '<b>src</b>' length) will not be changed,
+				otherwise those characters will be replaced with \a '<b>filler
+				</b>'. Also, if \a '<b>filler</b>' is not '\0', \a '<b>dststart
+				</b>' can be beyond the current length of \a '<b>dst</b>' and
+				the gap between \a '<b>dst</b>' length and \a '<b>dststart</b>'
+				will be filled with \a '<b>filler</b>', otherwise this type of
+				operation is not allowed and the string will not be changed.
 
-\returns		The number of characters of \a <b>'dst'</b> that were changed or a
-				negative value in case of error.
+\returns		The number of characters of \a '<b>dst</b>' that were changed or
+				a negative value in case of error.
 *//*==========================================================================*/
 ssize_t		 s_replace_ec	(		s_string_t * restrict dst, ssize_t start, ssize_t end, const char		* restrict src, int filler );
 /*=========================================================================*//**
-\brief			Replaces a sequence of characters of the s_string  \a <b>'dst'</b>, starting
-				at index \a <b>'start'</b> and with length \a <b>'len'</b> with characters obtained
-				from the beginning of the s_string  \a <b>'src'</b>. If there are not enough
-				characters in  \a <b>'src'</b>, only the characters available will be copied.
+\brief			Replaces a sequence of characters of the s_string \a '<b>dst
+				</b>', starting at index \a '<b>start</b>' and with length \a
+				'<b>len</b>' with characters obtained from the beginning of the
+				s_string \a '<b>src</b>'. If there are not enough characters in
+				\a '<b>src</b>', only the characters available will be copied.
 
 \param	dst		Pointer to the s_string that will receive the sequence of
-				characters from  \a <b>'src'</b>.
+				characters from \a '<b>src</b>'.
 
-\param	start	The index of the first character in \a <b>'dst'</b> that will be replaced
-				by the characters from  \a <b>'src'</b>.
+\param	start	The index of the first character in \a '<b>dst</b>' that will
+				be replaced by the characters from \a '<b>src</b>'.
 
-\param	len		The length of the character sequence from \a <b>'src'</b> that will be
-				copied to  \a <b>'dst'</b>.
+\param	len		The length of the character sequence from \a '<b>src</b>' that
+				will be copied to \a '<b>dst</b>'.
 
 \param	src		Pointer to the s_string that will provide the sequence of
-				characters to be copied to  \a <b>'dst'</b>.
+				characters to be copied to \a '<b>dst</b>'.
 
 \param	srcstart
 
-\param	filler  If \a <b>'filler'</b> is '\0', characters that would come from nonexistent
-				indexes in \a <b>'src'</b> (i.e. before its start if \a <b>'srcstart'</b> is negative
-				and its modulus is greater than \a <b>'src'</b> length or after the end if
-				\a <b>'srcend'</b> is greater than \a <b>'src'</b> length) will not be changed,
-				otherwise those characters will be replaced with  \a <b>'filler'</b>. Also,
-				if \a <b>'filler'</b> is not '\0', \a <b>'dststart'</b> can be beyond the current
-				length of \a <b>'dst'</b> and the gap between \a <b>'dst'</b> length and  \a <b>'dststart'</b>
-				will be filled with  \a <b>'filler'</b>, otherwise this type of operation is
-				not allowed and the string will not be changed.
+\param	filler  If \a '<b>filler</b>' is '\0', characters that would come from
+				nonexistent indexes in \a '<b>src</b>' (i.e. before its start
+				if \a '<b>srcstart</b>' is negative and its modulus is greater
+				than \a '<b>src</b>' length or after the end if \a '<b>srcend
+				</b>' is greater than \a '<b>src</b>' length) will not be
+				changed, otherwise those characters will be replaced with \a
+				'<b>filler</b>'. Also, if \a '<b>filler</b>' is not '\0', \a
+				'<b>dststart</b>' can be beyond the current length of \a '<b>
+				dst</b>' and the gap between \a '<b>dst</b>' length and \a
+				'<b>dststart</b>' will be filled with \a '<b>filler</b>',
+				otherwise this type of operation is not allowed and the string
+				will not be changed.
 
-\returns		The number of characters of \a <b>'dst'</b> that were changed or a
-				negative value in case of error.
+\returns		The number of characters of \a '<b>dst</b>' that were changed
+				or a negative value in case of error.
 *//*==========================================================================*/
 ssize_t		 s_replace_l	(		s_string_t * restrict dst, ssize_t start, ssize_t len, const s_string_t * restrict src, ssize_t srcstart, int filler );
 /*=========================================================================*//**
-\brief			Replaces a sequence of characters of the s_string  \a <b>'dst'</b>, starting
-				at index \a <b>'start'</b> and with length \a <b>'len'</b> with characters obtained
-				from the beginning of the C-string  \a <b>'src'</b>. If there are not enough
-				characters in  \a <b>'src'</b>, only the characters available will be
-				copied.
+\brief			Replaces a sequence of characters of the s_string \a '<b>dst
+				</b>', starting at index \a '<b>start</b>' and with length \a
+				'<b>len</b>' with characters obtained from the beginning of the
+				C-string \a '<b>src</b>'. If there are not enough characters in
+				\a '<b>src</b>', only the characters available will be copied.
 
 \param	dst		Pointer to the s_string that will receive the sequence of
-				characters from  \a <b>'src'</b>.
+				characters from \a '<b>src</b>'.
 
-\param	start	The index of the first character in \a <b>'dst'</b> that will be replaced
-				by the characters from  \a <b>'src'</b>.
+\param	start	The index of the first character in \a '<b>dst</b>' that will be
+				replaced by the characters from \a '<b>src</b>'.
 
-\param	len		The length of the character sequence from \a <b>'src'</b> that will be
-				copied to  \a <b>'dst'</b>.
+\param	len		The length of the character sequence from \a '<b>src</b>' that
+				will be copied to \a '<b>dst</b>'.
 
 \param	src		Pointer to the C-string that will provide the sequence of
-				characters to be copied to  \a <b>'dst'</b>.
+				characters to be copied to \a '<b>dst</b>'.
 
-\param	filler  If \a <b>'filler'</b> is '\0', characters that would come from nonexistent
-				indexes in \a <b>'src'</b> (i.e. before its start if \a <b>'srcstart'</b> is negative
-				and its modulus is greater than \a <b>'src'</b> length or after the end if
-				\a <b>'srcend'</b> is greater than \a <b>'src'</b> length) will not be changed,
-				otherwise those characters will be replaced with  \a <b>'filler'</b>. Also,
-				if \a <b>'filler'</b> is not '\0', \a <b>'dststart'</b> can be beyond the current
-				length of \a <b>'dst'</b> and the gap between \a <b>'dst'</b> length and  \a <b>'dststart'</b>
-				will be filled with  \a <b>'filler'</b>, otherwise this type of operation is
-				not allowed and the string will not be changed.
+\param	filler  If \a '<b>filler</b>' is '\0', characters that would come from
+				nonexistent indexes in \a '<b>src</b>' (i.e. before its start if
+				\a '<b>srcstart</b>' is negative and its modulus is greater than
+				\a '<b>src</b>' length or after the end if \a '<b>srcend</b>' is
+				greater than \a '<b>src</b>' length) will not be changed,
+				otherwise those characters will be replaced with \a '<b>filler
+				</b>'. Also, if \a '<b>filler</b>' is not '\0', \a '<b>dststart
+				</b>' can be beyond the current length of \a '<b>dst</b>' and
+				the gap between \a '<b>dst</b>' length and \a '<b>dststart</b>'
+				will be filled with \a '<b>filler</b>', otherwise this type of
+				operation is not allowed and the string will not be changed.
 
-\returns		The number of characters that were copied to \a <b>'dst'</b> or a
-				negative value in case of error.
+\returns		The number of characters that were copied to \a '<b>dst</b>' or
+				a negative value in case of error.
 *//*==========================================================================*/
 ssize_t		 s_replace_lc	(		s_string_t * restrict dst, ssize_t start, ssize_t len, const char		* restrict src, int filler );
 /*=========================================================================*//**
 \brief			Converts uppercase letters from a portion of an s_string to
 				lowercase.
 
-				Converts uppercase letters from s_string \a <b>'str'</b> between indexes
-				\a <b>'start'</b> and \a <b>'end'</b> inclusive, to lowercase.
+				Converts uppercase letters from s_string \a '<b>str</b>' between
+				indexes \a '<b>start</b>' and \a '<b>end</b>' inclusive, to
+				lowercase.
 
 \param	str		Pointer to the s_string that will have its letters converted to
 				lowercase.
 
-\param	start	The index of the first character of the sequence in \a <b>'str'</b> that
-				will be converted.
+\param	start	The index of the first character of the sequence in \a '<b>str
+				</b>' that will be converted.
 
-\param	end		The index of the last character of the sequence in \a <b>'str'</b> that
-				will be converted.
+\param	end		The index of the last character of the sequence in \a '<b>str
+				</b>' that will be converted.
 
 \returns		The number of characters that were converted or a negative value
 				in case of error.
@@ -2156,10 +2366,11 @@ ssize_t		 s_strlwr_e		(		s_string_t * restrict str, ssize_t start, ssize_t end )
 \param	str		Pointer to the s_string that will have its letters converted to
 				lowercase.
 
-\param	start	The index of the first character of the sequence in \a <b>'str'</b> that
-				will be converted.
+\param	start	The index of the first character of the sequence in \a '<b>str
+				</b>' that will be converted.
 
-\param	len		The length of the sequence in \a <b>'str'</b> that will be converted.
+\param	len		The length of the sequence in \a '<b>str</b>' that will be
+				converted.
 
 \returns		The number of characters that were converted or a negative value
 				in case of error.
@@ -2184,14 +2395,14 @@ ssize_t		 s_strlwr_l		(		s_string_t * restrict str, ssize_t start, ssize_t len )
 \param	str		Pointer to the s_string that will have its letters converted to
 				uppercase.
 
-\param	start	The index of the first character of the sequence in \a <b>'str'</b> that
-				will be converted.
+\param	start	The index of the first character of the sequence in \a '<b>str
+				</b>' that will be converted.
 
-\param	end		The index of the last character of the sequence in \a <b>'str'</b> that
-				will be converted.
+\param	end		The index of the last character of the sequence in \a '<b>str
+				</b>' that will be converted.
 
-\returns		The number of characters that were converted or a negative value
-				in case of error.
+\returns		The number of characters that were converted or a negative
+				value in case of error.
 *//*==========================================================================*/
 ssize_t		 s_strupr_e		(		s_string_t * restrict str, ssize_t start, ssize_t end );
 /*=========================================================================*//**
@@ -2203,10 +2414,11 @@ ssize_t		 s_strupr_e		(		s_string_t * restrict str, ssize_t start, ssize_t end )
 \param	str		Pointer to the s_string that will have its letters converted to
 				uppercase.
 
-\param	start	The index of the first character of the sequence in \a <b>'str'</b> that
-				will be converted.
+\param	start	The index of the first character of the sequence in \a '<b>str
+				</b>' that will be converted.
 
-\param	len		The length of the sequence in \a <b>'str'</b> that will be converted.
+\param	len		The length of the sequence in \a '<b>str</b>' that will be
+				converted.
 
 \returns		The number of characters that were converted or a negative value
 				in case of error.
@@ -2227,43 +2439,46 @@ ssize_t		 s_strupr_l		(		s_string_t * restrict str, ssize_t start, ssize_t len )
 
 				Deletes a contiguous sequence of characters from the s_string
 				'str', starting at index 'start' towards the right, that belong
-				to the set defined by the s_string 'delim'. It stops at the first
-				character that does not belong to 'delim'.
+				to the set defined by the s_string 'charset'. It stops at the
+				first character that does not belong to 'charset'.
 
 \param	str		Pointer to the s_string that will be trimmed.
 
-\param	start	The index in \a <b>'str'</b> to start the deletion.
+\param	start	The index in \a '<b>str</b>' to start the deletion.
 
-\param	delim	s_string with the set of characters that are to be searched and
-				deleted from  \a <b>'str'</b>. If \a <b>'delim'</b> is NULL, the characters to be
-				deleted are those recognized by the function  \a <b>'isspace'</b>.
+\param	charset	s_string with the set of characters that are to be searched and
+				deleted from \a '<b>str</b>'. If \a '<b>charset</b>' is NULL,
+				the characters to be deleted are those recognized by the
+				function \a '<b>isspace</b>'.
 
-\param	delimstart Index of the first character of \a <b>'delim'</b> that belongs to the set.
+\param	csstart Index of the first character of \a '<b>charset</b>' that belongs
+				to the set.
 
-\returns		The number of characters of \a <b>'str'</b> that were deleted or a
-				negative value in case of error.
+\returns		The number of characters of \a '<b>str</b>' that were deleted or
+				a negative value in case of error.
 *//*==========================================================================*/
-ssize_t		 s_ltrim_s		(		s_string_t * restrict str, ssize_t start, const s_string_t * restrict delim, ssize_t delimstart );
+ssize_t		 s_ltrim_s		(		s_string_t * restrict str, ssize_t start, const s_string_t * restrict charset, ssize_t csstart );
 /*=========================================================================*//**
 \brief			Trims characters from left to right.
 
 				Deletes a contiguous sequence of characters from the s_string
 				'str', starting at index 'start' towards the right, that belong
-				to the set defined by the C-string 'delim'. It stops at the first
-				character that does not belong to 'delim'.
+				to the set defined by the C-string 'charset'. It stops at the
+				first character that does not belong to 'charset'.
 
 \param	str		Pointer to the s_string that will be trimmed.
 
-\param	start	The index in \a <b>'str'</b> to start the deletion.
+\param	start	The index in \a '<b>str</b>' to start the deletion.
 
-\param	delim	C-string with the set of characters that are to be searched and
-				deleted from  \a <b>'str'</b>. If \a <b>'delim'</b> is NULL, the characters to be
-				deleted are those recognized by the function  \a <b>'isspace'</b>.
+\param	charset	C-string with the set of characters that are to be searched and
+				deleted from \a '<b>str</b>'. If \a '<b>charset</b>' is NULL,
+				the characters to be deleted are those recognized by the
+				function \a '<b>isspace</b>'.
 
-\returns		The number of characters of \a <b>'str'</b> that were deleted or a
-				negative value in case of error.
+\returns		The number of characters of \a '<b>str</b>' that were deleted or
+				a negative value in case of error.
 *//*==========================================================================*/
-ssize_t		 s_ltrim_c		(		s_string_t * restrict str, ssize_t start, const char	   * restrict delim );
+ssize_t		 s_ltrim_c		(		s_string_t * restrict str, ssize_t start, const char	   * restrict charset );
 /*=========================================================================*//**
 \brief			Trims spaces from the beginning of an s_string.
 
@@ -2273,7 +2488,7 @@ ssize_t		 s_ltrim_c		(		s_string_t * restrict str, ssize_t start, const char	   
 
 \param	str		Pointer to the s_string that will be trimmed.
 
-\returns		The number of characters of \a <b>'str'</b> that were deleted or a
+\returns		The number of characters of \a '<b>str</b>' that were deleted or a
 				negative value in case of error.
 *//*==========================================================================*/
 #define s_ltrim(str) s_ltrim_c( (str), 0, NULL )
@@ -2282,43 +2497,46 @@ ssize_t		 s_ltrim_c		(		s_string_t * restrict str, ssize_t start, const char	   
 
 				Deletes a contiguous sequence of characters from the s_string
 				'str', starting at index 'start' towards the left, that belong
-				to the set defined by the s_string 'delim'. It stops at the first
-				character that does not belong to 'delim'.
+				to the set defined by the s_string 'charset'. It stops at the
+				first character that does not belong to 'charset'.
 
 \param	str		Pointer to the s_string that will be trimmed.
 
-\param	start	The index in \a <b>'str'</b> to start the deletion.
+\param	start	The index in \a '<b>str</b>' to start the deletion.
 
-\param	delim	s_string with the set of characters that are to be deleted from
-				 \a <b>'str'</b>. If \a <b>'delim'</b> is NULL, the characters to be deleted are
-				those recognized by the function  \a <b>'isspace'</b>.
+\param	charset	s_string with the set of characters that are to be deleted from
+				 \a '<b>str</b>'. If \a '<b>charset</b>' is NULL, the characters
+				to be deleted are those recognized by the function \a '<b>
+				isspace</b>'.
 
-\param	delimstart Index of the first character of \a <b>'delim'</b> that belongs to the set.
+\param	csstart Index of the first character of \a '<b>charset</b>' that belongs
+				to the set.
 
-\returns		The number of characters of \a <b>'str'</b> that were deleted or a
-				negative value in case of error.
+\returns		The number of characters of \a '<b>str</b>' that were deleted or
+				a negative value in case of error.
 *//*==========================================================================*/
-ssize_t		 s_rtrim_s		(		s_string_t * restrict str, ssize_t start, const s_string_t * restrict delim, ssize_t delimstart );
+ssize_t		 s_rtrim_s		(		s_string_t * restrict str, ssize_t start, const s_string_t * restrict charset, ssize_t csstart );
 /*=========================================================================*//**
 \brief			Trims characters from right to left.
 
 				Deletes a contiguous sequence of characters from the s_string
 				'str', starting at index 'start' towards the left, that belong
-				to the set defined by the C-string 'delim'. It stops at the first
-				character that does not belong to 'delim'.
+				to the set defined by the C-string 'charset'. It stops at the
+				first character that does not belong to 'charset'.
 
 \param	str		Pointer to the s_string that will be trimmed.
 
-\param	start	The index in \a <b>'str'</b> to start the deletion.
+\param	start	The index in \a '<b>str</b>' to start the deletion.
 
-\param	delim	C-string with the set of characters that are to be deleted from
-				 \a <b>'str'</b>. If \a <b>'delim'</b> is NULL, the characters to be deleted are
-				those recognized by the function  \a <b>'isspace'</b>.
+\param	charset	C-string with the set of characters that are to be deleted from
+				 \a '<b>str</b>'. If \a '<b>charset</b>' is NULL, the characters
+				to be deleted are those recognized by the function \a '<b>isspace
+				</b>'.
 
-\returns		The number of characters of \a <b>'str'</b> that were deleted or a
-				negative value in case of error.
+\returns		The number of characters of \a '<b>str</b>' that were deleted or
+				a negative value in case of error.
 *//*==========================================================================*/
-ssize_t		 s_rtrim_c		(		s_string_t * restrict str, ssize_t start, const char	   * restrict delim );
+ssize_t		 s_rtrim_c		(		s_string_t * restrict str, ssize_t start, const char	   * restrict charset );
 /*=========================================================================*//**
 \brief			Trims spaces from the end of an s_string.
 
@@ -2328,74 +2546,79 @@ ssize_t		 s_rtrim_c		(		s_string_t * restrict str, ssize_t start, const char	   
 
 \param	str		Pointer to the s_string that will be trimmed.
 
-\returns		The number of characters of \a <b>'str'</b> that were deleted or a
-				negative value in case of error.
+\returns		The number of characters of \a '<b>str</b>' that were deleted or
+				a negative value in case of error.
 *//*==========================================================================*/
 #define s_rtrim(str) s_rtrim_c( (str), -1, NULL )
 /*=========================================================================*//**
 \brief			Trims characters from the left and the right, and removes
 				duplicated characters from the middle of an s_string.
 
-				Deletes contiguous sequences of characters from the s_string  \a
-				<b>'str'</b> that belong to the set defined by s_string  \a <b>'delim'</b>,
-				starting at index 'start' towards the right and starting
-				at index 'end' towards the left, and also replaces sequences of
-				multiple characters in the middle with one single character. If
-				\a <b>'replacement'</b> is '\0', the character to be used in the replacement
-				is the leftmost character of the sequence, otherwise  \a <b>'replacement'</b>
-				will be used.
+				Deletes contiguous sequences of characters from the s_string \a
+				'<b>str</b>' that belong to the set defined by s_string \a '<b>
+				delim</b>', starting at index 'start' towards the right and
+				starting at index 'end' towards the left, and also replaces
+				sequences of multiple characters in the middle with one single
+				character. If \a '<b>replacement</b>' is '\0', the character to
+				be used in the replacement is the leftmost character of the
+				sequence, otherwise \a '<b>replacement</b>' will be used.
 
 \param	str		Pointer to the s_string that will be trimmed.
 
-\param	start	The index in \a <b>'str'</b> to start the deletion at the left.
+\param	start	The index in \a '<b>str</b>' to start the deletion at the left.
 
-\param	end		The index in \a <b>'str'</b> to start the deletion at the right.
+\param	end		The index in \a '<b>str</b>' to start the deletion at the right.
 
 \param	delim	s_string with the set of characters that are to be deleted from
-				 \a <b>'str'</b>. If \a <b>'delim'</b> is NULL, the characters to be deleted are
-				those recognized by the function  \a <b>'isspace'</b>.
+				 \a '<b>str</b>'. If \a '<b>delim</b>' is NULL, the characters
+				to be deleted are those recognized by the function \a '<b>
+				isspace</b>'.
 
-\param	delimstart Index of the first character of \a <b>'delim'</b> that belongs to the set.
+\param	delimstart Index of the first character of \a '<b>delim</b>' that
+				belongs to the set.
 
 \param	replacement Character to replace contiguous sequences of characters that
-				belong to the set defined by  \a <b>'delim'</b>. If \a <b>'replacement'</b> is
-				'\0', then the first character of each sequence will be kept,
-				otherwise \a <b>'replacement'</b> will be used.
+				belong to the set defined by \a '<b>delim</b>'. If \a '<b>
+				replacement</b>' is '\0', then the first character of each
+				sequence will be kept, otherwise \a '<b>replacement</b>' will
+				be used.
 
-\returns		The number of characters of \a <b>'str'</b> that were deleted or a
-				negative value in case of error.
+\returns		The number of characters of \a '<b>str</b>' that were deleted or
+				a negative value in case of error.
 *//*==========================================================================*/
 ssize_t		 s_alltrim_e	(		s_string_t * restrict str, ssize_t start, ssize_t end, const s_string_t * restrict delim, ssize_t delimstart, int replacement );
 /*=========================================================================*//**
 \brief			Trims characters from the left and the right, and removes
 				duplicated characters from the middle of an s_string.
 
-				Deletes contiguous sequences of characters from the s_string  \a
-				<b>'str'</b> that belong to the set defined by C-string  \a <b>'delim'</b>,
-				starting at index 'start' towards the right and starting
-				at index 'end' towards the left, and also replaces sequences of
-				multiple characters in the middle with one single character. If
-				\a <b>'replacement'</b> is '\0', the character to be used in the replacement
-				is the leftmost character of the sequence, otherwise  \a <b>'replacement'</b>
-				will be used.
+				Deletes contiguous sequences of characters from the s_string \a
+				'<b>str</b>' that belong to the set defined by C-string \a '<b>
+				delim</b>', starting at index 'start' towards the right and
+				starting at index 'end' towards the left, and also replaces
+				sequences of multiple characters in the middle with one single
+				character. If \a '<b>replacement</b>' is '\0', the character to
+				be used in the replacement is the leftmost character of the
+				sequence, otherwise \a '<b>replacement</b>' will be used.
 
 \param	str		Pointer to the s_string that will be trimmed.
 
-\param	start	The index in \a <b>'str'</b> to start the deletion at the left.
+\param	start	The index in \a '<b>str</b>' to start the deletion at the left.
 
-\param	end		The index in \a <b>'str'</b> to start the deletion at the right.
+\param	end		The index in \a '<b>str</b>' to start the deletion at the right.
 
 \param	delim	C-string with the set of characters that are to be deleted from
-				 \a <b>'str'</b>. If \a <b>'delim'</b> is NULL, the characters to be deleted are
-				those recognized by the function  \a <b>'isspace'</b>.
+				 \a '<b>str</b>'. If \a '<b>delim</b>' is NULL, the characters
+				to be deleted are those recognized by the function \a '<b>
+				isspace</b>'.
 
 \param	replacement Character to replace contiguous sequences of characters that
-				belong to the set defined by  \a <b>'delim'</b>. If \a <b>'replacement'</b> is
-				'\0', then the first character of each sequence will be kept,
-				otherwise \a <b>'replacement'</b> will be used.
+				belong to the set defined by \a '<b>delim</b>'. If \a '<b>
+				replacement</b>' is '\0', then the first character of each
+				sequence will be kept, otherwise \a '<b>replacement</b>' will
+				be used.
 
-\returns		The number of characters of \a <b>'str'</b> that were deleted or a
-				negative value in case of error.
+\returns		The number of characters of \a '<b>str</b>' that were deleted or
+				a negative value in case of error.
 *//*==========================================================================*/
 ssize_t		 s_alltrim_ec	(		s_string_t * restrict str, ssize_t start, ssize_t end, const char		* restrict delim, int replacement );
 /*=========================================================================*//**
@@ -2403,106 +2626,111 @@ ssize_t		 s_alltrim_ec	(		s_string_t * restrict str, ssize_t start, ssize_t end,
 				spaces from the middle of an s_string.
 
 				Removes all spaces from the left and the right, and duplicated
-				spaces from the middle of s_string  \a <b>'str'</b>. The characters to
-				be deleted are those recognized by the function  \a <b>'isspace'</b>.
+				spaces from the middle of s_string \a '<b>str</b>'. The
+				characters to be deleted are those recognized by the function \a
+				'<b>isspace</b>'.
 
 \param	str		Pointer to the s_string that will be trimmed.
 
-\returns		The number of characters of \a <b>'str'</b> that were deleted or a
-				negative value in case of error.
+\returns		The number of characters of \a '<b>str</b>' that were deleted or
+				a negative value in case of error.
 *//*==========================================================================*/
 #define s_alltrim(s)		s_alltrim_ec( (s), 0, -1, NULL, ' ' );
 /*=========================================================================*//**
 \brief			Trims characters from the left and the right, and removes
 				duplicated characters from the middle of an s_string.
 
-				Deletes contiguous sequences of characters from the s_string  \a
-				<b>'str'</b> that belong to the set defined by s_string  \a <b>'delim'</b>,
-				starting from the beginning towards the right and starting from
-				the end towards the left, and also replaces sequences of multiple
-				characters in the middle with one single character. The character
-				to be used in the replacement is the leftmost character of the
-				sequence.
+				Deletes contiguous sequences of characters from the s_string \a
+				'<b>str</b>' that belong to the set defined by s_string \a '<b>
+				delim</b>', starting from the beginning towards the right and
+				starting from the end towards the left, and also replaces
+				sequences of multiple characters in the middle with one single
+				character. The character to be used in the replacement is the
+				leftmost character of the sequence.
 
 \param	str		Pointer to the s_string that will be trimmed.
 
 \param	delim	s_string with the set of characters that are to be deleted from
-				 \a <b>'str'</b>. If \a <b>'delim'</b> is NULL, the characters to be deleted are
-				those recognized by the function  \a <b>'isspace'</b>.
+				 \a '<b>str</b>'. If \a '<b>delim</b>' is NULL, the characters
+				 to be deleted are those recognized by the function \a '<b>
+				 isspace</b>'.
 
-\returns		The number of characters of \a <b>'str'</b> that were deleted or a
-				negative value in case of error.
+\returns		The number of characters of \a '<b>str</b>' that were deleted or
+				a negative value in case of error.
 *//*==========================================================================*/
 #define s_alltrim_s(s,d)	s_alltrim_e( (s), 0, -1, (d), 0, '\0' );
 /*=========================================================================*//**
 \brief			Trims characters from the left and the right, and removes
 				duplicated characters from the middle of an s_string.
 
-				Deletes contiguous sequences of characters from the s_string  \a
-				<b>'str'</b> that belong to the set defined by C-string  \a <b>'delim'</b>,
-				starting from the beginning towards the right and starting from
-				the end towards the left, and also replaces sequences of multiple
-				characters in the middle with one single character. The character
-				to be used in the replacement is the leftmost character of the
-				sequence.
+				Deletes contiguous sequences of characters from the s_string \a
+				'<b>str</b>' that belong to the set defined by C-string \a '<b>
+				delim</b>', starting from the beginning towards the right and
+				starting from the end towards the left, and also replaces
+				sequences of multiple characters in the middle with one single
+				character. The character to be used in the replacement is the
+				leftmost character of the sequence.
 
 \param	str		Pointer to the s_string that will be trimmed.
 
 \param	delim	C-string with the set of characters that are to be deleted from
-				 \a <b>'str'</b>. If \a <b>'delim'</b> is NULL, the characters to be deleted are
-				those recognized by the function  \a <b>'isspace'</b>.
+				 \a '<b>str</b>'. If \a '<b>delim</b>' is NULL, the characters
+				to be deleted are those recognized by the function \a '<b>isspace
+				</b>'.
 
-\returns		The number of characters of \a <b>'str'</b> that were deleted or a
-				negative value in case of error.
+\returns		The number of characters of \a '<b>str</b>' that were deleted or
+				a negative value in case of error.
 *//*==========================================================================*/
 #define s_alltrim_c(s,d)	s_alltrim_ec( (s), 0, -1, (d), '\0' );
 /*=========================================================================*//**
 \brief			Removes characters of an s_string.
 
-				Removes all characters from the s_string \a <b>'str'</b> that belong to
-				the set defined by s_string  \a <b>'delim'</b>,	between index 'start' and
-				 \a <b>'end'</b>, inclusive.
+				Removes all characters from the s_string \a '<b>str</b>' that
+				belong to the set defined by s_string \a '<b>delim</b>', between
+				index 'start' and \a '<b>end</b>', inclusive.
 
 \param	str		Pointer to the s_string that will have characters removed.
 
-\param	start	The index in \a <b>'str'</b> of the first character of the segment that
-				will have its characters removed.
+\param	start	The index in \a '<b>str</b>' of the first character of the segment
+				that will have its characters removed.
 
-\param	end		The index in \a <b>'str'</b> of the last character of the segment that
-				will have its characters removed.
+\param	end		The index in \a '<b>str</b>' of the last character of the segment
+				that will have its characters removed.
 
 \param	delim	s_string with the set of characters that are to be removed from
-				 \a <b>'str'</b>. If \a <b>'delim'</b> is NULL, the characters to be removed are
-				those recognized by the function  \a <b>'isspace'</b>.
+				 \a '<b>str</b>'. If \a '<b>delim</b>' is NULL, the characters to
+				 be removed are those recognized by the function \a '<b>isspace
+				 </b>'.
 
-\param	delimstart Index of the first character of \a <b>'delim'</b> that belongs to the set.
+\param	delimstart Index of the first character of \a '<b>delim</b>' that belongs
+				to the set.
 
-\returns		The number of characters of \a <b>'str'</b> that were removed or a
-				negative value in case of error.
+\returns		The number of characters of \a '<b>str</b>' that were removed or
+				a negative value in case of error.
 *//*==========================================================================*/
 ssize_t		 s_remove_e		(		s_string_t * restrict str, ssize_t start, ssize_t end, const s_string_t * restrict delim, ssize_t delimstart );
 /*=========================================================================*//**
 \brief			Removes characters of an s_string.
 
-				Removes all characters from the s_string \a <b>'str'</b> that belong to
-				the set defined by s_string  \a <b>'delim'</b>,	between index 'start' and
-				 \a <b>'end'</b>, inclusive.
+				Removes all characters from the s_string \a '<b>str</b>' that belong to
+				the set defined by s_string \a '<b>delim</b>',	between index 'start' and
+				 \a '<b>end</b>', inclusive.
 
 \param	str		Pointer to the s_string that will have characters removed.
 
-\param	start	The index in \a <b>'str'</b> of the first character of the segment that
+\param	start	The index in \a '<b>str</b>' of the first character of the segment that
 				will have its characters removed.
 
-\param	end		The index in \a <b>'str'</b> of the last character of the segment that
+\param	end		The index in \a '<b>str</b>' of the last character of the segment that
 				will have its characters removed.
 
 \param	delim	s_string with the set of characters that are to be removed from
-				 \a <b>'str'</b>. If \a <b>'delim'</b> is NULL, the characters to be removed are
-				those recognized by the function  \a <b>'isspace'</b>.
+				 \a '<b>str</b>'. If \a '<b>delim</b>' is NULL, the characters to be removed are
+				those recognized by the function \a '<b>isspace</b>'.
 
-\param	delimstart Index of the first character of \a <b>'delim'</b> that belongs to the set.
+\param	delimstart Index of the first character of \a '<b>delim</b>' that belongs to the set.
 
-\returns		The number of characters of \a <b>'str'</b> that were removed or a
+\returns		The number of characters of \a '<b>str</b>' that were removed or a
 				negative value in case of error.
 *//*==========================================================================*/
 ssize_t		 s_remove_ec	(		s_string_t * restrict str, ssize_t start, ssize_t end, const char		* restrict delim );
@@ -2510,36 +2738,36 @@ ssize_t		 s_remove_ec	(		s_string_t * restrict str, ssize_t start, ssize_t end, 
 \brief			Extracts a sequence of characters from one s_string and inserts
 				it in another s_string.
 
-				Extracts a sequence of characters from s_string  \a <b>'src'</b>, between
-				indexes \a <b>'srcstart'</b> and \a <b>'srcend'</b> inclusive, and inserts it
-				into the s_string  \a <b>'dst'</b>, starting at index  \a <b>'dststart'</b>. If
-				there are not enough characters in \a <b>'src'</b> from \a <b>'srcstart'</b> to
+				Extracts a sequence of characters from s_string \a '<b>src</b>', between
+				indexes \a '<b>srcstart</b>' and \a '<b>srcend</b>' inclusive, and inserts it
+				into the s_string \a '<b>dst</b>', starting at index \a '<b>dststart</b>'. If
+				there are not enough characters in \a '<b>src</b>' from \a '<b>srcstart</b>' to
 				its end, only the characters available will be copied. If there is
-				no room in \a <b>'dst'</b> from \a <b>'dststart'</b> to its maximum length, the
+				no room in \a '<b>dst</b>' from \a '<b>dststart</b>' to its maximum length, the
 				extra characters will be ignored.
 
 \param	dst		Pointer to the s_string that will receive the sequence of
-				characters from  \a <b>'src'</b>.
+				characters from \a '<b>src</b>'.
 
-\param	dststart The index of the character in \a <b>'dst'</b> where the characters from
-				\a <b>'src'</b> will be inserted.
+\param	dststart The index of the character in \a '<b>dst</b>' where the characters from
+				\a '<b>src</b>' will be inserted.
 
 \param	src		Pointer to the s_string that will provide the sequence of
-				characters to be copied to  \a <b>'dst'</b>.
+				characters to be copied to \a '<b>dst</b>'.
 
-\param	srcstart The index of the first character in \a <b>'src'</b> that will be inserted
-				in  \a <b>'dst'</b>.
+\param	srcstart The index of the first character in \a '<b>src</b>' that will be inserted
+				in \a '<b>dst</b>'.
 
-\param	srcend	The index of the last character in \a <b>'src'</b> that will be inserted
-				in  \a <b>'dst'</b>.
+\param	srcend	The index of the last character in \a '<b>src</b>' that will be inserted
+				in \a '<b>dst</b>'.
 
-\param	filler  If \a <b>'filler'</b> is '\0', characters that would come from nonexistent
-				indexes in \a <b>'src'</b> (i.e. before its start if \a <b>'srcstart'</b> is negative
-				and its modulus is greater than \a <b>'src'</b> length or after the end if
-				\a <b>'srcend'</b> is greater than \a <b>'src'</b> length) will not be changed,
-				otherwise those characters will be replaced with  \a <b>'filler'</b>.
+\param	filler  If \a '<b>filler</b>' is '\0', characters that would come from nonexistent
+				indexes in \a '<b>src</b>' (i.e. before its start if \a '<b>srcstart</b>' is negative
+				and its modulus is greater than \a '<b>src</b>' length or after the end if
+				\a '<b>srcend</b>' is greater than \a '<b>src</b>' length) will not be changed,
+				otherwise those characters will be replaced with \a '<b>filler</b>'.
 
-\returns		The number of characters of \a <b>'dst'</b> that were changed or a
+\returns		The number of characters of \a '<b>dst</b>' that were changed or a
 				negative value in case of error.
 *//*==========================================================================*/
 ssize_t		 s_insert_e		(		s_string_t * restrict dst, ssize_t dststart, const s_string_t * restrict src, ssize_t srcstart, ssize_t srcend, int filler );
@@ -2547,38 +2775,38 @@ ssize_t		 s_insert_e		(		s_string_t * restrict dst, ssize_t dststart, const s_st
 \brief			Extracts a sequence of characters from one s_string and inserts
 				it in another s_string.
 
-				Extracts a sequence of characters from s_string \a <b>'src'</b> starting
-				at index \a <b>'srcstart'</b> and with length \a <b>'len'</b> and inserts it into
-				the s_string  \a <b>'dst'</b>, starting at index  \a <b>'dststart'</b>. If there are
-				not enough characters in \a <b>'src'</b> from \a <b>'srcstart'</b> to its end, only
+				Extracts a sequence of characters from s_string \a '<b>src</b>' starting
+				at index \a '<b>srcstart</b>' and with length \a '<b>len</b>' and inserts it into
+				the s_string \a '<b>dst</b>', starting at index \a '<b>dststart</b>'. If there are
+				not enough characters in \a '<b>src</b>' from \a '<b>srcstart</b>' to its end, only
 				the characters available will be copied. If there is no room in
-				\a <b>'dst'</b> from \a <b>'dststart'</b> to its maximum length, the extra
+				\a '<b>dst</b>' from \a '<b>dststart</b>' to its maximum length, the extra
 				characters will be ignored.
 
 \param	dst		Pointer to the s_string that will receive the sequence of
-				characters from  \a <b>'src'</b>.
+				characters from \a '<b>src</b>'.
 
-\param	dststart The index of the character in \a <b>'dst'</b> where the characters from
-				\a <b>'src'</b> will be inserted.
+\param	dststart The index of the character in \a '<b>dst</b>' where the characters from
+				\a '<b>src</b>' will be inserted.
 
 \param	src		Pointer to the s_string that will provide the sequence of
-				characters to be copied to  \a <b>'dst'</b>.
+				characters to be copied to \a '<b>dst</b>'.
 
-\param	srcstart The index of the first character in \a <b>'src'</b> that will be inserted
-				in  \a <b>'dst'</b>.
+\param	srcstart The index of the first character in \a '<b>src</b>' that will be inserted
+				in \a '<b>dst</b>'.
 
 \param	len		The length of the sequence of characters that will be copied
-				from \a <b>'src'</b> to  \a <b>'dst'</b>.
+				from \a '<b>src</b>' to \a '<b>dst</b>'.
 
-\param	filler	If \a <b>'filler'</b> is '\0', characters that would come from inexistent
-				indexes in \a <b>'src'</b> (i.e. before the start or after the end) won't
-				be changed, otherwise those characters will be replaced with  \a
-				<b>'filler'</b>. Also, if \a <b>'filler'</b> is not '\0', \a <b>'start'</b> can be beyond the
-				current string length and the gap between the string end and  \a
-				<b>'start'</b> will be filled with  \a <b>'filler'</b>, otherwise this type of
+\param	filler	If \a '<b>filler</b>' is '\0', characters that would come from inexistent
+				indexes in \a '<b>src</b>' (i.e. before the start or after the end) won't
+				be changed, otherwise those characters will be replaced with \a
+				'<b>filler</b>'. Also, if \a '<b>filler</b>' is not '\0', \a '<b>start</b>' can be beyond the
+				current string length and the gap between the string end and \a
+				'<b>start</b>' will be filled with \a '<b>filler</b>', otherwise this type of
 				operation is not allowed and the string won't be changed.
 
-\returns		The number of characters of \a <b>'dst'</b> that were changed or a
+\returns		The number of characters of \a '<b>dst</b>' that were changed or a
 				negative value in case of error.
 *//*==========================================================================*/
 ssize_t		 s_insert_l		(		s_string_t * restrict dst, ssize_t dststart, const s_string_t * restrict src, ssize_t srcstart, ssize_t len, int filler );
@@ -2586,56 +2814,56 @@ ssize_t		 s_insert_l		(		s_string_t * restrict dst, ssize_t dststart, const s_st
 \brief			Extracts a sequence of characters from a C-string and inserts it
 				in an s_string.
 
-				Extracts a sequence of characters of length \a <b>'len'</b> from C-string
-				 \a <b>'src'</b>, and inserts it into the s_string  \a <b>'dst'</b>, starting at
-				index  \a <b>'dststart'</b>. If there are not enough characters in  \a <b>'src'</b>,
+				Extracts a sequence of characters of length \a '<b>len</b>' from C-string
+				 \a '<b>src</b>', and inserts it into the s_string \a '<b>dst</b>', starting at
+				index \a '<b>dststart</b>'. If there are not enough characters in \a '<b>src</b>',
 				only the characters available will be copied. If there is no room
-				in \a <b>'dst'</b> from \a <b>'dststart'</b> to its maximum length, the extra
+				in \a '<b>dst</b>' from \a '<b>dststart</b>' to its maximum length, the extra
 				characters will be ignored.
 
 \param	dst		Pointer to the s_string that will receive the sequence of
-				characters from  \a <b>'src'</b>.
+				characters from \a '<b>src</b>'.
 
-\param	dststart The index of the first character in \a <b>'dst'</b> that will be replaced
-				by the characters from  \a <b>'src'</b>.
+\param	dststart The index of the first character in \a '<b>dst</b>' that will be replaced
+				by the characters from \a '<b>src</b>'.
 
 \param	src		Pointer to the C-string that will provide the sequence of
-				characters to be copied to  \a <b>'dst'</b>.
+				characters to be copied to \a '<b>dst</b>'.
 
 \param	len		The length of the sequence of characters that will be copied
-				from \a <b>'src'</b> to  \a <b>'dst'</b>.
+				from \a '<b>src</b>' to \a '<b>dst</b>'.
 
 \param	filler   Character used to fill any extra space created by inserting
 				characters beyond the current length of the string.
 
-\returns		The number of characters that were copied to \a <b>'dst'</b> or a
+\returns		The number of characters that were copied to \a '<b>dst</b>' or a
 				negative value in case of error.
 *//*==========================================================================*/
 ssize_t		 s_insert_lc	(		s_string_t * restrict dst, ssize_t dststart, const char		  * restrict src, size_t len, int filler );
 /*=========================================================================*//**
 \brief			Fills a portion of an s_string with a character.
 
-				Fills a portion of s_string \a <b>'dst'</b> starting at index  \a <b>'start'</b>
-				and with length \a <b>'len'</b> with the character in  \a <b>'filler'</b>.
+				Fills a portion of s_string \a '<b>dst</b>' starting at index \a '<b>start</b>'
+				and with length \a '<b>len</b>' with the character in \a '<b>filler</b>'.
 
-\param	dst		Pointer to the s_string that will be filled with character  \a
-				<b>'filler'</b>.
+\param	dst		Pointer to the s_string that will be filled with character \a
+				'<b>filler</b>'.
 
-\param	dststart The index of the first character in \a <b>'dst'</b> that will be changed.
-				if \a <b>'start'</b> is negative, it is counted from the current end of
+\param	dststart The index of the first character in \a '<b>dst</b>' that will be changed.
+				if \a '<b>start</b>' is negative, it is counted from the current end of
 				the string towards the beginning. -1 maps to the last character
-				of the string. If \a <b>'start'</b> is beyond the current end of the
-				string, additional characters from \a <b>'filler'</b> will be inserted
-				between the end of the string and \a <b>'start'</b> to fill the gap.
+				of the string. If \a '<b>start</b>' is beyond the current end of the
+				string, additional characters from \a '<b>filler</b>' will be inserted
+				between the end of the string and \a '<b>start</b>' to fill the gap.
 
 \param	len		The length of the sequence of characters that will be changed.
-				If \a <b>'len'</b> is negative, it is counted back from the maximum length
+				If \a '<b>len</b>' is negative, it is counted back from the maximum length
 				that the string can hold. -1 means that the string will be filled
 				to its maximum allowed length.
 
 \param	filler	Character used to fill the string.
 
-\returns		The number of characters that were changed in \a <b>'dst'</b> or a
+\returns		The number of characters that were changed in \a '<b>dst</b>' or a
 				negative value in case of error.
 *//*==========================================================================*/
 ssize_t		 s_fill_l		(		s_string_t * restrict dst, ssize_t dststart, ssize_t len, int filler );
@@ -2643,33 +2871,33 @@ ssize_t		 s_fill_l		(		s_string_t * restrict dst, ssize_t dststart, ssize_t len,
 \brief			Fills a portion of an s_string with repetitions of a portion of
 				another s_string.
 
-				Fills a portion of s_string \a <b>'dst'</b> starting at index  \a <b>'dststart'</b>
-				and with length \a <b>'len'</b> with a segment of s_string  \a <b>'src'</b>
-				starting at index  \a <b>'srcstart'</b>. The segment from \a <b>'src'</b> will
+				Fills a portion of s_string \a '<b>dst</b>' starting at index \a '<b>dststart</b>'
+				and with length \a '<b>len</b>' with a segment of s_string \a '<b>src</b>'
+				starting at index \a '<b>srcstart</b>'. The segment from \a '<b>src</b>' will
 				bre repeated as many times as needed, and the last repetition
 				may be incomplete.
 
 \param	dst		Pointer to the s_string that will be filled with characters from
-				 \a <b>'src'</b>.
+				 \a '<b>src</b>'.
 
-\param	dststart The index of the first character in \a <b>'dst'</b> that will be changed.
-				if \a <b>'start'</b> is negative, it is counted from the current end of
+\param	dststart The index of the first character in \a '<b>dst</b>' that will be changed.
+				if \a '<b>start</b>' is negative, it is counted from the current end of
 				the string towards the beginning. -1 maps to the last character
-				of the string. If \a <b>'start'</b> is beyond the current end of the
-				string, additional characters from \a <b>'src'</b> will be inserted
-				between the end of the string and \a <b>'start'</b> to fill the gap.
+				of the string. If \a '<b>start</b>' is beyond the current end of the
+				string, additional characters from \a '<b>src</b>' will be inserted
+				between the end of the string and \a '<b>start</b>' to fill the gap.
 
 \param	len		The length of the sequence of characters that will be changed.
-				If \a <b>'len'</b> is negative, it is counted back from the maximum length
+				If \a '<b>len</b>' is negative, it is counted back from the maximum length
 				that the string can hold. -1 means that the string will be filled
 				to its maximum allowed length.
 
-\param	src		s_string that will provide the characters to fill  \a <b>'dst'</b>.
+\param	src		s_string that will provide the characters to fill \a '<b>dst</b>'.
 
-\param	srcstart Index of the first character of \a <b>'src'</b> that will be used to
-				fill  \a <b>'dst'</b>.
+\param	srcstart Index of the first character of \a '<b>src</b>' that will be used to
+				fill \a '<b>dst</b>'.
 
-\returns		The number of characters that were changed in \a <b>'dst'</b> or a
+\returns		The number of characters that were changed in \a '<b>dst</b>' or a
 				negative value in case of error.
 *//*==========================================================================*/
 ssize_t		 s_fill_ls		(		s_string_t * restrict dst, ssize_t dststart, ssize_t len, const s_string_t * restrict src, ssize_t srcstart );
@@ -2677,29 +2905,29 @@ ssize_t		 s_fill_ls		(		s_string_t * restrict dst, ssize_t dststart, ssize_t len
 \brief			Fills a portion of an s_string with repetitions of the contents
 				of another C-string.
 
-				Fills a portion of s_string \a <b>'dst'</b> starting at index  \a <b>'dststart'</b>
-				and with length \a <b>'len'</b> with the contents of C-string  \a <b>'src'</b>.
-				The contents of \a <b>'src'</b> will be repeated as many times as needed,
+				Fills a portion of s_string \a '<b>dst</b>' starting at index \a '<b>dststart</b>'
+				and with length \a '<b>len</b>' with the contents of C-string \a '<b>src</b>'.
+				The contents of \a '<b>src</b>' will be repeated as many times as needed,
 				and the last repetition may be incomplete.
 
 \param	dst		Pointer to the s_string that will be filled with characters from
-				 \a <b>'src'</b>.
+				 \a '<b>src</b>'.
 
-\param	dststart The index of the first character in \a <b>'dst'</b> that will be changed.
-				if \a <b>'start'</b> is negative, it is counted from the current end of
+\param	dststart The index of the first character in \a '<b>dst</b>' that will be changed.
+				if \a '<b>start</b>' is negative, it is counted from the current end of
 				the string towards the beginning. -1 maps to the last character
-				of the string. If \a <b>'start'</b> is beyond the current end of the
-				string, additional characters from \a <b>'src'</b> will be inserted
-				between the end of the string and \a <b>'start'</b> to fill the gap.
+				of the string. If \a '<b>start</b>' is beyond the current end of the
+				string, additional characters from \a '<b>src</b>' will be inserted
+				between the end of the string and \a '<b>start</b>' to fill the gap.
 
 \param	len		The length of the sequence of characters that will be changed.
-				If \a <b>'len'</b> is negative, it is counted back from the maximum length
+				If \a '<b>len</b>' is negative, it is counted back from the maximum length
 				that the string can hold. -1 means that the string will be filled
 				to its maximum allowed length.
 
-\param	src		s_string that will provide the characters to fill  \a <b>'dst'</b>.
+\param	src		s_string that will provide the characters to fill \a '<b>dst</b>'.
 
-\returns		The number of characters that were changed in \a <b>'dst'</b> or a
+\returns		The number of characters that were changed in \a '<b>dst</b>' or a
 				negative value in case of error.
 *//*==========================================================================*/
 ssize_t		 s_fill_lc		(		s_string_t * restrict dst, ssize_t dststart, ssize_t len, const char * restrict src );
@@ -2708,171 +2936,171 @@ s_string_t	*s_newstring_d	( ssize_t len );
 int			s_deletestring	(		s_string_t *str );
 /*=========================================================================*//**
 \brief			Creates in the heap a dynamically allocated copy of the portion
-				of s_string \a <b>'src'</b> starting at index  \a <b>'start'</b>.
+				of s_string \a '<b>src</b>' starting at index \a '<b>start</b>'.
 
 \param	src		Pointer to the s_string that will be duplicated.
 
-\param	srcstart Index of the first character of the portion of \a <b>'src'</b> that will
+\param	srcstart Index of the first character of the portion of \a '<b>src</b>' that will
 				be duplicated.
 
 \returns		A pointer to a new, dynamically allocated s_string object that
-				contains a copy of the characters from the s_string  \a <b>'src'</b>. The
+				contains a copy of the characters from the s_string \a '<b>src</b>'. The
 				new object must be freed with 'free' when not in use anymore.
-				If \a <b>'src'</b> is NULL or it is empty or \a <b>'start'</b> is beyond  \a
-				<b>'src'</b> length or some error occurs, \a <b>'s_strdup'</b> will return NULL.
+				If \a '<b>src</b>' is NULL or it is empty or \a '<b>start</b>' is beyond \a
+				'<b>src</b>' length or some error occurs, \a '<b>s_strdup</b>' will return NULL.
 *//*==========================================================================*/
 s_string_t  *s_strdup		( const s_string_t * restrict str, ssize_t srcstart );
 /*=========================================================================*//**
 \brief			Creates in the heap a dynamically allocated copy of the C-string
-				 \a <b>'str'</b>.
+				 \a '<b>str</b>'.
 
 \param	str		Pointer to the C-string that will be duplicated.
 
 \returns		A pointer to a new, dynamically allocated s_string object that
-				contains a copy of the characters from the C-string  \a <b>'str'</b>. The
+				contains a copy of the characters from the C-string \a '<b>str</b>'. The
 				new object must be freed with 'free' when not in use anymore.
-				If \a <b>'str'</b> is NULL or it is empty or some error occurs,  \a
-				<b>'s_strdup_c'</b> will return NULL.
+				If \a '<b>str</b>' is NULL or it is empty or some error occurs,  \a
+				'<b>s_strdup_c</b>' will return NULL.
 *//*==========================================================================*/
 s_string_t  *s_strdup_c		( const char	   * restrict str );
 /*=========================================================================*//**
 \brief			Creates in the heap a dynamically allocated s_string object
-				capable of holding at most the lesser of \a <b>'len'</b> and the length
-				of \a <b>'str'</b> minus  \a <b>'start'</b>, and copies that amount of characters
-				from \a <b>'str'</b> to it.
+				capable of holding at most the lesser of \a '<b>len</b>' and the length
+				of \a '<b>str</b>' minus \a '<b>start</b>', and copies that amount of characters
+				from \a '<b>str</b>' to it.
 
 \param	str		Pointer to the s_string that will be duplicated.
 
-\param	start	The index of the first character of \a <b>'str'</b> to be copied to the
+\param	start	The index of the first character of \a '<b>str</b>' to be copied to the
 				new object.
 
 \param	len		The maximum number of characters that the new s_string will be
-				able to hold in case \a <b>'str'</b> is longer. In case \a <b>'str'</b> is
-				shorter than  \a <b>'len'</b>, then the length of \a <b>'str'</b> will prevail.
+				able to hold in case \a '<b>str</b>' is longer. In case \a '<b>str</b>' is
+				shorter than \a '<b>len</b>', then the length of \a '<b>str</b>' will prevail.
 
 \returns		A pointer to a new, dynamically allocated s_string object that
-				contains a copy of the characters from the s_string  \a <b>'str'</b>. The
+				contains a copy of the characters from the s_string \a '<b>str</b>'. The
 				new object must be freed with 'free' when not in use anymore.
-				If \a <b>'str'</b> is NULL or it is empty or \a <b>'start'</b> is beyond  \a
-				<b>'str'</b> length or \a <b>'len'</b> is zero, or some error occurs,  \a
-				<b>'s_strldup'</b> will return NULL.
+				If \a '<b>str</b>' is NULL or it is empty or \a '<b>start</b>' is beyond \a
+				'<b>str</b>' length or \a '<b>len</b>' is zero, or some error occurs,  \a
+				'<b>s_strldup</b>' will return NULL.
 *//*==========================================================================*/
 s_string_t  *s_strldup		( const s_string_t * restrict str, ssize_t start, ssize_t len );
 /*=========================================================================*//**
 \brief			Creates in the heap a dynamically allocated s_string object
-				capable of holding at most the lesser of \a <b>'len'</b> and the
-				length of  \a <b>'str'</b>, and copies that amount of characters from  \a
-				<b>'str'</b> to it.
+				capable of holding at most the lesser of \a '<b>len</b>' and the
+				length of \a '<b>str</b>', and copies that amount of characters from \a
+				'<b>str</b>' to it.
 
 \param	str		Pointer to the s_string that will be duplicated.
 
 \param	len		The maximum number of characters that the new s_string will be
-				able to hold in case \a <b>'str'</b> is longer. In case \a <b>'str'</b> is
-				shorter than  \a <b>'len'</b>, then the length of \a <b>'str'</b> will prevail.
+				able to hold in case \a '<b>str</b>' is longer. In case \a '<b>str</b>' is
+				shorter than \a '<b>len</b>', then the length of \a '<b>str</b>' will prevail.
 
 \returns		A pointer to a new, dynamically allocated s_string object that
-				contains a copy of the characters from the C-string  \a <b>'str'</b>. The
+				contains a copy of the characters from the C-string \a '<b>str</b>'. The
 				new object must be freed with 'free' when not in use anymore.
-				If \a <b>'str'</b> is NULL or it is empty or \a <b>'len'</b> is zero or some
-				error occurs, \a <b>'s_strldup_c'</b> will return NULL.
+				If \a '<b>str</b>' is NULL or it is empty or \a '<b>len</b>' is zero or some
+				error occurs, \a '<b>s_strldup_c</b>' will return NULL.
 *//*==========================================================================*/
 s_string_t  *s_strldup_c	( const char	   * restrict str, ssize_t len );
 /*=========================================================================*//**
 \brief			Creates in the heap a dynamically allocated s_string object
-				capable of holding at most the greater between \a <b>'len'</b> and the
-				length of \a <b>'str'</b> minus  \a <b>'start'</b>, and copies all the characters
-				from \a <b>'str'</b> starting at index \a <b>'start'</b> to it.
+				capable of holding at most the greater between \a '<b>len</b>' and the
+				length of \a '<b>str</b>' minus \a '<b>start</b>', and copies all the characters
+				from \a '<b>str</b>' starting at index \a '<b>start</b>' to it.
 
 \param	str		Pointer to the s_string that will be duplicated.
 
-\param	start	The index of the first character of \a <b>'str'</b> to be copied to the
+\param	start	The index of the first character of \a '<b>str</b>' to be copied to the
 				new object.
 
 \param	len		The minimum number of characters that the new s_string will be
-				able to hold in case \a <b>'str'</b> is shorter. In case \a <b>'str'</b> is
-				longer than  \a <b>'len'</b>, then the length of \a <b>'str'</b> will prevail.
+				able to hold in case \a '<b>str</b>' is shorter. In case \a '<b>str</b>' is
+				longer than \a '<b>len</b>', then the length of \a '<b>str</b>' will prevail.
 
 \returns		A pointer to a new, dynamically allocated s_string object that
-				contains a copy of the characters from the s_string  \a <b>'str'</b>. The
+				contains a copy of the characters from the s_string \a '<b>str</b>'. The
 				new object must be freed with 'free' when not in use anymore.
-				If \a <b>'str'</b> is NULL or it is empty and \a <b>'len'</b> is zero or  \a
-				<b>'start'</b> is beyond \a <b>'str'</b> length or \a <b>'len'</b> is zero, or some error occurs,  \a
-				<b>'s_strndup'</b> will return NULL.
+				If \a '<b>str</b>' is NULL or it is empty and \a '<b>len</b>' is zero or \a
+				'<b>start</b>' is beyond \a '<b>str</b>' length or \a '<b>len</b>' is zero, or some error occurs,  \a
+				'<b>s_strndup</b>' will return NULL.
 *//*==========================================================================*/
 s_string_t  *s_strndup		( const s_string_t * restrict str, ssize_t start, ssize_t len );
 /*=========================================================================*//**
 \brief			Creates in the heap a dynamically allocated s_string object
-				capable of holding at most the greater between \a <b>'len'</b> and the
-				length of  \a <b>'str'</b>, and copies all the characters from \a <b>'str'</b> to
+				capable of holding at most the greater between \a '<b>len</b>' and the
+				length of \a '<b>str</b>', and copies all the characters from \a '<b>str</b>' to
 				it.
 
 \param	str		Pointer to the C-string that will be duplicated.
 
 \param	len		The minimum number of characters that the new s_string will be
-				able to hold in case \a <b>'str'</b> is shorter. In case \a <b>'str'</b> is
-				longer than  \a <b>'len'</b>, then the length of \a <b>'str'</b> will prevail.
+				able to hold in case \a '<b>str</b>' is shorter. In case \a '<b>str</b>' is
+				longer than \a '<b>len</b>', then the length of \a '<b>str</b>' will prevail.
 
 \returns		A pointer to a new, dynamically allocated s_string object that
-				contains a copy of the characters from the C-string  \a <b>'str'</b>. The
+				contains a copy of the characters from the C-string \a '<b>str</b>'. The
 				new object must be freed with 'free' when not in use anymore.
-				If \a <b>'str'</b> is NULL or it is empty and \a <b>'len'</b> is zero or some
-				error occurs, \a <b>'s_strndup_c'</b> will return NULL.
+				If \a '<b>str</b>' is NULL or it is empty and \a '<b>len</b>' is zero or some
+				error occurs, \a '<b>s_strndup_c</b>' will return NULL.
 *//*==========================================================================*/
 s_string_t  *s_strndup_c	( const char	   * restrict str, ssize_t len );
 /*=========================================================================*//**
 \brief			Formats a series of characters and values and stores the result
-				in the s_string  \a <b>'dst'</b>.
+				in the s_string \a '<b>dst</b>'.
 
 \param	dst		Pointer to the s_string that will receive the result.
 
-\param	dststart is the index in \a <b>'dst'</b> at which the result will begin to be
-				stored. If \a <b>'dststart'</b> is negative, it is counted backwards
-				from one character after the current end of  \a <b>'dst'</b>. -1 will
-				make the result be appended to the original contents of  \a <b>'dst'</b>.
+\param	dststart is the index in \a '<b>dst</b>' at which the result will begin to be
+				stored. If \a '<b>dststart</b>' is negative, it is counted backwards
+				from one character after the current end of \a '<b>dst</b>'. -1 will
+				make the result be appended to the original contents of \a '<b>dst</b>'.
 
 \param	filler	Character to be used to fill the gap between the current end of
-				\a <b>'dst'</b> and  \a <b>'dststart'</b>, in case \a <b>'dststart'</b> is beyond the
-				current end of  \a <b>'dst'</b>. If \a <b>'filler'</b> is '\0' and  \a <b>'dststart'</b>
-				is beyond the end of  \a <b>'dst'</b>, \a <b>'s_sprintf'</b> will not produce
-				a result and will not change  \a <b>'dst'</b>.
+				\a '<b>dst</b>' and \a '<b>dststart</b>', in case \a '<b>dststart</b>' is beyond the
+				current end of \a '<b>dst</b>'. If \a '<b>filler</b>' is '\0' and \a '<b>dststart</b>'
+				is beyond the end of \a '<b>dst</b>', \a '<b>s_sprintf</b>' will not produce
+				a result and will not change \a '<b>dst</b>'.
 
 \param	fmt		s_string with the formatting string following the same rules of
 				'*printf' functions.
 
-\param	fmtstart Index in \a <b>'fmt'</b> where the effective formatting wil start.
+\param	fmtstart Index in \a '<b>fmt</b>' where the effective formatting wil start.
 
 \param	...		Optional parameters with values to be formatted.
 
-\returns		The number of characters stored in \a <b>'dst'</b> or a negative number
-				in case of error. \a <b>'s_sprintf_c'</b> will not store in  \a <b>'dst'</b>
+\returns		The number of characters stored in \a '<b>dst</b>' or a negative number
+				in case of error. \a '<b>s_sprintf_c</b>' will not store in \a '<b>dst</b>'
 				more characters than it can hold.
 *//*==========================================================================*/
 int			 s_sprintf		(		s_string_t * restrict dst, ssize_t dststart, int filler,				 const s_string_t * restrict fmt, ssize_t fmtstart, ... );
 /*=========================================================================*//**
 \brief			Formats a series of characters and values and stores the result
-				in the s_string  \a <b>'dst'</b>.
+				in the s_string \a '<b>dst</b>'.
 
 \param	dst		Pointer to the s_string that will receive the result.
 
-\param	dststart is the index in \a <b>'dst'</b> at which the result will begin to be
-				stored. If \a <b>'dststart'</b> is negative, it is counted backwards
-				from one character after the current end of  \a <b>'dst'</b>. -1 will
-				make the result be appended to the original contents of  \a <b>'dst'</b>.
+\param	dststart is the index in \a '<b>dst</b>' at which the result will begin to be
+				stored. If \a '<b>dststart</b>' is negative, it is counted backwards
+				from one character after the current end of \a '<b>dst</b>'. -1 will
+				make the result be appended to the original contents of \a '<b>dst</b>'.
 
 \param	filler	Character to be used to fill the gap between the current end of
-				\a <b>'dst'</b> and  \a <b>'dststart'</b>, in case \a <b>'dststart'</b> is beyond the
-				current end of  \a <b>'dst'</b>. If \a <b>'filler'</b> is '\0' and  \a <b>'dststart'</b>
-				is beyond the end of  \a <b>'dst'</b>, \a <b>'s_sprintf_c'</b> will not produce
-				a result and will not change  \a <b>'dst'</b>.
+				\a '<b>dst</b>' and \a '<b>dststart</b>', in case \a '<b>dststart</b>' is beyond the
+				current end of \a '<b>dst</b>'. If \a '<b>filler</b>' is '\0' and \a '<b>dststart</b>'
+				is beyond the end of \a '<b>dst</b>', \a '<b>s_sprintf_c</b>' will not produce
+				a result and will not change \a '<b>dst</b>'.
 
 \param	fmt		C-string with the formatting string following the same rules of
 				'*printf' functions.
 
 \param	...		Optional parameters with values to be formatted.
 
-\returns		The number of characters stored in \a <b>'dst'</b> or a negative number
-				in case of error. \a <b>'s_sprintf_c'</b> will not store in  \a <b>'dst'</b>
-				more characters than it can hold.
+\returns		The number of characters stored in \a '<b>dst</b>' or a negative
+				number in case of error. \a '<b>s_sprintf_c</b>' will not store
+				in \a '<b>dst</b>' more characters than it can hold.
 *//*==========================================================================*/
 int
 #if			!defined DOXYGEN
