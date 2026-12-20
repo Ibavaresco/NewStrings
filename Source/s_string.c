@@ -1347,6 +1347,119 @@ int s_strunlock2( const s_string_t * restrict str1, const s_string_t * restrict 
 	return S_StrUnlock2( str1, str2, status );
 	}
 /*============================================================================*/
+static int S_StrLock3( const s_string_t * restrict str1, const s_string_t * restrict str2, const s_string_t * restrict str3 )
+	{
+	pthread_mutex_t		*t1, *t2, *t3, *m1, *m2, *m3;
+	const s_string_t	*s1, *s2, *s3;
+	int					Result1 = 0, Result2 = 0, Result3 = 0;
+
+	t1	= str1->Type < 8 ? NULL : &((s_string_t*)str1)->Mutex;
+	t2	= str2->Type < 8 ? NULL : &((s_string_t*)str2)->Mutex;
+	t3	= str3->Type < 8 ? NULL : &((s_string_t*)str3)->Mutex;
+
+	/* Sort the mutexes by ascending order of address, so we always take the mutexes
+	   in the same order and don't cause a deadlock if two threads are trying to take
+	   the same mutexes at the same time (solves the "Dining Philosophers Problem"). */
+	if( t2 < t3 )
+		{
+		if( t1 < t2 )
+			m1 = t1, m2 = t2, m3 = t3, s1 = str1, s2 = str2, s3 = str3;
+		else if( t1 < t3 )
+			m1 = t2, m2 = t1, m3 = t3, s1 = str2, s2 = str1, s3 = str3;
+		else
+			m1 = t2, m2 = t3, m3 = t1, s1 = str2, s2 = str3, s3 = str1;
+		}
+	else
+		{
+		if( t1 < t3 )
+			m1 = t1, m2 = t3, m3 = t2, s1 = str1, s2 = str3, s3 = str2;
+		else if( t1 < t2 )
+			m1 = t3, m2 = t1, m3 = t2, s1 = str3, s2 = str1, s3 = str2;
+		else
+			m1 = t3, m2 = t2, m3 = t1, s1 = str3, s2 = str2, s3 = str1;
+		}
+
+	/* Take the mutexes in a fixed order. */
+	if( m1 != NULL && ( Result1 = S_StrLock( s1 )) < 0 )
+		return Result1;
+	if( m2 != NULL && ( Result2 = S_StrLock( s2 )) < 0 )
+		{
+		if( Result1 == 1 )
+			pthread_mutex_unlock( m1 );
+		return Result2;
+		}
+	if( m3 != NULL && ( Result3 = S_StrLock( s3 )) < 0 )
+		{
+		if( Result1 == 1 )
+			pthread_mutex_unlock( m1 );
+		if( Result2 == 1 )
+			pthread_mutex_unlock( m2 );
+		return Result2;
+		}
+
+	return ( Result3 << 4 ) | ( Result2 << 2 ) | ( Result1 << 0 );
+	}
+/*============================================================================*/
+int s_strlock3( const s_string_t * restrict str1, const s_string_t * restrict str2, const s_string_t * restrict str3 )
+	{
+	if( str1 == NULL || str2 == NULL || str3 == NULL
+	 || str1 == str2 || str2 == str3 || str3 == str1
+	 || !S_Validate( str1 ) || !S_Validate( str2 ) || !S_Validate( str3 ))
+		return -1;
+
+	return S_StrLock3( str1, str2, str3 );
+	}
+/*============================================================================*/
+static int S_StrUnlock3( const s_string_t *str1, const s_string_t *str2, const s_string_t *str3, int status )
+	{
+	pthread_mutex_t	*t1, *t2, *t3, *m1, *m2, *m3;
+
+	t1	= str1->Type < 8 ? NULL : &((s_string_t*)str1)->Mutex;
+	t2	= str2->Type < 8 ? NULL : &((s_string_t*)str2)->Mutex;
+	t3	= str3->Type < 8 ? NULL : &((s_string_t*)str3)->Mutex;
+
+	if( t2 < t3 )
+		{
+		if( t1 < t2 )
+			m1 = t1, m2 = t2, m3 = t3;
+		else if( t1 < t3 )
+			m1 = t2, m2 = t1, m3 = t3;
+		else
+			m1 = t2, m2 = t3, m3 = t1;
+		}
+	else
+		{
+		if( t1 < t3 )
+			m1 = t1, m2 = t3, m3 = t2;
+		else if( t1 < t2 )
+			m1 = t3, m2 = t1, m3 = t2;
+		else
+			m1 = t3, m2 = t2, m3 = t1;
+		}
+
+	if( m1 != NULL && (( status >> 0 ) & 3 ) == 1 )
+		pthread_mutex_unlock( m1 );
+
+	if( m2 != NULL && (( status >> 2 ) & 3 ) == 1 )
+		pthread_mutex_unlock( m2 );
+
+	if( m3 != NULL && (( status >> 4 ) & 3 ) == 1 )
+		pthread_mutex_unlock( m3 );
+
+	return 0;
+	}
+/*============================================================================*/
+int s_strunlock3( const s_string_t * restrict str1, const s_string_t * restrict str2, const s_string_t * restrict str3, int status )
+	{
+	if( status < 0
+	 || str1 == NULL || str2 == NULL || str3 == NULL
+	 || str1 == str2 || str2 == str3 || str3 == str1
+	 || !S_Validate( str1 ) || !S_Validate( str2 ) || !S_Validate( str3 ))
+		return -1;
+
+	return S_StrUnlock3( str1, str2, str3, status );
+	}
+/*============================================================================*/
 int	s_getarea( const s_string_t *str )
 	{
 	if( str == NULL || !S_Validate( str ))
@@ -5223,22 +5336,22 @@ ssize_t s_extract_lc( s_string_t * restrict dst, const char * restrict src, ssiz
 /*============================================================================*/
 static ssize_t s_fill_l_calculate( const s_string_t * restrict dst, ssize_t *dstlen, ssize_t *start, ssize_t len )
 	{
-	ssize_t	StrMaxLen;
+	ssize_t	StrAllocLen;
 
 	if( dst == NULL || !S_ValidateForWrite( dst ) || dstlen == NULL || start == NULL || len == 0 )
 		return -1;
 
 	*dstlen		= S_StrLen( dst );
-	StrMaxLen	= S_StrMaxLen( dst );
+	StrAllocLen	= S_StrAllocLen( dst );
 
-	if( *start >= StrMaxLen )
+	if( *start >= StrAllocLen )
 		return -1;
 
 	if( *start < 0 )
 		*start += *dstlen;
 
 	if( len < 0 )
-		len	   += StrMaxLen - *start + 1;
+		len	   += StrAllocLen - *start + 1;
 
 	if( *start < 0 )
 		{
@@ -5258,8 +5371,8 @@ static ssize_t s_fill_l_calculate( const s_string_t * restrict dst, ssize_t *dst
 	if( len <= 0 )
 		return -1;
 
-	if( *start + len > StrMaxLen )
-		len		= StrMaxLen - *start;
+	if( *start + len > StrAllocLen )
+		len		= StrAllocLen - *start;
 /*
 	if(( Ptr = S_CStr( dst )) == NULL )
 		return -1;

@@ -925,17 +925,17 @@ void		 _s_string_array_init	(		s_string_t * const str[], uint8_t *buffer, ssize_
 
 \param	str		Pointer to the s_string to be locked.
 
-\returns		A status value that must be passed to function \a '<b>s_strunlock
-				</b>' when unlocking the s_string. Its value is negative if an
-				error occured, zero if the s_string is not thread-safe and does
-				not require/support locking, one if the s_string was locked
-				successfully or two if the s_string was already locked by the same
-				thread.
+\returns		A status value that must be passed to function \a
+				'<b>::s_strunlock</b>' when unlocking the s_string. Its value is
+				negative if an error occured, zero if the s_string is not
+				thread-safe and does not require/support locking, one if the
+				s_string was locked successfully or two if the s_string was
+				already locked by the same thread.
 *//*==========================================================================*/
 int			 s_strlock		( const s_string_t *str );
 /*=========================================================================*//**
 \brief			Unlocks a thread-safe s_string that is locked by a previous call
-				to function '<b>s_strlock</b>'.
+				to function '<b>::s_strlock</b>'.
 
 				If a thread wants to perform a series of operations on a thread-
 				safe s_string and there is the risk of another thread operating
@@ -945,7 +945,7 @@ int			 s_strlock		( const s_string_t *str );
 
 \param	str		Pointer to the s_string to be unlocked.
 
-\param	status	The return value of the function '<b>s_strlock</b>' that caused
+\param	status	The return value of the function '<b>::s_strlock</b>' that caused
 				the s_string to be locked.
 
 \returns		A negative value if an error occured, zero if the s_string is not
@@ -971,17 +971,17 @@ int			 s_strunlock	( const s_string_t *str, int status );
 
 \param	str2	Pointer to the other s_string to be locked.
 
-\returns		A status value that must be passed to function \a '<b>s_strunlock2
-				</b>' when unlocking the s_strings. Its value is negative if an
-				error occured, zero if the s_string is not thread-safe and does
-				not require/support locking, one if the s_string was locked
-				successfully or two if the s_string was already locked by the same
-				thread.
+\returns		A status value that must be passed to function \a
+				'<b>::s_strunlock2</b>' when unlocking the s_strings. Its value
+				is negative if an error occured, zero if the s_string is not
+				thread-safe and does not require/support locking, one if the
+				s_string was locked successfully or two if the s_string was
+				already locked by the same thread.
 *//*==========================================================================*/
 int			 s_strlock2		( const s_string_t * restrict str1, const s_string_t * restrict str2 );
 /*=========================================================================*//**
 \brief			Unlocks two thread-safe s_strings that are locked by a previous
-				call to function '<b>s_strlock2</b>'.
+				call to function '<b>::s_strlock2</b>'.
 
 				If a thread wants to perform a series of operations on a thread-
 				safe s_string and there is the risk of another thread operating
@@ -993,7 +993,7 @@ int			 s_strlock2		( const s_string_t * restrict str1, const s_string_t * restri
 
 \param	str2	Pointer the other s_string to be unlocked.
 
-\param	status	The return value of the function '<b>s_strlock</b>' that caused
+\param	status	The return value of the function '<b>::s_strlock2</b>' that caused
 				the s_string to be locked.
 
 \returns		A negative value if an error occured, zero if both s_strings are
@@ -1042,26 +1042,28 @@ int			 s_isthreadsafe	( const s_string_t *str );
 				'<b>str</b>' can hold.
 
 				For non-dynamic s_strings it returns the same value as function
-				'<b>s_stralloclen</b>'. For dynamic s_strings it does not indicate
-				how much storage space is currently allocated, but how large it
-				can grow if necessary.
+				'<b>::s_stralloclen</b>'. For dynamic s_strings it indicates how
+				large it can grow if necessary and is 4294967295 characters on
+				64-bit systems, 2147483647 characters on 32-bit systems and
+				32767 characters on 16-bit systems
 
 \param	str		Pointer to the s_string.
 
-\returns		The maximum length of s_string \a '<b>str</b>'.
+\returns		The maximum length s_string \a '<b>str</b>' can hold.
 *//*==========================================================================*/
 ssize_t		 s_strmaxlen	( const s_string_t *str );
 /*=========================================================================*//**
-\brief			Returns the maximum number of characters that the s_string \a
-				'<b>str</b>' can hold.
+\brief			Returns the number of characters that are currently allocated to
+				s_string \a '<b>str</b>'.
 
-				For non-dynamic s_strings it returns the same value as function
-				'<b>s_strmaxlen</b>'. For dynamic s_strings it indicates how much
-				storage space is currently allocated to it.
+				For non-dynamic s_strings it is fixed and returns the same value
+				as function '<b>::s_strmaxlen</b>'. For dynamic s_strings it can
+				grow as needed.
 
 \param	str		Pointer to the s_string.
 
-\returns		The maximum length of s_string \a '<b>str</b>'.
+\returns		The number of characters that can be fitted in the currently
+				allocated space for s_string \a '<b>str</b>'.
 *//*==========================================================================*/
 ssize_t		 s_stralloclen	( const s_string_t *str );
 /*=========================================================================*//**
@@ -1352,13 +1354,18 @@ int			 s_charat		( const s_string_t * restrict str, ssize_t index );
 				library functions.
 
 				If '<b>str</b>' is a thread-safe s_string, then it must be locked
-				prior to the call to '<b>s_constcstr</b>', otherwise the function
+				prior to the call to '<b>::s_constcstr</b>', otherwise the function
 				will return a pointer to an empty string.
+
+				Any operation that change the length of '<b>str</b>' can invalidate
+				the pointer supplied by a previous call to '<b>s_constcstr</b>',
+				specially if '<b>str</b>' is a dynamic s_string, in which case
+				even the start address of the s_string can be changed.
 
 \param	str		Pointer to the s_string.
 
 \param	start	Index of the first characters of \a '<b>str</b>' that the pointer
-				will point.
+				will point to.
 
 \returns		Pointer to the C-string. It will never be NULL. In case the result
 				would be a NULL pointer, the function returns a pointer to a
@@ -2947,7 +2954,7 @@ int			s_deletestring	(		s_string_t *str );
 				contains a copy of the characters from the s_string \a '<b>src</b>'. The
 				new object must be freed with 'free' when not in use anymore.
 				If \a '<b>src</b>' is NULL or it is empty or \a '<b>start</b>' is beyond \a
-				'<b>src</b>' length or some error occurs, \a '<b>s_strdup</b>' will return NULL.
+				'<b>src</b>' length or some error occurs, \a '<b>::s_strdup</b>' will return NULL.
 *//*==========================================================================*/
 s_string_t  *s_strdup		( const s_string_t * restrict str, ssize_t srcstart );
 /*=========================================================================*//**
@@ -2960,7 +2967,7 @@ s_string_t  *s_strdup		( const s_string_t * restrict str, ssize_t srcstart );
 				contains a copy of the characters from the C-string \a '<b>str</b>'. The
 				new object must be freed with 'free' when not in use anymore.
 				If \a '<b>str</b>' is NULL or it is empty or some error occurs,  \a
-				'<b>s_strdup_c</b>' will return NULL.
+				'<b>::s_strdup_c</b>' will return NULL.
 *//*==========================================================================*/
 s_string_t  *s_strdup_c		( const char	   * restrict str );
 /*=========================================================================*//**
@@ -2983,7 +2990,7 @@ s_string_t  *s_strdup_c		( const char	   * restrict str );
 				new object must be freed with 'free' when not in use anymore.
 				If \a '<b>str</b>' is NULL or it is empty or \a '<b>start</b>' is beyond \a
 				'<b>str</b>' length or \a '<b>len</b>' is zero, or some error occurs,  \a
-				'<b>s_strldup</b>' will return NULL.
+				'<b>::s_strldup</b>' will return NULL.
 *//*==========================================================================*/
 s_string_t  *s_strldup		( const s_string_t * restrict str, ssize_t start, ssize_t len );
 /*=========================================================================*//**
@@ -3002,7 +3009,7 @@ s_string_t  *s_strldup		( const s_string_t * restrict str, ssize_t start, ssize_
 				contains a copy of the characters from the C-string \a '<b>str</b>'. The
 				new object must be freed with 'free' when not in use anymore.
 				If \a '<b>str</b>' is NULL or it is empty or \a '<b>len</b>' is zero or some
-				error occurs, \a '<b>s_strldup_c</b>' will return NULL.
+				error occurs, \a '<b>::s_strldup_c</b>' will return NULL.
 *//*==========================================================================*/
 s_string_t  *s_strldup_c	( const char	   * restrict str, ssize_t len );
 /*=========================================================================*//**
@@ -3025,7 +3032,7 @@ s_string_t  *s_strldup_c	( const char	   * restrict str, ssize_t len );
 				new object must be freed with 'free' when not in use anymore.
 				If \a '<b>str</b>' is NULL or it is empty and \a '<b>len</b>' is zero or \a
 				'<b>start</b>' is beyond \a '<b>str</b>' length or \a '<b>len</b>' is zero, or some error occurs,  \a
-				'<b>s_strndup</b>' will return NULL.
+				'<b>::s_strndup</b>' will return NULL.
 *//*==========================================================================*/
 s_string_t  *s_strndup		( const s_string_t * restrict str, ssize_t start, ssize_t len );
 /*=========================================================================*//**
@@ -3044,7 +3051,7 @@ s_string_t  *s_strndup		( const s_string_t * restrict str, ssize_t start, ssize_
 				contains a copy of the characters from the C-string \a '<b>str</b>'. The
 				new object must be freed with 'free' when not in use anymore.
 				If \a '<b>str</b>' is NULL or it is empty and \a '<b>len</b>' is zero or some
-				error occurs, \a '<b>s_strndup_c</b>' will return NULL.
+				error occurs, \a '<b>::s_strndup_c</b>' will return NULL.
 *//*==========================================================================*/
 s_string_t  *s_strndup_c	( const char	   * restrict str, ssize_t len );
 /*=========================================================================*//**
@@ -3061,7 +3068,7 @@ s_string_t  *s_strndup_c	( const char	   * restrict str, ssize_t len );
 \param	filler	Character to be used to fill the gap between the current end of
 				\a '<b>dst</b>' and \a '<b>dststart</b>', in case \a '<b>dststart</b>' is beyond the
 				current end of \a '<b>dst</b>'. If \a '<b>filler</b>' is '\0' and \a '<b>dststart</b>'
-				is beyond the end of \a '<b>dst</b>', \a '<b>s_sprintf</b>' will not produce
+				is beyond the end of \a '<b>dst</b>', \a '<b>::s_sprintf</b>' will not produce
 				a result and will not change \a '<b>dst</b>'.
 
 \param	fmt		s_string with the formatting string following the same rules of
@@ -3072,7 +3079,7 @@ s_string_t  *s_strndup_c	( const char	   * restrict str, ssize_t len );
 \param	...		Optional parameters with values to be formatted.
 
 \returns		The number of characters stored in \a '<b>dst</b>' or a negative number
-				in case of error. \a '<b>s_sprintf_c</b>' will not store in \a '<b>dst</b>'
+				in case of error. \a '<b>::s_sprintf_c</b>' will not store in \a '<b>dst</b>'
 				more characters than it can hold.
 *//*==========================================================================*/
 int			 s_sprintf		(		s_string_t * restrict dst, ssize_t dststart, int filler,				 const s_string_t * restrict fmt, ssize_t fmtstart, ... );
@@ -3090,7 +3097,7 @@ int			 s_sprintf		(		s_string_t * restrict dst, ssize_t dststart, int filler,			
 \param	filler	Character to be used to fill the gap between the current end of
 				\a '<b>dst</b>' and \a '<b>dststart</b>', in case \a '<b>dststart</b>' is beyond the
 				current end of \a '<b>dst</b>'. If \a '<b>filler</b>' is '\0' and \a '<b>dststart</b>'
-				is beyond the end of \a '<b>dst</b>', \a '<b>s_sprintf_c</b>' will not produce
+				is beyond the end of \a '<b>dst</b>', \a '<b>::s_sprintf_c</b>' will not produce
 				a result and will not change \a '<b>dst</b>'.
 
 \param	fmt		C-string with the formatting string following the same rules of
@@ -3099,7 +3106,7 @@ int			 s_sprintf		(		s_string_t * restrict dst, ssize_t dststart, int filler,			
 \param	...		Optional parameters with values to be formatted.
 
 \returns		The number of characters stored in \a '<b>dst</b>' or a negative
-				number in case of error. \a '<b>s_sprintf_c</b>' will not store
+				number in case of error. \a '<b>::s_sprintf_c</b>' will not store
 				in \a '<b>dst</b>' more characters than it can hold.
 *//*==========================================================================*/
 int
