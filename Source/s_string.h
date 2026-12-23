@@ -31,6 +31,10 @@
 #include <string.h>
 #include <stdio.h>
 /*============================================================================*/
+#if			!defined SSIZE_T_MIN
+#define	SSIZE_T_MIN	( (ssize_t)1 << ( 8 * __SIZEOF_SIZE_T__ - 1 ))
+#endif	/*	!defined SSIZE_T_MIN */
+/*============================================================================*/
 #define	S_STATUS_INVALID_S_STRING	-1
 #define	S_STATUS_INVALID_PARAMETER	-2
 #define	S_STATUS_S_STRING_LOCKED	-3
@@ -45,7 +49,7 @@
 #if			__SIZEOF_POINTER__ > 2
 #define	SMALL_LIMIT		((1uL<<16)-1)
 #else	/*	__SIZEOF_POINTER__ <= 2 */
-#define	SMALL_LIMIT		((1u<<15)-1)
+#define	SMALL_LIMIT		((1u<<15)-2)
 #endif	/*	__SIZEOF_POINTER__ > 2 */
 
 /*=========================================================================*//**
@@ -54,9 +58,9 @@
 #if			__SIZEOF_POINTER__ > 4
 #define	LARGE_LIMIT		((1uLL<<32)-1)
 #elif		__SIZEOF_POINTER__ > 2
-#define	LARGE_LIMIT		((1uL<<31)-1)
+#define	LARGE_LIMIT		((1uL<<31)-2)
 #else	/*	__SIZEOF_POINTER__ <= 2 */
-#define	LARGE_LIMIT		((1u<<15)-1)
+#define	LARGE_LIMIT		((1u<<15)-2)
 #endif	/*	__SIZEOF_POINTER__ > 4 */
 /*=========================================================================*//**
 \brief			A data type to represent the s_string objects. It is an opaque
@@ -77,10 +81,16 @@ typedef struct s_string s_string_t;
 #if			defined DOXYGEN
 #define auto_s_string( name, maxsize )
 #else	/*	defined DOXYGEN */
+#if	0
 #define auto_s_string( name, maxsize )													\
 			const uint8_t _##name##_buffer[_s_calcsize(0,maxsize)];						\
 			s_string_t * const name = (s_string_t*)_##name##_buffer;					\
 			_s_string_init(name,3,maxsize,3,NULL,NULL)
+#else
+#define auto_s_string( name, maxsize )													\
+			s_string_t * const name = alloca(_s_calcsize(0,maxsize));					\
+			_s_string_init(name,3,maxsize,3,NULL,NULL)
+#endif
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
 \brief			Creates on the stack an automatic local variable of type s_string
@@ -98,10 +108,16 @@ typedef struct s_string s_string_t;
 #if			defined DOXYGEN
 #define auto_s_string_c( name, maxsize, val )
 #else	/*	defined DOXYGEN */
+#if	0
 #define auto_s_string_c( name, maxsize, val )											\
 			const uint8_t _##name##_buffer[_s_calcsize(0,ssmax(maxsize,strlen(val)))];	\
 			s_string_t * const name = (s_string_t*)_##name##_buffer;					\
 			_s_string_init(name,3,ssmax(maxsize,strlen(val)),3,val,NULL);
+#else
+#define auto_s_string_c( name, maxsize, val )											\
+			s_string_t * const name = alloca(_s_calcsize(0,ssmax(maxsize,strlen(val))));\
+			_s_string_init(name,3,ssmax(maxsize,strlen(val)),3,val,NULL);
+#endif
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
 \brief			Creates on the stack an automatic local array of s_string objects,
@@ -212,7 +228,7 @@ typedef struct s_string s_string_t;
 \brief			Creates a static local or file scope variable of type s_string
 				capable of holding up to \a '<b>maxsize</b>' characters. \a
 				'<b>maxsize</b>' can be at most 4294967295 characters on 64-bit
-				systems, 2147483647 characters on 32-bit systems and 32767
+				systems, 2147483646 characters on 32-bit systems and 32766
 				characters on 16-bit systems. The resulting string starts empty.
 
 \param	name	Name of the variable.
@@ -258,7 +274,7 @@ typedef struct s_string s_string_t;
 \brief			Creates a static local or file scope variable of type s_string
 				capable of holding up to \a '<b>maxsize</b>' characters. \a
 				'<b>maxsize</b>' can be at most 4294967295 characters on 64-bit
-				systems, 2147483647 characters on 32-bit systems and 32767
+				systems, 2147483646 characters on 32-bit systems and 32766
 				characters on 16-bit systems. The resulting string is initialized
 				with constant \a '<b>val</b>'.
 
@@ -311,8 +327,8 @@ typedef struct s_string s_string_t;
 \brief			Creates a static local or file scope array of s_string objects
 				with \a '<b>count</b>' elements of up to \a '<b>maxsize</b>'
 				characters each. \a '<b>maxsize</b>' can be at most 4294967295
-				characters on 64-bit systems, 2147483647 characters on 32-bit
-				systems and 32767 characters on 16-bit systems. The resulting
+				characters on 64-bit systems, 2147483646 characters on 32-bit
+				systems and 32766 characters on 16-bit systems. The resulting
 				strings start empty.
 
 \param	name	Name of the variable.
@@ -366,8 +382,8 @@ typedef struct s_string s_string_t;
 \brief			Creates a static local or file scope variable of type dynamic
 				s_string capable of holding up to \a '<b>initialsize</b>'
 				characters at first. \a '<b>initialsize</b>' can be at most
-				4294967295 characters on 64-bit systems, 2147483647 characters
-				on 32-bit systems and 32767 characters on 16-bit systems. The
+				4294967295 characters on 64-bit systems, 2147483646 characters
+				on 32-bit systems and 32766 characters on 16-bit systems. The
 				resulting string starts empty.
 
 \param	name	Name of the variable.
@@ -413,8 +429,8 @@ typedef struct s_string s_string_t;
 \brief			Creates a global variable of type dynamic s_string capable of
 				holding up to \a '<b>initialsize</b>' characters at first. \a
 				'<b>initialsize</b>' can be at most 4294967295 characters on
-				64-bit systems, 2147483647 characters on 32-bit systems and
-				32767 characters on 16-bit systems. The resulting string starts
+				64-bit systems, 2147483646 characters on 32-bit systems and
+				32766 characters on 16-bit systems. The resulting string starts
 				empty. Cannot be used inside a function.
 
 \param	name	Name of the variable.
@@ -460,7 +476,7 @@ typedef struct s_string s_string_t;
 \brief			Creates a thread-safe static local or file scope variable of type
 				s_string capable of holding up to \a '<b>maxsize</b>' characters.
 				\a '<b>maxsize</b>' can be at most 4294967295 characters on 64-bit
-				systems, 2147483647 characters on 32-bit systems and 32767
+				systems, 2147483646 characters on 32-bit systems and 32766
 				characters on 16-bit systems. The resulting string starts empty.
 
 \param	name	Name of the variable.
@@ -506,8 +522,8 @@ typedef struct s_string s_string_t;
 \brief			Creates a thread-safe static local or file scope variable of type
 				s_string capable of holding up to \a '<b>maxsize</b>' characters
 				at first. \a '<b>maxsize</b>' can be at most 4294967295 characters
-				on 64-bit systems, 2147483647 characters on 32-bit systems and
-				32767 characters on 16-bit systems. The resulting string starts
+				on 64-bit systems, 2147483646 characters on 32-bit systems and
+				32766 characters on 16-bit systems. The resulting string starts
 				with initial value \a '<b>val</b>'.
 
 \param	name	Name of the variable.
@@ -559,8 +575,8 @@ typedef struct s_string s_string_t;
 \brief			Creates a thread-safe static local or file scope variable of type
 				s_string capable of holding up to \a '<b>maxsize</b>' characters
 				at first. \a '<b>maxsize</b>' can be at most 4294967295 characters
-				on 64-bit systems, 2147483647 characters on 32-bit systems and
-				32767 characters on 16-bit systems. The resulting string starts
+				on 64-bit systems, 2147483646 characters on 32-bit systems and
+				32766 characters on 16-bit systems. The resulting string starts
 				empty.
 
 \param	name	Name of the variable.
@@ -606,8 +622,8 @@ typedef struct s_string s_string_t;
 \brief			Creates a thread-safe static local or file scope variable of type
 				s_string capable of holding up to \a '<b>maxsize</b>' characters
 				at first. \a '<b>maxsize</b>' can be at most 4294967295 characters
-				on 64-bit systems, 2147483647 characters on 32-bit systems and
-				32767 characters on 16-bit systems. The resulting string starts
+				on 64-bit systems, 2147483646 characters on 32-bit systems and
+				32766 characters on 16-bit systems. The resulting string starts
 				with initial value \a '<b>val</b>'.
 
 \param	name	Name of the variable.
@@ -658,8 +674,8 @@ typedef struct s_string s_string_t;
 /*=========================================================================*//**
 \brief			Creates a global s_string variable capable of holding up to \a
 				'<b>maxsize</b>' characters. \a '<b>maxsize</b>' can be at most
-				4294967295 characters on 64-bit systems, 2147483647 characters on
-				32-bit systems and 32767 characters on 16-bit systems. The
+				4294967295 characters on 64-bit systems, 2147483646 characters on
+				32-bit systems and 32766 characters on 16-bit systems. The
 				resulting string starts empty. Cannot be used inside a function.
 
 \param	name	Name of the variable.
@@ -704,8 +720,8 @@ typedef struct s_string s_string_t;
 /*=========================================================================*//**
 \brief			Creates a global s_string variable capable of holding up to \a
 				'<b>maxsize</b>' characters. \a '<b>maxsize</b>' can be at most
-				4294967295 characters on 64-bit systems, 2147483647 characters on
-				32-bit systems and 32767 characters on 16-bit systems. The
+				4294967295 characters on 64-bit systems, 2147483646 characters on
+				32-bit systems and 32766 characters on 16-bit systems. The
 				resulting string is initialized with constant \a '<b>val</b>'.
 
 \param	name	Name of the variable.
@@ -756,8 +772,8 @@ typedef struct s_string s_string_t;
 /*=========================================================================*//**
 \brief			Creates a global array of s_string objects with \a '<b>count</b>'
 				elements of up to \a '<b>maxsize</b>' characters. \a '<b>maxsize</b>'
-				can be at most 4294967295 characters on 64-bit systems, 2147483647
-				characters on 32-bit systems and 32767 characters on 16-bit systems.
+				can be at most 4294967295 characters on 64-bit systems, 2147483646
+				characters on 32-bit systems and 32766 characters on 16-bit systems.
 				The resulting strings starts empty. Cannot be used inside a function.
 
 \param	name	Name of the variable.
@@ -810,8 +826,8 @@ typedef struct s_string s_string_t;
 /*=========================================================================*//**
 \brief			Declares a structure field of type s_string capable of holding
 				up to \a '<b>maxsize</b>' characters. \a '<b>maxsize</b>' can be
-				at most 4294967295 characters on 64-bit systems, 2147483647
-				characters on 32-bit systems and 32767 characters on 16-bit
+				at most 4294967295 characters on 64-bit systems, 2147483646
+				characters on 32-bit systems and 32766 characters on 16-bit
 				systems.
 
 \param	name	Name of the field.
@@ -820,9 +836,9 @@ typedef struct s_string s_string_t;
 				store.
 *//*==========================================================================*/
 #if			defined DOXYGEN
-#define field_s_string( name, maxsize )
+#define s_string_field( name, maxsize )
 #else	/*	defined DOXYGEN */
-#define field_s_string( name, maxsize )															\
+#define s_string_field( name, maxsize )															\
 			s_string_t  * const (name);															\
 			const uint8_t _##name##_buffer[2+1+1+(maxsize>TINY_LIMIT?2:0)+(maxsize>SMALL_LIMIT?6:0)+(maxsize>LARGE_LIMIT?LARGE_LIMIT:maxsize)+1]
 #endif	/*	defined DOXYGEN */
@@ -835,11 +851,11 @@ typedef struct s_string s_string_t;
 \param	field	Name of the s_string field to be initialized.
 *//*==========================================================================*/
 #if			defined DOXYGEN
-#define field_s_string_init( var, field )
+#define s_string_field_init( var, field )
 #else	/*	!defined DOXYGEN */
-int _s_string_init_field( s_string_t **Ptr, s_string_t *Str, ssize_t Size, const char *Initial );
+int _s_string_field_init( s_string_t **Ptr, s_string_t *Str, ssize_t Size, const char *Initial );
 #define field_s_string_init( var, field )														\
-	_s_string_init_field(&(var).field,(s_string_t*)(var)._##field##_buffer,sizeof((var)._##field##_buffer), NULL )
+	_s_string_field_init((s_string_t**)&(var).field,(s_string_t*)(var)._##field##_buffer,sizeof((var)._##field##_buffer), NULL )
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
 \brief			Initialize an s_string field in a structure-type variable with
@@ -853,10 +869,32 @@ int _s_string_init_field( s_string_t **Ptr, s_string_t *Str, ssize_t Size, const
 \param	val		Initial value of the s_string.
 *//*==========================================================================*/
 #if			defined DOXYGEN
-#define field_s_string_init_c( var, field, val )
+#define s_string_field_init_c( var, field, val )
 #else	/*	!defined DOXYGEN */
-#define field_s_string_init_c( var, field, val )														\
-	_s_string_init_field(&(var).field,(s_string_t*)(var)._##field##_buffer,sizeof((var)._##field##_buffer), val )
+#define s_string_field_init_c( var, field, val )														\
+	_s_string_field_init((s_string_t**)&(var).field,(s_string_t*)(var)._##field##_buffer,sizeof((var)._##field##_buffer), val )
+#endif	/*	defined DOXYGEN */
+/*=========================================================================*//**
+\brief			Re-initialize an s_string field of a structure-type variable
+				that was copied from another variable using functions like memcpy
+				or similar.
+
+				That is necessary because structures with s_string fields are
+				not trivially copyable. They contain internal pointers that will
+				still be pointing to the original variable after a byte-by-byte
+				copy.
+
+\param	var		Name of the structure variable. If it is a pointer it must
+				be dereferenced.
+
+\param	field	Name of the s_string field to be initialized.
+*//*==========================================================================*/
+#if			defined DOXYGEN
+#define s_string_field_reinit( var, field )
+#else	/*	!defined DOXYGEN */
+int _s_string_field_reinit( s_string_t **Ptr, s_string_t *Str, ssize_t Size );
+#define s_string_field_reinit( var, field )														\
+	_s_string_field_reinit((s_string_t**)&(var).field,(s_string_t*)(var)._##field##_buffer,sizeof((var)._##field##_buffer))
 #endif	/*	defined DOXYGEN */
 /*=========================================================================*//**
 \brief			Returns the smaller of two ssize_t (signed) values.

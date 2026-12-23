@@ -70,13 +70,69 @@ static void _Show( const char *Name, s_string_t *s )
 /*============================================================================*/
 void PrintStructure( void );
 /*============================================================================*/
+typedef struct
+	{
+	s_string_field( Field1, 100 );
+	s_string_field( Field2, 500 );
+	} my_struct_t;
+/*============================================================================*/
 int main( int ArgC, char *ArgV[] )
 	{
-	int	LockStatus;
+	auto_s_string_c( as1, 65536, "This is as1" );
+	int		LockStatus;
+	ssize_t	sszt	= (ssize_t)1 << ( 8 * __SIZEOF_SIZE_T__ - 1 );
+	my_struct_t	Struct1;
+	my_struct_t	Struct2;
 
-	printf( "Name    MaxLen AllocLen Length Type        Status    Value\n------- ------ -------- ------ ----------- --------  ---------------..." );
-	printf( "\nBefore s_strcpy:" );
+	printf( "Name               MaxLen AllocLen Length Type        Status    Value\n------------------ ------ -------- ------ ----------- --------  ---------------..." );
+	printf( "\nBefore memcpy:" );
+	s_string_field_init_c( Struct1, Field1, "Ant" );
+	s_string_field_init_c( Struct1, Field2, "Bee" );
+	s_string_field_init_c( Struct2, Field1, "Cricket" );
+	s_string_field_init_c( Struct2, Field2, "Dragonfly" );
 
+	Show( Struct1.Field1 );
+	Show( Struct1.Field2 );
+	Show( Struct2.Field1 );
+	Show( Struct2.Field2 );
+
+	printf( "\n\nAfter memcpy( &Struct2, &Struct1, sizeof Struct2 ):" );
+	memcpy( &Struct2, &Struct1, sizeof Struct2  );
+
+	Show( Struct1.Field1 );
+	Show( Struct1.Field2 );
+	Show( Struct2.Field1 );
+	Show( Struct2.Field2 );
+
+	printf( "\n\nAfter changing Struct1.Field1 and Struct1.Field2:" );
+	s_strcpy_c( Struct1.Field1, "Changed value of Struct1.Field1" );
+	s_strcpy_c( Struct1.Field2, "Changed value of Struct1.Field2" );
+
+	Show( Struct1.Field1 );
+	Show( Struct1.Field2 );
+	Show( Struct2.Field1 );
+	Show( Struct2.Field2 );
+
+	printf( "\n\nAfter s_string_field_reinit:" );
+	s_string_field_reinit( Struct2, Field1 );
+	s_string_field_reinit( Struct2, Field2 );
+
+	Show( Struct1.Field1 );
+	Show( Struct1.Field2 );
+	Show( Struct2.Field1 );
+	Show( Struct2.Field2 );
+
+	printf( "\n\n\ns_str*cmp*:" );
+	Show( ss1 );
+	Show( ss2 );
+	printf( "\n\ns_strcmp( ss1, 0, ss2, 0 ):  %11d", s_strcmp( ss1, 0, ss2, 0 ));
+	printf( "\ns_strcmp( ss2, 0, ss1, 0 ):  %11d", s_strcmp( ss2, 0, ss1, 0 ));
+	printf( "\ns_strcmp( ss1, 0, NULL, 0 ): %11d", s_strcmp( ss1, 0, NULL, 0 ));
+	printf( "\n%d", sszt == -sszt );
+
+	printf( "\n\nName    MaxLen AllocLen Length Type        Status    Value\n------- ------ -------- ------ ----------- --------  ---------------..." );
+	printf( "\nInitial values:" );
+	Show( as1 );
 	Show( s1 );
 	Show( s2 );
 	Show( g1 );
@@ -89,6 +145,13 @@ int main( int ArgC, char *ArgV[] )
 
 	Show( s1 );
 	Show( g1 );
+
+	printf( "\nLocking s1:" );
+	LockStatus	= s_strlock( s1 );
+	Show( s1 );
+	printf( "\nUnlocking s1:" );
+	LockStatus	= s_strunlock( s1, LockStatus );
+	Show( s1 );
 
 	s_strcat( s1, sg1, 0 );
 	s_strcat( s2, s1, 0 );

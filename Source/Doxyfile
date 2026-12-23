@@ -1127,8 +1127,22 @@ RECURSIVE              = NO
 # Note that relative paths are relative to the directory from which Doxygen is
 # run.
 
-EXCLUDE                = "C:\Trabalho\NewStrings\main.c" \
-                         Tests.c
+EXCLUDE                = Tests.c \
+                         Diagramas-Novo.txt \
+                         Diagramas-Novo-v1.txt \
+                         Diagramas-Novo-v0.txt \
+                         vsscanf_newlib.c \
+                         intscan_musl_v1.2.6.c \
+                         floatscan.c \
+                         floatscan_musl_v1.2.6.c \
+                         vfscanf_musl_v1.2.6.c \
+                         intscan.c \
+                         main.c \
+                         Test.txt \
+                         vspsscanf.c \
+                         vspsscanf_newlib.c \
+                         vspsscanf_musl.c \
+                         Tests2.c
 
 # The EXCLUDE_SYMLINKS tag can be used to select whether or not files or
 # directories that are symbolic links (a Unix file system feature) are excluded

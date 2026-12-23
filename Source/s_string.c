@@ -2820,10 +2820,10 @@ int s_strcmp( const s_string_t *s1, ssize_t s1start, const s_string_t *s2, ssize
 	int			Result	= 0, LockStatus	= 0;
 
 	if( s1 == NULL || !S_Validate( s1 ) || s2 == NULL || !S_Validate( s2 ))
-		return 0;
+		return SSIZE_T_MIN;
 
 	if(( s1->Type >= 8 || s2->Type >= 8 ) && ( LockStatus = S_StrLock2( s1, s2 )) < 0 )
-		return 0;
+		return SSIZE_T_MIN;
 
 	s1Len		= S_StrLen( s1 );
 	s2Len		= S_StrLen( s2 );
@@ -2875,10 +2875,10 @@ int s_strcmp_c( const s_string_t *s1, ssize_t s1start, const char *s2 )
 	int			Result	= 0, LockStatus	= 0;
 
 	if( s1 == NULL || !S_Validate( s1 ) || s2 == NULL )
-		return 0;
+		return SSIZE_T_MIN;
 
 	if( s1->Type >= 8 && ( LockStatus = S_StrLock( s1 )) < 0 )
-		return 0;
+		return SSIZE_T_MIN;
 
 	s1Len		= S_StrLen( s1 );
 	s2Len		= strlen( s2 );
@@ -2925,10 +2925,10 @@ int c_strcmp_s( const char *s1, const s_string_t *s2, ssize_t s2start )
 	int			Result	= 0, LockStatus	= 0;
 
 	if( s1 == NULL || s2 == NULL || !S_Validate( s2 ))
-		return 0;
+		return SSIZE_T_MIN;
 
 	if( s2->Type >= 8 && ( LockStatus = S_StrLock( s2 )) < 0 )
-		return 0;
+		return SSIZE_T_MIN;
 
 	s1Len		= strlen( s1 );
 	s2Len		= S_StrLen( s2 );
@@ -2976,10 +2976,10 @@ int s_stricmp( const s_string_t *s1, ssize_t s1start, const s_string_t *s2, ssiz
 	int			Result	= 0, LockStatus	= 0;
 
 	if( s1 == NULL || s2 == NULL || !S_Validate( s1 ) || !S_Validate( s2 ))
-		return 0;
+		return SSIZE_T_MIN;
 
 	if(( s1->Type >= 8 || s2->Type >= 8 ) && ( LockStatus = S_StrLock2( s1, s2 )) < 0 )
-		return 0;
+		return SSIZE_T_MIN;
 
 	s1Len		= S_StrLen( s1 );
 	s2Len		= S_StrLen( s2 );
@@ -3032,10 +3032,10 @@ int s_stricmp_c( const s_string_t *s1, ssize_t s1start, const char *s2 )
 	int			Result	= 0, LockStatus	= 0;
 
 	if( s1 == NULL || !S_Validate( s1 ) || s2 == NULL )
-		return 0;
+		return SSIZE_T_MIN;
 
 	if( s1->Type >= 8 && ( LockStatus = S_StrLock( s1 )) < 0 )
-		return 0;
+		return SSIZE_T_MIN;
 
 	s1Len		= S_StrLen( s1 );
 	s2Len		= strlen( s2 );
@@ -3082,10 +3082,10 @@ int c_stricmp_s( const char *s1, const s_string_t *s2, ssize_t s2start )
 	int			Result	= 0, LockStatus	= 0;
 
 	if( s1 == NULL || s2 == NULL || !S_Validate( s2 ))
-		return 0;
+		return SSIZE_T_MIN;
 
 	if( s2->Type >= 8 && ( LockStatus = S_StrLock( s2 )) < 0 )
-		return 0;
+		return SSIZE_T_MIN;
 
 	s1Len		= strlen( s1 );
 	s2Len		= S_StrLen( s2 );
@@ -3133,10 +3133,10 @@ int s_strncmp( const s_string_t *s1, ssize_t s1start, const s_string_t *s2, ssiz
 	int			Result	= 0, LockStatus	= 0;
 
 	if( len <= 0 || s1 == NULL || !S_Validate( s1 ) || s2 == NULL || !S_Validate( s2 ))
-		return 0;
+		return SSIZE_T_MIN;
 
 	if( s2->Type >= 8 && ( LockStatus = S_StrLock( s2 )) < 0 )
-		return 0;
+		return SSIZE_T_MIN;
 
 	s1Len		= S_StrLen( s1 );
 	s2Len		= S_StrLen( s2 );
@@ -3190,10 +3190,10 @@ int s_strncmp_c( const s_string_t *s1, ssize_t s1start, const char *s2, ssize_t 
 	int			Result	= 0, LockStatus	= 0;
 
 	if( len <= 0 || s1 == NULL || !S_Validate( s1 ) || s2 == NULL )
-		return 0;
+		return SSIZE_T_MIN;
 
 	if( s1->Type >= 8 && ( LockStatus = S_StrLock( s1 )) < 0 )
-		return 0;
+		return SSIZE_T_MIN;
 
 	s1Len		= S_StrLen( s1 );
 	s2Len		= strlen( s2 );
@@ -3241,10 +3241,10 @@ int c_strncmp_s( const char *s1, const s_string_t *s2, ssize_t s2start, ssize_t 
 	int			Result	= 0, LockStatus	= 0;
 
 	if( len <= 0 || s1 == NULL || s2 == NULL || !S_Validate( s2 ))
-		return 0;
+		return SSIZE_T_MIN;
 
 	if( s2->Type >= 8 && ( LockStatus = S_StrLock( s2 )) < 0 )
-		return 0;
+		return SSIZE_T_MIN;
 
 	s1Len		= strlen( s1 );
 	s2Len		= S_StrLen( s2 );
@@ -3292,10 +3292,10 @@ int s_strnicmp( const s_string_t *s1, ssize_t s1start, const s_string_t *s2, ssi
 	int			Result	= 0, LockStatus	= 0;
 
 	if( len <= 0 || s1 == NULL || !S_Validate( s1 ) || s2 == NULL || !S_Validate( s2 ))
-		return 0;
+		return SSIZE_T_MIN;
 
 	if( s2->Type >= 8 && ( LockStatus = S_StrLock( s2 )) < 0 )
-		return 0;
+		return SSIZE_T_MIN;
 
 	s1Len		= S_StrLen( s1 );
 	s2Len		= S_StrLen( s2 );
@@ -3349,10 +3349,10 @@ int s_strnicmp_c( const s_string_t *s1, ssize_t s1start, const char *s2, ssize_t
 	int			Result	= 0, LockStatus	= 0;
 
 	if( len <= 0 || s1 == NULL || !S_Validate( s1 ) || s2 == NULL )
-		return 0;
+		return SSIZE_T_MIN;
 
 	if( s1->Type >= 8 && ( LockStatus = S_StrLock( s1 )) < 0 )
-		return 0;
+		return SSIZE_T_MIN;
 
 	s1Len		= S_StrLen( s1 );
 	s2Len		= strlen( s2 );
@@ -3400,10 +3400,10 @@ int c_strnicmp_s( const char *s1, const s_string_t *s2, ssize_t s2start, ssize_t
 	int			Result	= 0, LockStatus	= 0;
 
 	if( len <= 0 || s1 == NULL || s2 == NULL || !S_Validate( s2 ))
-		return 0;
+		return SSIZE_T_MIN;
 
 	if( s2->Type >= 8 && ( LockStatus = S_StrLock( s2 )) < 0 )
-		return 0;
+		return SSIZE_T_MIN;
 
 	s1Len		= strlen( s1 );
 	s2Len		= S_StrLen( s2 );
@@ -4421,21 +4421,18 @@ s_strtok Tested OK!!!
 ssize_t s_strtok( const s_string_t * restrict str, ssize_t * restrict start, const s_string_t * restrict delim, ssize_t delimstart, ssize_t * restrict length )
 	{
 	ssize_t		StrLen, DelimLen;
-	ssize_t		Index, j, TokenLength, TokenStart;
+	ssize_t		Index, j, TokenLength	= 0, TokenStart	= -1;
 	const char	*StrPtr, *DelimPtr;
+	int			LockStatus	= 0;
 
-	if( str == NULL || !S_Validate( str ) || delim == NULL || !S_Validate( delim ) || start == NULL )
+	if( str == NULL || delim == NULL || str == delim || !S_Validate( str ) || !S_Validate( delim ) || start == NULL )
 		return -1;
 
-	/* 'restrict' is not enough, damn compiler just emits a warning... */
-	if( str == delim )
+	if(( str->Type >= 8 || delim->Type >= 8 ) && ( LockStatus = S_StrLock2( str, delim )) < 0 )
 		return -1;
 
 	/* 'delim' is an empty string... */
-	if(( DelimLen = S_StrLen( delim )) == 0 )
-		return -1;
-
-	if( delimstart < -DelimLen || delimstart >= DelimLen )
+	if(( DelimLen = S_StrLen( delim )) == 0 || delimstart < -DelimLen || delimstart >= DelimLen )
 		return -1;
 
 	if( delimstart < 0 )
@@ -4447,50 +4444,47 @@ ssize_t s_strtok( const s_string_t * restrict str, ssize_t * restrict start, con
 	if(( StrLen = S_StrLen( str )) == 0 )
 		return -1;
 
-	if( *start < -StrLen || *start >= StrLen )
-		return -1;
-
-	if( *start < 0 )
-		*start += StrLen;
-
-	StrPtr		= S_ConstCStr( str, 0 );
-	DelimPtr	= S_ConstCStr( delim, delimstart );
-
-	/* Skip delimiters at the beginning. */
-	for( Index = *start; Index < StrLen; Index++ )
+	if( *start >= -StrLen && *start < StrLen )
 		{
-		for( j = 0; j < DelimLen && StrPtr[Index] != DelimPtr[j]; j++ )
-			{}
-		if( j >= DelimLen )
-			break;
-		}
+		if( *start < 0 )
+			*start += StrLen;
 
-	/* We have reached the end of the string, there is no more tokens... */
-	if( Index >= StrLen )
-		{
+		StrPtr		= S_ConstCStr( str, 0 );
+		DelimPtr	= S_ConstCStr( delim, delimstart );
+
+		/* Skip delimiters at the beginning. */
+		for( Index = *start; Index < StrLen; Index++ )
+			{
+			for( j = 0; j < DelimLen && StrPtr[Index] != DelimPtr[j]; j++ )
+				{}
+			if( j >= DelimLen )
+				break;
+			}
+
 		*start	= StrLen;
 
-		if( length != NULL )
-			*length = 0;
+		/* We have reached the end of the string, there is no more tokens... */
+		if( Index < StrLen )
+			{
+			TokenStart	= Index;
 
-		return -1;
+			/* Search the next delimiter. */
+			for( TokenLength = 0; Index < StrLen; Index++, TokenLength++ )
+				{
+				for( j = 0; j < DelimLen && StrPtr[Index] != DelimPtr[j]; j++ )
+					{}
+				if( j < DelimLen )
+					break;
+				}
+			}
+		*start	= Index;
 		}
-
-	TokenStart	= Index;
-
-	/* Search the next delimiter. */
-	for( TokenLength = 0; Index < StrLen; Index++, TokenLength++ )
-		{
-		for( j = 0; j < DelimLen && StrPtr[Index] != DelimPtr[j]; j++ )
-			{}
-		if( j < DelimLen )
-			break;
-		}
-
-	*start	= Index;
 
 	if( length != NULL )
 		*length = TokenLength;
+
+	if( LockStatus > 0 )
+		S_StrUnlock2( str, delim, LockStatus );
 
 	return TokenStart;
 	}
@@ -4500,63 +4494,55 @@ s_strtok_c Tested OK!!!
 ssize_t s_strtok_c( const s_string_t * restrict str, ssize_t * restrict start, const char * restrict delim, ssize_t * restrict length )
 	{
 	ssize_t		StrLen, DelimLen;
-	ssize_t		Index, j, TokenLength, TokenStart;
+	ssize_t		Index, j, TokenLength	= 0, TokenStart	= -1;
 	const char	*StrPtr;
+	int			LockStatus	= 0;
 
-	if( str == NULL || !S_Validate( str ) || delim == NULL || start == NULL )
+	if( str == NULL || delim == NULL || start == NULL || (void*)str == delim || !S_Validate( str ))
 		return -1;
 
-	/* 'delim' is an empty string... */
-	if(( DelimLen = strlen( delim )) == 0 )
+	if( str->Type >= 8 && ( LockStatus = S_StrLock( str )) < 0 )
 		return -1;
 
-	/* 'str' is an empty string... */
-	if(( StrLen = S_StrLen( str )) == 0 )
-		return -1;
-
-	if( *start < -StrLen || *start >= StrLen )
-		return -1;
-
-	if( *start < 0 )
-		*start += StrLen;
-
-	StrPtr		= S_ConstCStr( str, 0 );
-
-	/* Skip delimiters at the beginning. */
-	for( Index = *start; Index < StrLen; Index++ )
+	/* 'delim' is an empty string or 'str' is an empty string... */
+	if(( DelimLen = strlen( delim )) > 0 && ( StrLen = S_StrLen( str )) > 0 && *start >= -StrLen && *start < StrLen )
 		{
-		for( j = 0; j < DelimLen && StrPtr[Index] != delim[j]; j++ )
-			{}
-		if( j >= DelimLen )
-			break;
+		if( *start < 0 )
+			*start += StrLen;
+
+		StrPtr		= S_ConstCStr( str, 0 );
+
+		/* Skip delimiters at the beginning. */
+		for( Index = *start; Index < StrLen; Index++ )
+			{
+			for( j = 0; j < DelimLen && StrPtr[Index] != delim[j]; j++ )
+				{}
+			if( j >= DelimLen )
+				break;
+			}
+
+		/* It is not the end of the string, there may be more tokens... */
+		if( Index < StrLen )
+			{
+			TokenStart	= Index;
+
+			/* Search the next delimiter. */
+			for( TokenLength = 0; Index < StrLen; Index++, TokenLength++ )
+				{
+				for( j = 0; j < DelimLen && StrPtr[Index] != delim[j]; j++ )
+					{}
+				if( j < DelimLen )
+					break;
+				}
+			}
+		*start	= Index;
 		}
-
-	/* We have reached the end of the string, there is no more tokens... */
-	if( Index >= StrLen )
-		{
-		*start	= StrLen;
-
-		if( length != NULL )
-			*length = 0;
-
-		return -1;
-		}
-
-	TokenStart	= Index;
-
-	/* Search the next delimiter. */
-	for( TokenLength = 0; Index < StrLen; Index++, TokenLength++ )
-		{
-		for( j = 0; j < DelimLen && StrPtr[Index] != delim[j]; j++ )
-			{}
-		if( j < DelimLen )
-			break;
-		}
-
-	*start	= Index;
 
 	if( length != NULL )
 		*length = TokenLength;
+
+	if( LockStatus == 1 )
+		S_StrUnlock( str );
 
 	return TokenStart;
 	}
@@ -4566,63 +4552,58 @@ s_strtok_s Tested OK!!!
 ssize_t s_strtok_s( s_string_t * restrict dst, const s_string_t * restrict str, ssize_t * restrict start, const s_string_t * restrict delim, ssize_t delimstart )
 	{
 	ssize_t		StrLen, DelimLen;
-	ssize_t		Index, j, TokenLength, TokenStart;
+	ssize_t		Index, j, TokenLength, TokenStart	= -1;
 	const char	*StrPtr, *DelimPtr;
+	int			LockStatus	= 0;
 
-	if( dst == NULL || !S_ValidateForWrite( dst ) || str == NULL || !S_Validate( str ) || delim == NULL || !S_Validate( delim ) || start == NULL )
+	if( start == NULL || dst == NULL || str == NULL || delim == NULL|| !S_ValidateForWrite( dst ) || !S_Validate( delim ) || !S_Validate( str ))
 		return -1;
 
 	/* 'restrict' is not enough, damn compiler just emits a warning... */
-	if( dst == str || dst == delim || str == delim )
+	if( dst == str || str == delim || delim == dst )
 		return -1;
 
-	/* 'delim' is an empty string... */
-	if(( DelimLen = S_StrLen( delim )) == 0 )
+	if(( dst->Type >= 8 || str->Type >= 8 || delim->Type >= 8 ) && ( LockStatus = S_StrLock3( dst, str, delim )) < 0 )
 		return -1;
 
-	/* 'str' is an empty string... */
-	if(( StrLen = S_StrLen( str )) == 0 )
-		return -1;
-
-	if( *start < -StrLen || *start >= StrLen )
-		return -1;
-
-	if( *start < 0 )
-		*start += StrLen;
-
-	StrPtr		= S_ConstCStr( str, 0 );
-	DelimPtr	= S_ConstCStr( delim, delimstart );
-
-	/* Skip delimiters at the beginning. */
-	for( Index = *start; Index < StrLen; Index++ )
+	/* 'delim' is an empty string or 'str' is an empty string... */
+	if(( DelimLen = S_StrLen( delim )) > 0 && ( StrLen = S_StrLen( str )) > 0 && *start >= -StrLen && *start < StrLen )
 		{
-		for( j = 0; j < DelimLen && StrPtr[Index] != DelimPtr[j]; j++ )
-			{}
-		if( j >= DelimLen )
-			break;
+		if( *start < 0 )
+			*start += StrLen;
+
+		StrPtr		= S_ConstCStr( str, 0 );
+		DelimPtr	= S_ConstCStr( delim, delimstart );
+
+		/* Skip delimiters at the beginning. */
+		for( Index = *start; Index < StrLen; Index++ )
+			{
+			for( j = 0; j < DelimLen && StrPtr[Index] != DelimPtr[j]; j++ )
+				{}
+			if( j >= DelimLen )
+				break;
+			}
+
+		/* It is not the end of the string, there may be more tokens... */
+		if( Index < StrLen )
+			{
+			TokenStart	= Index;
+
+			/* Search the next delimiter. */
+			for( TokenLength = 0; Index < StrLen; Index++, TokenLength++ )
+				{
+				for( j = 0; j < DelimLen && StrPtr[Index] != DelimPtr[j]; j++ )
+					{}
+				if( j < DelimLen )
+					break;
+				}
+			s_strlcpy_c( dst, &StrPtr[TokenStart], TokenLength );
+			}
+		*start	= Index;
 		}
 
-	/* We have reached the end of the string, there is no more tokens... */
-	if( Index >= StrLen )
-		{
-		*start	= StrLen;
-		return -1;
-		}
-
-	TokenStart	= Index;
-
-	/* Search the next delimiter. */
-	for( TokenLength = 0; Index < StrLen; Index++, TokenLength++ )
-		{
-		for( j = 0; j < DelimLen && StrPtr[Index] != DelimPtr[j]; j++ )
-			{}
-		if( j < DelimLen )
-			break;
-		}
-
-	*start	= Index;
-
-	s_strlcpy_c( dst, &StrPtr[TokenStart], TokenLength );
+	if( LockStatus > 0 )
+		S_StrUnlock3( dst, str, delim, LockStatus );
 
 	return TokenStart;
 	}
@@ -4632,62 +4613,54 @@ s_strtok_sc Tested OK!!!
 ssize_t s_strtok_sc( s_string_t * restrict dst, const s_string_t * restrict str, ssize_t * restrict start, const char * restrict delim )
 	{
 	ssize_t		StrLen, DelimLen;
-	ssize_t		Index, j, TokenLength, TokenStart;
+	ssize_t		Index, j, TokenLength	= 0, TokenStart	= -1;
 	const char	*StrPtr;
-
-	if( dst == NULL || !S_ValidateForWrite( dst ) || str == NULL || !S_Validate( str ) || delim == NULL || start == NULL )
-		return -1;
+	int			LockStatus	= 0;
 
 	/* 'restrict' is not enough, damn compiler just emits a warning... */
-	if( dst == str )
+	if( dst == NULL || str == NULL || dst == str || !S_ValidateForWrite( dst ) || !S_Validate( str ) || delim == NULL || start == NULL )
 		return -1;
 
-	/* 'delim' is an empty string... */
-	if(( DelimLen = strlen( delim )) == 0 )
+	if(( dst->Type >= 8 || str->Type >= 8 ) && ( LockStatus = S_StrLock2( dst, str )) < 0 )
 		return -1;
 
-	/* 'str' is an empty string... */
-	if(( StrLen = S_StrLen( str )) == 0 )
-		return -1;
-
-	if( *start < -StrLen || *start >= StrLen )
-		return -1;
-
-	if( *start < 0 )
-		*start += StrLen;
-
-	StrPtr		= S_ConstCStr( str, 0 );
-
-	/* Skip delimiters at the beginning. */
-	for( Index = *start; Index < StrLen; Index++ )
+	/* 'delim' is an empty string or 'str' is an empty string... */
+	if(( DelimLen = strlen( delim )) > 0 && ( StrLen = S_StrLen( str )) > 0 && *start >= -StrLen && *start < StrLen )
 		{
-		for( j = 0; j < DelimLen && StrPtr[Index] != delim[j]; j++ )
-			{}
-		if( j >= DelimLen )
-			break;
+		if( *start < 0 )
+			*start += StrLen;
+
+		StrPtr		= S_ConstCStr( str, 0 );
+
+		/* Skip delimiters at the beginning. */
+		for( Index = *start; Index < StrLen; Index++ )
+			{
+			for( j = 0; j < DelimLen && StrPtr[Index] != delim[j]; j++ )
+				{}
+			if( j >= DelimLen )
+				break;
+			}
+
+		/* It is not the end of the string, there may be more tokens... */
+		if( Index < StrLen )
+			{
+			TokenStart	= Index;
+
+			/* Search the next delimiter. */
+			for( TokenLength = 0; Index < StrLen; Index++, TokenLength++ )
+				{
+				for( j = 0; j < DelimLen && StrPtr[Index] != delim[j]; j++ )
+					{}
+				if( j < DelimLen )
+					break;
+				}
+			s_strlcpy_c( dst, &StrPtr[TokenStart], TokenLength );
+			}
+		*start	= Index;
 		}
 
-	/* We have reached the end of the string, there is no more tokens... */
-	if( Index >= StrLen )
-		{
-		*start	= StrLen;
-		return -1;
-		}
-
-	TokenStart	= Index;
-
-	/* Search the next delimiter. */
-	for( TokenLength = 0; Index < StrLen; Index++, TokenLength++ )
-		{
-		for( j = 0; j < DelimLen && StrPtr[Index] != delim[j]; j++ )
-			{}
-		if( j < DelimLen )
-			break;
-		}
-
-	*start	= Index;
-
-	s_strlcpy_c( dst, &StrPtr[TokenStart], TokenLength );
+	if( LockStatus > 0 )
+		S_StrUnlock2( dst, str, LockStatus );
 
 	return TokenStart;
 	}
@@ -4697,72 +4670,67 @@ s_strtok_m Tested OK!!!
 s_string_t *s_strtok_m( const s_string_t * restrict str, ssize_t * restrict start, const s_string_t * restrict delim, ssize_t delimstart )
 	{
 	ssize_t		StrLen, DelimLen;
-	ssize_t		Index, j, TokenLength, TokenStart;
+	ssize_t		Index, j, TokenLength	= 0, TokenStart	= -1;
 	const char	*StrPtr, *DelimPtr;
-
-	if( str == NULL || !S_Validate( str ) || delim == NULL || !S_Validate( delim ) || start == NULL )
-		return NULL;
+	s_string_t	*Result	= NULL;
+	int			LockStatus	= 0;
 
 	/* 'restrict' is not enough, damn compiler just emits a warning... */
-	if( str == delim )
+	if( str == NULL || delim == NULL || str == delim || !S_Validate( str ) || !S_Validate( delim ) || start == NULL )
+		return NULL;
+
+	if(( str->Type >= 8 || delim->Type >= 8 ) && ( LockStatus = S_StrLock2( str, delim )) < 0 )
 		return NULL;
 
 	/* 'delim' is an empty string... */
-	if(( DelimLen = S_StrLen( delim )) == 0 )
-		return NULL;
-
-	if( delimstart < -DelimLen || delimstart >= DelimLen )
-		return NULL;
-
-	if( delimstart < 0 )
-		delimstart += DelimLen;
-
-	DelimLen   -= delimstart;
-
-	/* 'str' is an empty string... */
-	if(( StrLen = S_StrLen( str )) == 0 )
-		return NULL;
-
-	if( *start < -StrLen || *start >= StrLen )
-		return NULL;
-
-	if( *start < 0 )
-		*start += StrLen;
-
-	StrPtr		= S_ConstCStr( str, 0 );
-	DelimPtr	= S_ConstCStr( delim, delimstart );
-
-	/* Skip delimiters at the beginning. */
-	for( Index = *start; Index < StrLen; Index++ )
+	if(( DelimLen = S_StrLen( delim )) > 0 && delimstart >= -DelimLen && delimstart < DelimLen )
 		{
-		for( j = 0; j < DelimLen && StrPtr[Index] != DelimPtr[j]; j++ )
-			{}
-		if( j >= DelimLen )
-			break;
+		if( delimstart < 0 )
+			delimstart += DelimLen;
+
+		DelimLen   -= delimstart;
+
+		/* 'str' is an empty string... */
+		if(( StrLen = S_StrLen( str )) > 0 && *start >= -StrLen && *start < StrLen )
+			{
+			if( *start < 0 )
+				*start += StrLen;
+
+			StrPtr		= S_ConstCStr( str, 0 );
+			DelimPtr	= S_ConstCStr( delim, delimstart );
+
+			/* Skip delimiters at the beginning. */
+			for( Index = *start; Index < StrLen; Index++ )
+				{
+				for( j = 0; j < DelimLen && StrPtr[Index] != DelimPtr[j]; j++ )
+					{}
+				if( j >= DelimLen )
+					break;
+				}
+
+			/* We have reached the end of the string, there is no more tokens... */
+			if( Index < StrLen )
+				{
+				TokenStart	= Index;
+
+				/* Search the next delimiter. */
+				for( TokenLength = 0; Index < StrLen; Index++, TokenLength++ )
+					{
+					for( j = 0; j < DelimLen && StrPtr[Index] != DelimPtr[j]; j++ )
+						{}
+					if( j < DelimLen )
+						break;
+					}
+				Result	= s_strldup_c( &StrPtr[TokenStart], TokenLength );
+				}
+			*start	= Index;
+			}
 		}
 
-	/* We have reached the end of the string, there is no more tokens... */
-	if( Index >= StrLen )
-		{
-		*start	= StrLen;
+	if( LockStatus > 0 )
+		S_StrUnlock2( str, delim, LockStatus );
 
-		return NULL;
-		}
-
-	TokenStart	= Index;
-
-	/* Search the next delimiter. */
-	for( TokenLength = 0; Index < StrLen; Index++, TokenLength++ )
-		{
-		for( j = 0; j < DelimLen && StrPtr[Index] != DelimPtr[j]; j++ )
-			{}
-		if( j < DelimLen )
-			break;
-		}
-
-	*start	= Index;
-
-	return s_strldup_c( &StrPtr[TokenStart], TokenLength );
+	return Result;
 	}
 /*=========================================================================*//**
 s_strtok_mc Tested OK!!!
@@ -4770,102 +4738,100 @@ s_strtok_mc Tested OK!!!
 s_string_t *s_strtok_mc( const s_string_t * restrict str, ssize_t * restrict start, const char * restrict delim )
 	{
 	ssize_t		StrLen, DelimLen;
-	ssize_t		Index, j, TokenLength, TokenStart;
+	ssize_t		Index, j, TokenLength	= 0, TokenStart	= -1;
 	const char	*StrPtr;
+	s_string_t	*Result	= NULL;
+	int			LockStatus	= 0;
 
 	if( str == NULL || !S_Validate( str ) || delim == NULL || start == NULL )
 		return NULL;
 
-	/* 'delim' is an empty string... */
-	if(( DelimLen = strlen( delim )) == 0 )
+	if( str->Type >= 8 && ( LockStatus = S_StrLock( str )) < 0 )
 		return NULL;
 
-	/* 'str' is an empty string... */
-	if(( StrLen = S_StrLen( str )) == 0 )
-		return NULL;
-
-	if( *start < -StrLen || *start >= StrLen )
-		return NULL;
-
-	if( *start < 0 )
-		*start += StrLen;
-
-	StrPtr		= S_ConstCStr( str, 0 );
-
-	/* Skip delimiters at the beginning. */
-	for( Index = *start; Index < StrLen; Index++ )
+	/* 'delim' is an empty string or 'str' is an empty string... */
+	if(( DelimLen = strlen( delim )) > 0 && ( StrLen = S_StrLen( str )) > 0 && *start >= -StrLen && *start < StrLen )
 		{
-		for( j = 0; j < DelimLen && StrPtr[Index] != delim[j]; j++ )
-			{}
-		if( j >= DelimLen )
-			break;
+		if( *start < 0 )
+			*start += StrLen;
+
+		StrPtr		= S_ConstCStr( str, 0 );
+
+		/* Skip delimiters at the beginning. */
+		for( Index = *start; Index < StrLen; Index++ )
+			{
+			for( j = 0; j < DelimLen && StrPtr[Index] != delim[j]; j++ )
+				{}
+			if( j >= DelimLen )
+				break;
+			}
+
+		/* We have reached the end of the string, there is no more tokens... */
+		if( Index < StrLen )
+			{
+			TokenStart	= Index;
+
+			/* Search the next delimiter. */
+			for( TokenLength = 0; Index < StrLen; Index++, TokenLength++ )
+				{
+				for( j = 0; j < DelimLen && StrPtr[Index] != delim[j]; j++ )
+					{}
+				if( j < DelimLen )
+					break;
+				}
+			Result	= s_strldup_c( &StrPtr[TokenStart], TokenLength );
+			}
+		*start	= Index;
 		}
 
-	/* We have reached the end of the string, there is no more tokens... */
-	if( Index >= StrLen )
-		{
-		*start	= StrLen;
+	if( LockStatus == 1 )
+		S_StrUnlock( str );
 
-		return NULL;
-		}
-
-	TokenStart	= Index;
-
-	/* Search the next delimiter. */
-	for( TokenLength = 0; Index < StrLen; Index++, TokenLength++ )
-		{
-		for( j = 0; j < DelimLen && StrPtr[Index] != delim[j]; j++ )
-			{}
-		if( j < DelimLen )
-			break;
-		}
-
-	*start	= Index;
-
-	return s_strldup_c( &StrPtr[TokenStart], TokenLength );
+	return Result;
 	}
 /*============================================================================*/
 ssize_t s_strspn( const s_string_t * restrict str, ssize_t start, const s_string_t * restrict charset, ssize_t csstart )
 	{
 	ssize_t		StrLen, CharSetLen;
-	ssize_t		Count, j;
+	ssize_t		Count	= -1, j;
 	const char	*StrPtr, *CharSetPtr;
+	int			LockStatus	= 0;
 
 	if( str == NULL || !S_Validate( str ) || charset == NULL || !S_Validate( charset ))
 		return -1;
 
+	if(( str->Type >= 8 || charset->Type >= 8 ) && ( LockStatus = S_StrLock2( str, charset )) < 0 )
+		return -1;
+
 	/* 'charset' is an empty string... */
-	if(( CharSetLen = S_StrLen( charset )) == 0 )
-		return -1;
-
-	if( csstart < -CharSetLen || csstart >= CharSetLen )
-		return -1;
-
-	if( csstart < 0 )
-		csstart  += CharSetLen;
-
-	CharSetLen -= csstart;
-
-	/* 'str' is an empty string... */
-	if(( StrLen = S_StrLen( str )) == 0 )
-		return -1;
-
-	if( start < -StrLen || start >= StrLen )
-		return -1;
-
-	if( start < 0 )
-		start  += StrLen;
-
-	StrPtr		= S_ConstCStr( str, 0 );
-	CharSetPtr	= S_ConstCStr( charset, csstart );
-
-	for( Count = 0; Count < StrLen; Count++ )
+	if(( CharSetLen = S_StrLen( charset )) > 0 && csstart >= -CharSetLen && csstart < CharSetLen )
 		{
-		for( j = 0; j < CharSetLen && StrPtr[start+Count] != CharSetPtr[j]; j++ )
-			{}
-		if( j >= CharSetLen )
-			return Count;
+		if( csstart < 0 )
+			csstart  += CharSetLen;
+
+		CharSetLen -= csstart;
+
+		/* 'str' is an empty string... */
+		if(( StrLen = S_StrLen( str )) > 0 && start >= -StrLen && start < StrLen )
+			{
+			if( start < 0 )
+				start  += StrLen;
+
+			StrPtr		= S_ConstCStr( str, 0 );
+			CharSetPtr	= S_ConstCStr( charset, csstart );
+
+			for( Count = 0; Count < StrLen; Count++ )
+				{
+				for( j = 0; j < CharSetLen && StrPtr[start+Count] != CharSetPtr[j]; j++ )
+					{}
+				if( j >= CharSetLen )
+					break;
+				}
+			}
 		}
+
+	if( LockStatus > 0 )
+		S_StrUnlock2( str, charset, LockStatus );
 
 	return Count;
 	}
@@ -4873,35 +4839,35 @@ ssize_t s_strspn( const s_string_t * restrict str, ssize_t start, const s_string
 ssize_t s_strspn_c( const s_string_t * restrict str, ssize_t start, const char * restrict charset )
 	{
 	ssize_t		StrLen, CharSetLen;
-	ssize_t		Count, j;
+	ssize_t		Count	= -1, j;
 	const char	*StrPtr;
+	int			LockStatus	= 0;
 
 	if( str == NULL || !S_Validate( str ) || charset == NULL )
 		return -1;
 
+	if( str->Type >= 8 && ( LockStatus = S_StrLock( str )) < 0 )
+		return -1;
+
 	/* 'charset' is an empty string... */
-	if(( CharSetLen = strlen( charset )) == 0 )
-		return -1;
-
-	/* 'str' is an empty string... */
-	if(( StrLen = S_StrLen( str )) == 0 )
-		return -1;
-
-	if( start < -StrLen || start >= StrLen )
-		return -1;
-
-	if( start < 0 )
-		start  += StrLen;
-
-	StrPtr		= S_ConstCStr( str, 0 );
-
-	for( Count = 0; Count < StrLen; Count++ )
+	if(( CharSetLen = strlen( charset )) > 0 && ( StrLen = S_StrLen( str )) > 0 && start >= -StrLen && start < StrLen )
 		{
-		for( j = 0; j < CharSetLen && StrPtr[start+Count] != charset[j]; j++ )
-			{}
-		if( j == CharSetLen )
-			return Count;
+		if( start < 0 )
+			start  += StrLen;
+
+		StrPtr		= S_ConstCStr( str, 0 );
+
+		for( Count = 0; Count < StrLen; Count++ )
+			{
+			for( j = 0; j < CharSetLen && StrPtr[start+Count] != charset[j]; j++ )
+				{}
+			if( j == CharSetLen )
+				break;
+			}
 		}
+
+	if( LockStatus == 1 )
+		S_StrUnlock( str );
 
 	return Count;
 	}
@@ -4909,41 +4875,46 @@ ssize_t s_strspn_c( const s_string_t * restrict str, ssize_t start, const char *
 ssize_t s_strcspn( const s_string_t * restrict str, ssize_t start, const s_string_t * restrict charset, ssize_t csstart )
 	{
 	ssize_t		StrLen, CharSetLen;
-	ssize_t		Count, j;
+	ssize_t		Count	= -1, j;
 	const char	*StrPtr, *CharSetPtr;
+	int			LockStatus	= 0;
 
 	if( str == NULL || !S_Validate( str ) || charset == NULL || !S_Validate( charset ))
 		return -1;
 
+	if(( str->Type >= 8 || charset->Type >= 8 ) && ( LockStatus = S_StrLock2( str, charset )) < 0 )
+		return -1;
+
 	/* 'charset' is an empty string... */
-	if(( CharSetLen = S_StrLen( charset )) == 0 )
-		return -1;
+	if(( CharSetLen = S_StrLen( charset )) > 0 && csstart >= -CharSetLen && csstart < CharSetLen )
+		{
+		if( csstart < 0 )
+			csstart  += CharSetLen;
 
-	if( csstart < -CharSetLen || csstart >= CharSetLen )
-		return -1;
+		CharSetLen -= csstart;
 
-	if( csstart < 0 )
-		csstart  += CharSetLen;
+		/* 'str' is an empty string... */
+		if(( StrLen = S_StrLen( str )) > 0 && start >= -StrLen && start < StrLen )
+			{
+			if( start < 0 )
+				start  += StrLen;
 
-	CharSetLen -= csstart;
+			StrPtr		= S_ConstCStr( str, 0 );
+			CharSetPtr	= S_ConstCStr( charset, csstart );
 
-	/* 'str' is an empty string... */
-	if(( StrLen = S_StrLen( str )) == 0 )
-		return -1;
+			for( Count = 0; Count < StrLen; Count++ )
+				for( j = 0; j < CharSetLen; j++ )
+					if( StrPtr[start+Count] == CharSetPtr[j] )
+						{
+						if( LockStatus > 0 )
+							S_StrUnlock2( str, charset, LockStatus );
+						return Count;
+						}
+			}
+		}
 
-	if( start < -StrLen || start >= StrLen )
-		return -1;
-
-	if( start < 0 )
-		start  += StrLen;
-
-	StrPtr		= S_ConstCStr( str, 0 );
-	CharSetPtr	= S_ConstCStr( charset, csstart );
-
-	for( Count = 0; Count < StrLen; Count++ )
-		for( j = 0; j < CharSetLen; j++ )
-			if( StrPtr[start+Count] == CharSetPtr[j] )
-				return Count;
+	if( LockStatus > 0 )
+		S_StrUnlock2( str, charset, LockStatus );
 
 	return Count;
 	}
@@ -4951,32 +4922,36 @@ ssize_t s_strcspn( const s_string_t * restrict str, ssize_t start, const s_strin
 ssize_t s_strcspn_c( const s_string_t * restrict str, ssize_t start, const char * restrict charset )
 	{
 	ssize_t		StrLen, CharSetLen;
-	ssize_t		Count, j;
+	ssize_t		Count	= -1, j;
 	const char	*StrPtr;
+	int			LockStatus	= 0;
 
 	if( str == NULL || !S_Validate( str ) || charset == NULL )
 		return -1;
 
-	/* 'charset' is an empty string... */
-	if(( CharSetLen = strlen( charset )) == 0 )
+	if( str->Type >= 8 && ( LockStatus = S_StrLock( str )) < 0 )
 		return -1;
 
-	/* 'str' is an empty string... */
-	if(( StrLen = S_StrLen( str )) == 0 )
-		return -1;
+	/* 'charset' is an empty string or 'str' is an empty string... */
+	if(( CharSetLen = strlen( charset )) > 0 && ( StrLen = S_StrLen( str )) > 0 && start >= -StrLen && start < StrLen )
+		{
+		if( start < 0 )
+			start  += StrLen;
 
-	if( start < -StrLen || start >= StrLen )
-		return -1;
+		StrPtr		= S_ConstCStr( str, 0 );
 
-	if( start < 0 )
-		start  += StrLen;
+		for( Count = 0; Count < StrLen; Count++ )
+			for( j = 0; j < CharSetLen; j++ )
+				if( StrPtr[start+Count] == charset[j] )
+					{
+					if( LockStatus == 1 )
+						S_StrUnlock( str );
+					return Count;
+					}
+		}
 
-	StrPtr		= S_ConstCStr( str, 0 );
-
-	for( Count = 0; Count < StrLen; Count++ )
-		for( j = 0; j < CharSetLen; j++ )
-			if( StrPtr[start+Count] == charset[j] )
-				return Count;
+	if( LockStatus == 1 )
+		S_StrUnlock( str );
 
 	return Count;
 	}
@@ -4999,33 +4974,38 @@ s_extract_?e
 /*============================================================================*/
 s_string_t *s_extract_me( const s_string_t * restrict src, ssize_t start, ssize_t end )
 	{
-	ssize_t	SrcLen;
+	ssize_t		SrcLen;
+	s_string_t	*Result		= NULL;
+	int			LockStatus	= 0;
 
 	if( src == NULL || !S_Validate( src ))
 		return NULL;	/* Would it be better returning an empty s_string??? */
 
-	if(( SrcLen = S_StrLen( src )) == 0 )
+	if( src->Type >= 8 && ( LockStatus = S_StrLock( src )) < 0 )
 		return NULL;
 
-	if( start >= SrcLen )
-		return NULL;
+	if(( SrcLen = S_StrLen( src )) > 0 && start < SrcLen )
+		{
+		if( start < -SrcLen )
+			start	= 0;
+		else if( start < 0 )
+			start  += SrcLen;
 
-	if( start < -SrcLen )
-		start	= 0;
-	else if( start < 0 )
-		start  += SrcLen;
+		if( end >= SrcLen )
+			end		= SrcLen - 1;
+		else if( end < -SrcLen )
+			end		= 0;
+		else if( end < 0 )
+			end	   += SrcLen;
 
-	if( end >= SrcLen )
-		end		= SrcLen - 1;
-	else if( end < -SrcLen )
-		end		= 0;
-	else if( end < 0 )
-		end	   += SrcLen;
+		if( start <= end )
+			Result	= s_strndup_c( S_ConstCStr( src, start ), end - start + 1 );
+		}
 
-	if( start > end )
-		return NULL;	/* Would it be better returning an empty s_string??? */
+	if( LockStatus == 1 )
+		S_StrUnlock( src );
 
-	return s_strndup_c( S_ConstCStr( src, start ), end - start + 1 );
+	return Result;
 	}
 /*=========================================================================*//**
 <pre><samp>
@@ -5096,25 +5076,33 @@ s_extract_?l
 /*============================================================================*/
 s_string_t *s_extract_ml( const s_string_t * restrict src, ssize_t start, ssize_t len )
 	{
-	ssize_t	SrcLen;
+	ssize_t		SrcLen;
+	s_string_t	*Result		= NULL;
+	int			LockStatus	= 0;
 
 	if( src == NULL || !S_Validate( src ) || len <= 0 )
 		return NULL;	/* Would it be better returning an empty s_string??? */
 
-	if(( SrcLen = S_StrLen( src )) == 0 )
+	if( src->Type >= 8 && ( LockStatus = S_StrLock( src )) < 0 )
 		return NULL;
 
-	if( start >= SrcLen )
-		return NULL;	/* Would it be better returning an empty s_string??? */
-	else if( start < -SrcLen )
-		start	= 0;
-	else if( start < 0 )
-		start  += SrcLen;
+	if(( SrcLen = S_StrLen( src )) == 0 || start >= SrcLen )
+		{
+		if( start < -SrcLen )
+			start	= 0;
+		else if( start < 0 )
+			start  += SrcLen;
 
-	if( start + len > SrcLen )
-		len		= SrcLen - start;
+		if( start + len > SrcLen )
+			len		= SrcLen - start;
 
-	return s_strndup_c( S_ConstCStr( src, start ), len );
+		Result	= s_strndup_c( S_ConstCStr( src, start ), len );
+		}
+
+	if( LockStatus == 1 )
+		S_StrUnlock( src );
+
+	return Result;
 	}
 /*=========================================================================*//**
 <pre><samp>
@@ -5178,33 +5166,41 @@ s_extract_e
 ssize_t s_extract_e( s_string_t * restrict dst, const s_string_t * restrict src, ssize_t start, ssize_t end )
 	{
 	ssize_t	SrcLen;
-
-	if( dst == NULL || !S_ValidateForWrite( dst ) )
-		return -1;	/* Would it be better returning zero??? */
+	int		Result	= -1, LockStatus	= 0;
 
 	/* 'restrict' is not enough, damn compiler just emits a warning... */
-	if( dst == src )
+	if( dst == NULL || src == NULL || dst == src || !S_ValidateForWrite( dst ) || !S_Validate( src ))
+		return -1;	/* Would it be better returning zero??? */
+
+	if(( dst->Type >= 8 || src->Type >= 8 ) && ( LockStatus = S_StrLock2( dst, src )) < 0 )
 		return -1;
 
-	if( src == NULL || !S_Validate( src ) || ( SrcLen = S_StrLen( src )) == 0 || start >= SrcLen )
-		return s_strcpy_c( dst, "" );
+	if(( SrcLen = S_StrLen( src )) == 0 || start >= SrcLen )
+		Result	= s_strcpy_c( dst, "" );
+	else
+		{
+		if( start < -SrcLen )
+			start	= 0;
+		else if( start < 0 )
+			start  += SrcLen;
 
-	if( start < -SrcLen )
-		start	= 0;
-	else if( start < 0 )
-		start  += SrcLen;
+		if( end > SrcLen )
+			end	= SrcLen - 1;
+		else if( end < -SrcLen )
+			end		= 0;
+		else if( end < 0 )
+			end	   += SrcLen;
 
-	if( end > SrcLen )
-		end	= SrcLen - 1;
-	else if( end < -SrcLen )
-		end		= 0;
-	else if( end < 0 )
-		end	   += SrcLen;
+		if( start > end )
+			Result	= s_strcpy_c( dst, "" );
+		else
+			Result	= s_strlcpy_c( dst, S_ConstCStr( src, start ), end - start + 1 );
+		}
 
-	if( start > end )
-		return s_strcpy_c( dst, "" );
+	if( LockStatus > 0 )
+		S_StrUnlock2( dst, src, LockStatus );
 
-	return s_strlcpy_c( dst, S_ConstCStr( src, start ), end - start + 1 );
+	return Result;
 	}
 /*=========================================================================*//**
 <pre><samp>
@@ -5226,29 +5222,40 @@ s_extract_ec
 ssize_t s_extract_ec( s_string_t * restrict dst, const char * restrict src, ssize_t start, ssize_t end )
 	{
 	ssize_t	SrcLen;
+	int		Result	= -1, LockStatus	= 0;
 
-	if( dst == NULL || !S_ValidateForWrite( dst ))
+	if( dst == NULL || src == NULL || !S_ValidateForWrite( dst ))
 		return -1;	/* Would it be better returning zero??? */
 
-	if( src == NULL || ( SrcLen = strlen( src )) == 0 || start >= SrcLen )
-		return s_strcpy_c( dst, "" );
+	if( dst->Type >= 8 && ( LockStatus = S_StrLock( dst )) < 0 )
+		return -1;
 
-	if( start < -SrcLen )
-		start	= 0;
-	else if( start < 0 )
-		start  += SrcLen;
+	if(( SrcLen = strlen( src )) == 0 || start >= SrcLen )
+		Result	= s_strcpy_c( dst, "" );
+	else
+		{
+		if( start < -SrcLen )
+			start	= 0;
+		else if( start < 0 )
+			start  += SrcLen;
 
-	if( end >= SrcLen )
-		end		= SrcLen - 1;
-	else if( end < -SrcLen )
-		end		= 0;
-	else if( end < 0 )
-		end	   += SrcLen;
+		if( end >= SrcLen )
+			end		= SrcLen - 1;
+		else if( end < -SrcLen )
+			end		= 0;
+		else if( end < 0 )
+			end	   += SrcLen;
 
-	if( start > end )
-		return s_strcpy_c( dst, "" );
+		if( start > end )
+			Result	= s_strcpy_c( dst, "" );
+		else
+			Result	= s_strlcpy_c( dst, src + start, end - start + 1 );
+		}
 
-	return s_strlcpy_c( dst, src + start, end - start + 1 );
+	if( LockStatus == 1 )
+		S_StrUnlock( dst );
+
+	return Result;
 	}
 /*=========================================================================*//**
 <pre><samp>
@@ -5272,26 +5279,34 @@ s_extract_l
 ssize_t s_extract_l( s_string_t * restrict dst, const s_string_t * restrict src, ssize_t start, ssize_t len )
 	{
 	ssize_t	SrcLen;
-
-	if( dst == NULL || !S_ValidateForWrite( dst ))
-		return -1;
+	int		Result	= -1, LockStatus	= 0;
 
 	/* 'restrict' is not enough, damn compiler just emits a warning... */
-	if( dst == src )
+	if( dst == NULL || src == NULL || dst == src || !S_ValidateForWrite( dst ))
 		return -1;
 
-	if( len <= 0 || src == NULL || !S_Validate( src ) || ( SrcLen = S_StrLen( src )) == 0 || start >= SrcLen )
-		return s_strcpy_c( dst, "" );	/* Would it be better returning zero??? */
+	if(( dst->Type >= 8 || src->Type >= 8 ) && ( LockStatus = S_StrLock2( dst, src )) < 0 )
+		return -1;
 
-	if( start < -SrcLen )
-		start	= 0;
-	else if( start < 0 )
-		start  += SrcLen;
+	if( len <= 0 || !S_Validate( src ) || ( SrcLen = S_StrLen( src )) == 0 || start >= SrcLen )
+		Result	= s_strcpy_c( dst, "" );	/* Would it be better returning zero??? */
+	else
+		{
+		if( start < -SrcLen )
+			start	= 0;
+		else if( start < 0 )
+			start  += SrcLen;
 
-	if( start + len > SrcLen )
-		len		= SrcLen - start;
+		if( start + len > SrcLen )
+			len		= SrcLen - start;
 
-	return s_strlcpy( dst, src, start, len );
+		Result	= s_strlcpy( dst, src, start, len );
+		}
+
+	if( LockStatus > 0 )
+		S_StrUnlock2( dst, src, LockStatus );
+
+	return Result;
 	}
 /*=========================================================================*//**
 <pre><samp>
@@ -5373,19 +5388,7 @@ static ssize_t s_fill_l_calculate( const s_string_t * restrict dst, ssize_t *dst
 
 	if( *start + len > StrAllocLen )
 		len		= StrAllocLen - *start;
-/*
-	if(( Ptr = S_CStr( dst )) == NULL )
-		return -1;
 
-	memset( &Ptr[*start], filler, len );
-
-
-	if( *start + len > dstlen )
-		{
-		Ptr[*start+len]	= '\0';
-		S_SetUsedLen( dst, start + len );
-		}
-*/
 	return len;
 	}
 /*=========================================================================*//**
@@ -5411,23 +5414,32 @@ ssize_t s_fill_l( s_string_t * restrict dst, ssize_t dststart, ssize_t len, int 
 	{
 	char	*DstPtr;
 	ssize_t	DstLen;
+	int		LockStatus	= 0;
 
-	if( filler == '\0' )
+	if( filler == '\0' || len == 0 || dst == NULL || !S_ValidateForWrite( dst ))
 		return -1;
 
-	if(( len = s_fill_l_calculate( dst, &DstLen, &dststart, len )) <= 0 )
-		return len;
-
-	if(( DstPtr = S_CStr( dst )) == NULL )
+	if( dst->Type >= 8 && ( LockStatus = S_StrLock( dst )) < 0 )
 		return -1;
 
-	memset( &DstPtr[dststart], filler, len );
-
-	if( dststart + len > DstLen )
+	if(( len = s_fill_l_calculate( dst, &DstLen, &dststart, len )) > 0 )
 		{
-		DstPtr[dststart+len]	= '\0';
-		S_SetUsedLen( dst, dststart + len );
+		if(( DstPtr = S_CStr( dst )) == NULL )
+			len	= -1;
+		else
+			{
+			memset( &DstPtr[dststart], filler, len );
+
+			if( dststart + len > DstLen )
+				{
+				DstPtr[dststart+len]	= '\0';
+				S_SetUsedLen( dst, dststart + len );
+				}
+			}
 		}
+
+	if( LockStatus == 1 )
+		S_StrUnlock( dst );
 
 	return len;
 	}
@@ -5455,41 +5467,43 @@ ssize_t s_fill_ls( s_string_t * restrict dst, ssize_t dststart, ssize_t len, con
 	char		*DstPtr;
 	const char	*SrcPtr;
 	ssize_t		DstLen, SrcLen, RemainingLen, FragmentLen;
-
-	if( src == NULL || !S_Validate( src ))
-		return -1;
+	int			LockStatus	= 0;
 
 	/* 'restrict' is not enough, damn compiler just emits a warning... */
-	if( dst == src )
+	if( dst == NULL || src == NULL || dst == src || !S_Validate( dst ) || !S_Validate( src ))
 		return -1;
 
-	if(( len = s_fill_l_calculate( dst, &DstLen, &dststart, len )) <= 0 )
-		return len;
-
-	if(( DstPtr = S_CStr( dst )) == NULL )
+	if(( dst->Type >= 8 || src->Type >= 8 ) && ( LockStatus = S_StrLock2( dst, src )) < 0 )
 		return -1;
 
-	SrcLen	= S_StrLen( src );
-
-	if( SrcLen <= 0 || srcstart < -SrcLen || srcstart >= SrcLen )
-		return -1;
-	if( srcstart < 0 )
-		srcstart   += SrcLen;
-	SrcLen -= srcstart;
-
-	SrcPtr = S_ConstCStr( src, 0 );
-
-	for( RemainingLen = len; RemainingLen > 0; RemainingLen -= FragmentLen, dststart += FragmentLen )
+	if(( len = s_fill_l_calculate( dst, &DstLen, &dststart, len )) > 0 )
 		{
-		FragmentLen	= ssmin( RemainingLen, SrcLen );
-		memcpy( &DstPtr[dststart], SrcPtr, FragmentLen );
+		if(( DstPtr = S_CStr( dst )) == NULL || ( SrcLen = S_StrLen( src )) <= 0 || srcstart < -SrcLen || srcstart >= SrcLen )
+			len	= -1;
+		else
+			{
+			if( srcstart < 0 )
+				srcstart   += SrcLen;
+			SrcLen -= srcstart;
+
+			SrcPtr = S_ConstCStr( src, 0 );
+
+			for( RemainingLen = len; RemainingLen > 0; RemainingLen -= FragmentLen, dststart += FragmentLen )
+				{
+				FragmentLen	= ssmin( RemainingLen, SrcLen );
+				memcpy( &DstPtr[dststart], SrcPtr, FragmentLen );
+				}
+
+			if( dststart >= DstLen )
+				{
+				DstPtr[dststart]	= '\0';
+				S_SetUsedLen( dst, dststart );
+				}
+			}
 		}
 
-	if( dststart >= DstLen )
-		{
-		DstPtr[dststart]	= '\0';
-		S_SetUsedLen( dst, dststart );
-		}
+	if( LockStatus > 0 )
+		S_StrUnlock2( dst, src, LockStatus );
 
 	return len;
 	}
@@ -5516,32 +5530,36 @@ ssize_t s_fill_lc( s_string_t * restrict dst, ssize_t dststart, ssize_t len, con
 	{
 	char		*DstPtr;
 	ssize_t		DstLen, SrcLen, RemainingLen, FragmentLen;
+	int			LockStatus	= 0;
 
-	if( src == NULL )
+	if(  len == 0 || dst == NULL || src == NULL || !S_ValidateForWrite( dst ))
 		return -1;
 
 	if(( len = s_fill_l_calculate( dst, &DstLen, &dststart, len )) <= 0 )
 		return len;
 
-	if(( DstPtr = S_CStr( dst )) == NULL )
+	if( dst->Type >= 8 && ( LockStatus = S_StrLock( dst )) < 0 )
 		return -1;
 
-	SrcLen	= strlen( src );
-
-	if( SrcLen <= 0 )
-		return -1;
-
-	for( RemainingLen = len; RemainingLen > 0; RemainingLen -= FragmentLen, dststart += FragmentLen )
+	if(( DstPtr = S_CStr( dst )) == NULL || ( SrcLen = strlen( src )) < 0 )
+		len	= -1;
+	else
 		{
-		FragmentLen	= ssmin( RemainingLen, SrcLen );
-		memcpy( &DstPtr[dststart], src, FragmentLen );
+		for( RemainingLen = len; RemainingLen > 0; RemainingLen -= FragmentLen, dststart += FragmentLen )
+			{
+			FragmentLen	= ssmin( RemainingLen, SrcLen );
+			memcpy( &DstPtr[dststart], src, FragmentLen );
+			}
+
+		if( dststart >= DstLen )
+			{
+			DstPtr[dststart]	= '\0';
+			S_SetUsedLen( dst, dststart );
+			}
 		}
 
-	if( dststart >= DstLen )
-		{
-		DstPtr[dststart]	= '\0';
-		S_SetUsedLen( dst, dststart );
-		}
+	if( LockStatus == 1 )
+		S_StrUnlock( dst );
 
 	return len;
 	}
@@ -5607,19 +5625,10 @@ ssize_t s_replace_e( s_string_t * restrict dst, ssize_t start, ssize_t end, cons
 
 	if( dst->Type == 4 && end >= DstAllocLen )
 		{
-/*
-		S_Realloc( dst, end + 1 + REALLOC_SLACK, 1 )
-*/
 		if( S_Realloc( dst, end + 1 + REALLOC_SLACK, 1 ) == NULL )
 			return -1;
 		DstAllocLen = S_StrAllocLen( dst );
 		}
-/*
-	if( end >= DstAllocLen )
-		end	= DstAllocLen - 1;
-	if( start > end )
-		return -1;
-*/
 
 	Len			= end - start + 1;
 
@@ -6071,40 +6080,39 @@ ssize_t s_strlwr_e( s_string_t * restrict str, ssize_t start, ssize_t end )
 	{
 	char	*Ptr;
 	ssize_t	UsedLen;
-	ssize_t	Index, Count;
+	ssize_t	Index, Count	= -1;
+	int		LockStatus		= 0;
 
 	if( str == NULL || !S_ValidateForWrite( str ))
 		return -1;
 
+	if( str->Type >= 8 && ( LockStatus = S_StrLock( str )) < 0 )
+		return -1;
+
 	UsedLen	= S_StrLen( str );
 
-	if( UsedLen == 0 )
-		return 0;
+	if( start < 0 && ( start += UsedLen ) < 0 )
+		start	= 0;
 
-	if( start < -UsedLen || start >= UsedLen )
-		return -1;
+	if( end >= UsedLen )
+		end		= UsedLen;
+	else if( end < 0 )
+		end	   += UsedLen;
 
-	if( start < 0 )
-		start  += UsedLen;
+	if( end < start || start >= UsedLen )
+		Count	=  0;
+	else if(( Ptr = S_CStr( str )) != NULL )
+		{
+		for( Count = 0, Index = start; Index <= end; Index++ )
+			if( isupper( Ptr[Index] ))
+				{
+				Count++;
+				Ptr[Index]	= tolower( Ptr[Index] );
+				}
+		}
 
-	if( end < -UsedLen || end >= UsedLen )
-		return -1;
-
-	if( end < 0 )
-		end  += UsedLen;
-
-	if( end < start )
-		return -1;
-
-	if(( Ptr = S_CStr( str )) == NULL )
-		return -1;
-
-	for( Count = 0, Index = start; Index <= end; Index++ )
-		if( isupper( Ptr[Index] ))
-			{
-			Count++;
-			Ptr[Index]	= tolower( Ptr[Index] );
-			}
+	if( LockStatus == 1 )
+		S_StrUnlock( str );
 
 	return Count;
 	}
@@ -6114,40 +6122,45 @@ ssize_t s_strlwr_l( s_string_t * restrict str, ssize_t start, ssize_t len )
 	char	*Ptr;
 	ssize_t	UsedLen;
 	ssize_t	Index, Count;
+	int		LockStatus	= 0;
 
 	if( str == NULL || !S_ValidateForWrite( str ))
 		return -1;
 
-	UsedLen	= S_StrLen( str );
-
-	if( UsedLen == 0 || len == 0 )
+	if( len <= 0 )
 		return 0;
 
-	if( start >= UsedLen || len < 0 )
+	if( str->Type >= 8 && ( LockStatus = S_StrLock( str )) < 0 )
 		return -1;
 
-	if( start < 0 )
-		start  += UsedLen;
+	UsedLen	= S_StrLen( str );
 
-	if( start < 0 )
+	if( start < 0 && ( start += UsedLen ) < 0 )
 		{
-		if(( len += start ) <= 0 )
-			return 0;
+		len	   += start;
 		start	= 0;
 		}
 
-	if( start + len > UsedLen )
-		len		= UsedLen - start;
+	if( len <= 0 || UsedLen == 0 || start >= UsedLen )
+		Count	= 0;
+	else
+		{
+		if( start + len > UsedLen )
+			len		= UsedLen - start;
 
-	if(( Ptr = S_CStr( str )) == NULL )
-		return -1;
-
-	for( Count = 0, Index = start; Index < start + len; Index++ )
-		if( isupper( Ptr[Index] ))
+		if(( Ptr = S_CStr( str )) != NULL )
 			{
-			Count++;
-			Ptr[Index]	= tolower( Ptr[Index] );
+			for( Count = 0, Index = start; Index < start + len; Index++ )
+				if( isupper( Ptr[Index] ))
+					{
+					Count++;
+					Ptr[Index]	= tolower( Ptr[Index] );
+					}
 			}
+		}
+
+	if( LockStatus == 1 )
+		S_StrUnlock( str );
 
 	return Count;
 	}
@@ -6156,40 +6169,39 @@ ssize_t s_strupr_e( s_string_t * restrict str, ssize_t start, ssize_t end )
 	{
 	char	*Ptr;
 	ssize_t	UsedLen;
-	ssize_t	Index, Count;
+	ssize_t	Index, Count	= -1;
+	int		LockStatus		= 0;
 
 	if( str == NULL || !S_ValidateForWrite( str ))
 		return -1;
 
+	if( str->Type >= 8 && ( LockStatus = S_StrLock( str )) < 0 )
+		return -1;
+
 	UsedLen	= S_StrLen( str );
 
-	if( UsedLen == 0 )
-		return 0;
+	if( start < 0 && ( start += UsedLen ) < 0 )
+		start	= 0;
 
-	if( start < -UsedLen || start >= UsedLen )
-		return -1;
+	if( end >= UsedLen )
+		end		= UsedLen;
+	else if( end < 0 )
+		end	   += UsedLen;
 
-	if( start < 0 )
-		start  += UsedLen;
+	if( end < start || start >= UsedLen )
+		Count	=  0;
+	else if(( Ptr = S_CStr( str )) != NULL )
+		{
+		for( Count = 0, Index = start; Index <= end; Index++ )
+			if( isupper( Ptr[Index] ))
+				{
+				Count++;
+				Ptr[Index]	= toupper( Ptr[Index] );
+				}
+		}
 
-	if( end < -UsedLen || end >= UsedLen )
-		return -1;
-
-	if( end < 0 )
-		end  += UsedLen;
-
-	if( end < start )
-		return -1;
-
-	if(( Ptr = S_CStr( str )) == NULL )
-		return -1;
-
-	for( Count = 0, Index = start; Index <= end; Index++ )
-		if( islower( Ptr[Index] ))
-			{
-			Count++;
-			Ptr[Index]	= toupper( Ptr[Index] );
-			}
+	if( LockStatus == 1 )
+		S_StrUnlock( str );
 
 	return Count;
 	}
@@ -6199,40 +6211,45 @@ ssize_t s_strupr_l( s_string_t * restrict str, ssize_t start, ssize_t len )
 	char	*Ptr;
 	ssize_t	UsedLen;
 	ssize_t	Index, Count;
+	int		LockStatus	= 0;
 
 	if( str == NULL || !S_ValidateForWrite( str ))
 		return -1;
 
-	UsedLen	= S_StrLen( str );
-
-	if( UsedLen == 0 || len == 0 )
+	if( len <= 0 )
 		return 0;
 
-	if( start >= UsedLen || len < 0 )
+	if( str->Type >= 8 && ( LockStatus = S_StrLock( str )) < 0 )
 		return -1;
 
-	if( start < 0 )
-		start  += UsedLen;
+	UsedLen	= S_StrLen( str );
 
-	if( start < 0 )
+	if( start < 0 && ( start += UsedLen ) < 0 )
 		{
-		if(( len += start ) <= 0 )
-			return 0;
+		len	   += start;
 		start	= 0;
 		}
 
-	if( start + len > UsedLen )
-		len		= UsedLen - start;
+	if( len <= 0 || UsedLen == 0 || start >= UsedLen )
+		Count	= 0;
+	else
+		{
+		if( start + len > UsedLen )
+			len		= UsedLen - start;
 
-	if(( Ptr = S_CStr( str )) == NULL )
-		return -1;
-
-	for( Count = 0, Index = start; Index < start + len; Index++ )
-		if( islower( Ptr[Index] ))
+		if(( Ptr = S_CStr( str )) != NULL )
 			{
-			Count++;
-			Ptr[Index]	= toupper( Ptr[Index] );
+			for( Count = 0, Index = start; Index < start + len; Index++ )
+				if( isupper( Ptr[Index] ))
+					{
+					Count++;
+					Ptr[Index]	= toupper( Ptr[Index] );
+					}
 			}
+		}
+
+	if( LockStatus == 1 )
+		S_StrUnlock( str );
 
 	return Count;
 	}
@@ -7839,7 +7856,7 @@ static void Type11Init( type11_t *Str, ssize_t Length, const char *Initial )
 	}
 #endif	/*	__SIZEOF_POINTER__ > 2 */
 /*============================================================================*/
-int _s_string_init_field( s_string_t **Ptr, s_string_t *Str, ssize_t Size, const char *Initial )
+int _s_string_field_init( s_string_t **Ptr, s_string_t *Str, ssize_t Size, const char *Initial )
 	{
 	if( Ptr == NULL || Str == NULL )
 		return -1;
@@ -7854,6 +7871,41 @@ int _s_string_init_field( s_string_t **Ptr, s_string_t *Str, ssize_t Size, const
 		Type1Init( &Str->Type1, Size - sizeof( type1_t ) - 1, Initial );
 	else
 		return -1;
+
+	return 1;
+	}
+/*============================================================================*/
+int _s_string_field_reinit( s_string_t **Ptr, s_string_t *Str, ssize_t Size )
+	{
+	ssize_t		Len, AllocLen, UsedLen;
+	const char	*Payload;
+
+	if( Ptr == NULL || Str == NULL || *Ptr == Str || !S_Validate( Str ))
+		return -1;
+
+	*Ptr	= Str;
+
+	if( Size > sizeof( type2_t ) + SMALL_LIMIT + 1 )
+		Len	= Size - sizeof( type3_t ) - 1;
+	else if( Size > sizeof( type1_t ) + TINY_LIMIT + 1 )
+		Len	= Size - sizeof( type2_t ) - 1;
+	else if( Size > sizeof( type1_t ) + 1 + 1 )
+		Len	= Size - sizeof( type1_t ) - 1;
+	else
+		return -1;
+
+	AllocLen	= S_StrAllocLen( Str );
+
+	if( AllocLen < Len || AllocLen > Len + __SIZEOF_SIZE_T__ - 1 )
+		return -1;
+
+	UsedLen		= S_StrLen( Str );
+	Payload		= S_ConstCStr( Str, 0 );
+
+	if( UsedLen > AllocLen || Payload[UsedLen-1] == '\0' || Payload[UsedLen] != '\0' )
+		return -1;
+
+	*Ptr		= Str;
 
 	return 1;
 	}
